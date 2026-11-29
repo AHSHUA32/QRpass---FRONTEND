@@ -206,3 +206,31 @@
     grid-column: 1 / -1;
   }
 }
+
+
+/* QRPASS_CSU_MOBILE_LAYOUT_V1 — security role only. */
+@media (max-width: 767px) {
+ html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] .csu-lost-found-tabs,
+ html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] .qrpass-csu-mobile-download-pair {
+   display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; align-items:stretch !important; box-sizing:border-box !important; min-width:0 !important;
+ }
+ html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] .csu-lost-found-tabs > button.csu-lost-found-tab,
+ html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] .qrpass-csu-mobile-download-pair > button.qrpass-report-download-registration-v71 {
+   grid-column:auto !important; width:100% !important; min-width:0 !important; max-width:100% !important; min-height:48px !important; height:auto !important; max-height:none !important; padding:10px 6px !important; margin:0 !important; box-sizing:border-box !important; font-size:12px !important; line-height:1.3 !important; white-space:normal !important; text-align:center !important; gap:5px !important; flex-wrap:wrap !important; border-radius:12px !important;
+ }
+ html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] .csu-lost-found-tabs > button.csu-lost-found-tab[aria-pressed="true"] {outline-offset:1px !important;}
+ html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] .csu-lost-found-tabs > button:not(.csu-lost-found-tab) {grid-column:1/-1 !important;}
+ html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] .qrpass-csu-mobile-download-pair > button svg {width:15px !important;height:15px !important;flex:none !important;}
+ html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] .qrpass-csu-lost-found-form button.csu-form-trigger {
+   position:relative !important; padding-inline:12px 36px !important; min-height:48px !important; box-sizing:border-box !important;
+ }
+ html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] .qrpass-csu-lost-found-form button.csu-form-trigger > .qrpass-select-chevron {
+   position:absolute !important; right:12px !important; top:50% !important; margin:0 !important; width:16px !important; height:16px !important; translate:0 -50% !important; display:flex !important; align-items:center !important; justify-content:center !important; color:#31539b !important;
+ }
+ html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] .qrpass-csu-lost-found-form button.csu-form-trigger > .qrpass-select-chevron svg {width:16px !important;height:16px !important;flex:none !important;}
+ html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] .qrpass-csu-lost-found-form input[type="datetime-local"] {
+   position:relative !important; appearance:auto !important; padding-inline:12px 36px !important; min-height:48px !important; color:#17336d !important; -webkit-text-fill-color:#17336d !important; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2331539b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important; background-size:16px 16px !important; background-position:right 12px center !important; background-repeat:no-repeat !important;
+ }
+ html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] .qrpass-csu-lost-found-form input[type="datetime-local"]::-webkit-calendar-picker-indicator {position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:32px;margin:0;opacity:0;cursor:pointer;}
+ html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] :is(.qrpass-csu-mobile-edit-dialog,.qrpass-csu-mobile-recovery-dialog) > div:first-child {position:sticky;top:0;z-index:2;background:var(--card,#fff);}
+}

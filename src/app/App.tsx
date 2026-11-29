@@ -9103,7 +9103,7 @@ function SecurityReports() {
             </select>
           </div>
         </div>
-        <div className="flex flex-wrap justify-end gap-2 px-5 pb-4 sm:px-6">
+        <div className="qrpass-csu-mobile-download-pair flex flex-wrap justify-end gap-2 px-5 pb-4 sm:px-6">
           {([
             {format: "pdf", name: "Download PDF"},
             {format: "xlsx", name: "Download Excel"}
@@ -11859,7 +11859,7 @@ function SecurityLostFound() {
 
       {editingItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-xl border border-border bg-card shadow-xl">
+          <div className="qrpass-csu-mobile-edit-dialog max-h-[calc(100dvh-2rem)] w-full max-w-2xl overflow-y-auto rounded-xl border border-border bg-card shadow-xl">
             <div className="flex items-start justify-between gap-4 border-b border-[#cfd8e6] px-5 py-4">
               <div>
                 <h3 className="font-semibold text-foreground">
@@ -11869,18 +11869,6 @@ function SecurityLostFound() {
                   Correct typographical errors or incorrect report information. Report type and recovery status are not changed here.
                 </p>
               </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingItem(null);
-                  setEditError("");
-                }}
-                disabled={editSubmitting}
-                className="rounded-md p-1 text-muted-foreground hover:bg-muted disabled:opacity-50"
-              >
-                <X size={18} />
-              </button>
             </div>
 
             <form
@@ -12175,7 +12163,7 @@ function SecurityLostFound() {
 
       {recoveringItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-card shadow-xl">
+          <div className="qrpass-csu-mobile-recovery-dialog max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-border bg-card shadow-xl">
             <div className="border-b border-[#cfd8e6] px-5 py-4">
               <h3 className="font-semibold text-foreground">
                 Record Lost Item Recovery
