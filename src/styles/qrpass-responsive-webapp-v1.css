@@ -1,0 +1,27 @@
+/* QRPASS_RESPONSIVE_WEBAPP_V1 */
+@layer qrpass-select {
+ @media (max-width:767px) {
+  #root :is(select.qrp-v51-open,.qrpass-select-trigger[aria-expanded="true"]) {outline:2px solid #5278e7!important;outline-offset:-2px!important;box-shadow:none!important;}
+  .qrp-v51-popup.qrpass-select-menu {max-width:calc(100vw - 16px);overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y;overscroll-behavior-y:contain;}
+  .qrp-v51-popup .qrpass-select-option {min-height:44px;padding:9px 10px!important;white-space:normal!important;overflow-wrap:anywhere;font-size:14px;}
+ }
+}
+@media (max-width:767px) {
+ #root .qrpass-main {min-width:0;max-width:100%;}
+ #root .qrpass-main :is(input:not([type=checkbox],[type=radio]),select,textarea) {min-width:0;max-width:100%;box-sizing:border-box;}
+ #root .qrpass-main :is(input[type=search],input[placeholder^="Search" i]) {width:100%;font-size:16px;}
+ #root .qrpass-main :is(.flex,.grid) > * {min-width:0;}
+ #root .qrpass-main :is(.flex.flex-wrap) {max-width:100%;}
+ #root .qrpass-main :is(div,section):has(> table) {max-width:100%;overflow-x:auto;}
+ #root .qrpass-main :is(img,video,canvas) {max-width:100%;}
+ #root .qrpass-main :is(h1,h2,h3,p) {overflow-wrap:break-word;}
+ #root .qrpass-main button {touch-action:manipulation;max-width:100%;}
+ #root .qrpass-main div:has(> select[aria-label^="Filter "]):has(> select[aria-label^="Sort "]) {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%;}
+ #root .qrpass-main div:has(> select[aria-label^="Filter "]):has(> select[aria-label^="Sort "]) > select {width:100%!important;min-width:0!important;min-height:44px;font-size:14px;}
+ #root .qrpass-main div:has(> select[aria-label^="Filter "]):has(> select[aria-label^="Sort "]) > button {grid-column:1/-1;justify-self:end;max-width:100%;}
+ :is([data-slot="select-content"],.qrpass-accessories-overlay) {max-width:calc(100vw - 16px)!important;overflow-wrap:anywhere;}
+ [data-slot="dialog-content"] {max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto;}
+}
+@media(max-width:359px) {
+ #root .qrpass-main div:has(> select[aria-label^="Filter "]):has(> select[aria-label^="Sort "]) {grid-template-columns:minmax(0,1fr)!important;}
+}

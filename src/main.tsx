@@ -41,4 +41,5 @@ import './styles/QRPass-Manage-Beside-Newest-v111.css';
 import "./styles/qrpass-search-effects-verified-v87.css";
 import "./qrpass-search-effects-verified-v87.js";
 import "./styles/qrpass-user-accounts-action-colors-v92.css";
+import "./styles/qrpass-responsive-webapp-v1.css";
 createRoot(document.getElementById("root")!).render(<App />);

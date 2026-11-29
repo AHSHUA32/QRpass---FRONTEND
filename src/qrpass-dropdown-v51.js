@@ -46,17 +46,22 @@
       close();
       return;
     }
-    const width = Math.min(r.width, rightEdge - leftEdge - padding * 2);
+    // QRPASS_RESPONSIVE_WEBAPP_V1
+    const mobile = window.matchMedia('(max-width: 767px)').matches;
+    const availableWidth = rightEdge - leftEdge - padding * 2;
+    const width = Math.min(mobile ? Math.max(r.width, 208) : r.width, availableWidth);
     const left = Math.max(leftEdge + padding, Math.min(r.left, rightEdge - width - padding));
     const below = bottomEdge - r.bottom - gap - padding;
     const above = r.top - topEdge - gap - padding;
-    menu.style.width = `${width}px`;
-    menu.style.left = `${left}px`;
-    const desiredHeight = Math.min(280, menu.scrollHeight + 2);
+    menu.style.width = Math.max(0,width) + 'px';
+    menu.style.left = left + 'px';
+    menu.style.maxHeight = 'none';
+    const desiredHeight = Math.min(mobile ? 240 : 280, menu.scrollHeight + 2);
     const showAbove = below < desiredHeight && above > below;
-    menu.style.maxHeight = `${Math.max(0, Math.min(desiredHeight, showAbove ? above : below))}px`;
-    menu.style.top = showAbove ? 'auto' : `${r.bottom + gap}px`;
-    menu.style.bottom = showAbove ? `${window.innerHeight - r.top + gap}px` : 'auto';
+    const height = Math.max(0, Math.min(desiredHeight, showAbove ? above : below));
+    menu.style.maxHeight = height + 'px';
+    menu.style.top = (showAbove ? r.top - gap - height : r.bottom + gap) + 'px';
+    menu.style.bottom = 'auto';
   }
   function setActive(index, scroll = true) {
     if (!menu || !entries.length) return;
