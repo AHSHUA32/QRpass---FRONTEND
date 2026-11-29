@@ -11123,9 +11123,9 @@ function SecurityLostFound() {
                         <button type="button" className="w-full rounded-xl border border-[#cfd8e6] bg-white px-4 py-3 text-sm font-medium text-foreground hover:bg-[#eef2fc]" onClick={() => setCsuViewDetailsId(String(item.id))}>View Details</button>
                         {csuViewDetailsId === String(item.id) && (
                           <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4" onClick={() => setCsuViewDetailsId(null)}>
-                            <div role="dialog" aria-modal="true" aria-label="Lost and Found report details" className="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-2xl border border-border bg-card p-5 shadow-xl" onClick={e => e.stopPropagation()}>
-                              <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Item Details</h2><button type="button" className="rounded-lg border border-border px-3 py-2 text-sm" onClick={() => setCsuViewDetailsId(null)}>Close</button></div>
-                              <div className="min-w-0 flex-1">
+                            <div role="dialog" aria-modal="true" aria-label="Lost and Found report details" data-qrpass-csu-item-details-layout="true" className="w-full max-w-2xl rounded-2xl border border-border bg-card shadow-xl" onClick={e => e.stopPropagation()}>
+                              <style>{"\n#root [data-qrpass-csu-item-details-layout=\"true\"] {\n display:flex !important; flex-direction:column !important; max-height: min(85vh, calc(100dvh - 32px)) !important;\n overflow:hidden !important; padding:0 !important; min-height:0 !important; box-sizing:border-box !important;\n}\n#root [data-qrpass-csu-item-details-layout=\"true\"] > header,\n#root [data-qrpass-csu-item-details-layout=\"true\"] > footer { flex:0 0 auto !important; overflow:visible !important; margin:0 !important; }\n#root [data-qrpass-csu-item-details-layout=\"true\"] > [data-qrpass-csu-item-details-body=\"true\"] {\n flex:1 1 auto !important; min-height:0 !important; min-width:0 !important; max-width:100% !important; max-height:none !important;\n overflow-y:auto !important; overflow-x:hidden !important; overscroll-behavior:contain; scrollbar-width:none; margin:0 !important;\n}\n#root [data-qrpass-csu-item-details-body=\"true\"]::-webkit-scrollbar { display:none; }\n#root [data-qrpass-csu-item-details-body=\"true\"] p { overflow-wrap:anywhere; }\n#root [data-qrpass-csu-item-details-body=\"true\"] img { max-width:100%; object-fit:contain; }\n"}</style><header className="px-4 py-3 border-b border-border shrink-0"><h2 className="text-lg font-semibold">Item Details</h2></header>
+                              <div data-qrpass-csu-item-details-body="true" className="min-w-0 px-4 py-4 space-y-3">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-base font-semibold text-foreground">
                             {item.item_name}
@@ -11268,6 +11268,7 @@ function SecurityLostFound() {
                                   </p>
                                 )}
                               </div>
+                              <footer className="border-t border-border p-3 shrink-0"><button type="button" className="w-full rounded-xl border border-border bg-white px-4 py-3 text-sm font-medium text-foreground hover:bg-[#eef2fc]" onClick={() => setCsuViewDetailsId(null)}>Close</button></footer>
                             </div>
                           </div>
                         )}
