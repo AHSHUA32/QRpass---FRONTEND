@@ -265,3 +265,38 @@
  #root [data-qrpass-role="student"] :is(div,section):has(> select[aria-label^="Filter "]):has(> select[aria-label^="Sort "]):has(> button:is([data-operational-manage-logs],[data-qrpass-audit-manage-icon-v38],[data-qrpass-manage-launch-v31],.qrpass-manage-logs-shortcut-v3,.qrpass-page-manage-v1,[aria-label="Manage Logs"],[aria-label="Manage Items"],[aria-label="Manage Entry/Exit"],[aria-label="Manage Reports"],[title="Manage Logs"])) {grid-template-columns:minmax(0,1fr)!important;}
  }
 }
+
+
+/* QRPASS_GLOBAL_CHEVRON_EFFECT_V1: shared centered chevron flip, no geometry changes. */
+@layer qrpass-select {
+  html body #root#root#root :is(.qrpass-select-trigger, [data-slot="select-trigger"]) :is(.qrpass-select-chevron, svg.lucide-chevron-down) {
+    transform: scaleY(1) !important;
+    transform-origin: center !important;
+    transition: transform 180ms ease !important;
+  }
+  html body #root#root#root :is(.qrpass-select-trigger, [data-slot="select-trigger"]):is([aria-expanded="true"], [data-state="open"]) :is(.qrpass-select-chevron, svg.lucide-chevron-down) {
+    transform: scaleY(-1) !important;
+  }
+  /* An icon wrapper and its inner SVG must not both flip. */
+  html body #root#root#root .qrpass-select-chevron svg.lucide-chevron-down {
+    transform: none !important;
+    transition: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html body #root#root#root :is(.qrpass-select-trigger, [data-slot="select-trigger"]) :is(.qrpass-select-chevron, svg.lucide-chevron-down) {
+      transition: none !important;
+    }
+  }
+}
+/* Existing floating arrow nodes are kept; only their animation changes. */
+html body :is(.qrpass-sysadmin-arrow-v1,.qrpass-sysadmin-arrow-v2,.qrpass-pco-arrow-v2) > svg {
+  transform: scaleY(1) !important;
+  transform-origin: center !important;
+  transition: transform 180ms ease !important;
+}
+html body :is(.qrpass-sysadmin-arrow-v1,.qrpass-sysadmin-arrow-v2,.qrpass-pco-arrow-v2)[data-open="true"] > svg {
+  transform: scaleY(-1) !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html body :is(.qrpass-sysadmin-arrow-v1,.qrpass-sysadmin-arrow-v2,.qrpass-pco-arrow-v2) > svg { transition: none !important; }
+}
