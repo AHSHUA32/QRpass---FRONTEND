@@ -1,5 +1,6 @@
 // QRPASS_PCO_SMOOTH_ARROWS_V2
-const selector='[data-qrpass-role="pco"] select:not([multiple],[aria-hidden="true"]):is(:not([size]),[size="0"],[size="1"])';
+// QRPASS_REUSE_EXISTING_ARROW_V1
+const selector=':is([data-qrpass-role="pco"],[data-qrpass-role="student"],[data-qrpass-role="security"]) select:not([multiple],[aria-hidden="true"]):is(:not([size]),[size="0"],[size="1"])';
 const arrows=new Map();
 let frame=0;
 function remove(el,a){a.node.remove();el.removeAttribute('data-qrpass-pco-arrow-v2');if(a.old)el.style.setProperty('background-image',a.old,a.priority);else el.style.removeProperty('background-image');arrows.delete(el);}

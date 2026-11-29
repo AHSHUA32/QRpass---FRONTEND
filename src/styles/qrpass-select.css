@@ -224,11 +224,12 @@
 .qrpass-sysadmin-arrow-v2[data-open="true"] svg {transform:rotate(180deg);}
 @media(prefers-reduced-motion:reduce){.qrpass-sysadmin-arrow-v2 svg{transition:none;}}
 
+/* QRPASS_REUSE_EXISTING_ARROW_V1 */
 /* QRPASS_PCO_SMOOTH_ARROWS_V2 */
 @layer qrpass-select {
-[data-qrpass-role="pco"] select[data-qrpass-pco-arrow-v2] {appearance:none!important;background-image:none!important;}
-[data-qrpass-role="pco"] .qrpass-select-chevron {transform-origin:center!important;transition:transform 180ms ease!important;}
-[data-qrpass-role="pco"] .qrpass-select-trigger:is([aria-expanded="true"],[data-state="open"]) .qrpass-select-chevron {transform:rotate(180deg)!important;}
+:is([data-qrpass-role="pco"],[data-qrpass-role="student"],[data-qrpass-role="security"]) select[data-qrpass-pco-arrow-v2] {appearance:none!important;background-image:none!important;}
+:is([data-qrpass-role="pco"],[data-qrpass-role="student"],[data-qrpass-role="security"]) .qrpass-select-chevron {transform-origin:center!important;transition:transform 180ms ease!important;}
+:is([data-qrpass-role="pco"],[data-qrpass-role="student"],[data-qrpass-role="security"]) .qrpass-select-trigger:is([aria-expanded="true"],[data-state="open"]) .qrpass-select-chevron {transform:rotate(180deg)!important;}
 }
 .qrpass-pco-arrow-v2 {position:fixed;display:grid;place-items:center;width:16px;height:16px;pointer-events:none;z-index:2147482999;color:#31539b;}
 .qrpass-pco-arrow-v2 svg {display:block;transform:rotate(0deg);transform-origin:center;transition:transform 180ms ease;}
