@@ -3381,6 +3381,15 @@ function StudentMyQRCodes() {
   );
 }
 
+function studentPermitCategory(item: any): string {
+  const type = String(item.item_type ?? "").trim();
+  const key = type.toLowerCase();
+  if (["laptop", "computer", "computer equipment"].includes(key)) return "Computer Equipment";
+  if (["desktop computer", "smart tv", "projector", "digital camera", "drone", "professional video camera", "3d printer", "graphics tablet", "monitor", "camera (dslr)", "printer", "high-value electronics"].includes(key)) return "High-Value Electronics";
+  if (["mobile phone", "tablet", "audio equipment", "mobile / personal electronics"].includes(key)) return "Mobile / Personal Electronics";
+  return type || "—";
+}
+
 function StudentPermitStatus() {
   type PermitFilter =
     | "all"
@@ -3560,7 +3569,7 @@ function StudentPermitStatus() {
         const query = permitSearch.trim().toLowerCase();
         if (query) {
           const searchableText = [
-            item.item_name, item.item_type, item.serial_number, item.qr_code,
+            item.item_name, item.item_type, studentPermitCategory(item), item.serial_number, item.qr_code,
             item.brand_model, item.status, permitDisplayStatus(item),
             item.id ? `ITEM-${String(item.id).padStart(3, "0")}` : "",
           ].filter(Boolean).join(" ").toLowerCase();
@@ -3884,7 +3893,7 @@ function StudentPermitStatus() {
                   <dl className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-3 text-xs">
                     <div className="min-w-0">
                       <dt className="text-muted-foreground">Category</dt>
-                      <dd className="mt-1 break-words font-medium text-foreground">{item.item_type || "—"}</dd>
+                      <dd className="mt-1 break-words font-medium text-foreground">{studentPermitCategory(item)}</dd>
                     </div>
                     <div className="min-w-0">
                       <dt className="text-muted-foreground">Submitted</dt>
@@ -4032,8 +4041,7 @@ function StudentPermitStatus() {
                         </td>
 
                         <td className="py-3 px-3 text-xs text-muted-foreground whitespace-nowrap">
-                          {item.item_type ||
-                            "—"}
+                          {studentPermitCategory(item)}
                         </td>
 
                         <td className="py-3 px-3 text-xs text-muted-foreground whitespace-nowrap">
@@ -4219,16 +4227,13 @@ function StudentPermitStatus() {
                   </h3>
 
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    {selectedItem.item_type ||
-                      "—"}
+                    {studentPermitCategory(selectedItem)}
                   </p>
                 </div>
 
-                <StatusBadge
-                  status={permitDisplayStatus(
-                    selectedItem
-                  )}
-                />
+                <div className="self-start w-fit shrink-0 sm:self-center">
+                  <StatusBadge status={permitDisplayStatus(selectedItem)} />
+                </div>
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
@@ -29276,6 +29281,24 @@ const roleInfo =
               )}
             </button>
 
+            {role === "student" && <style>{`
+              @media (max-width: 767px) {
+                html body #root [data-qrpass-role="student"] button[data-qp-notification-refresh-v2="true"][data-qrpass-notification-refresh-v203="true"] {
+                  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+                  gap:6px !important; width:auto !important; min-width:0 !important; flex:0 0 auto !important;
+                  background:#fff !important; background-image:none !important; border:1px solid #c7d2e5 !important;
+                  color:#17336d !important; -webkit-text-fill-color:#17336d !important; padding:8px 10px !important;
+                  white-space:nowrap !important; font-size:12px !important; line-height:1.3 !important;
+                }
+                html body #root [data-qrpass-role="student"] button[data-qp-notification-refresh-v2="true"] [data-qrpass-student-refresh-label] {
+                  display:inline !important; visibility:visible !important; opacity:1 !important; color:#17336d !important;
+                  -webkit-text-fill-color:#17336d !important; font-size:12px !important; line-height:1.3 !important;
+                }
+                html body #root [data-qrpass-role="student"] button[data-qp-notification-refresh-v2="true"] svg {
+                  color:#17336d !important; stroke:#17336d !important; flex-shrink:0 !important;
+                }
+              }
+            `}</style>}
             {/* QRPASS_NOTIFICATION_UNREAD_REFRESH_V203: directly scoped to Notifications panel; no external CSS. */}
             <style>{`
               html body button[data-qrpass-notification-refresh-v203="true"],
@@ -29890,9 +29913,7 @@ const roleInfo =
                       }
                     />
 
-                    {notificationsLoading
-                      ? "Refreshing..."
-                      : "Refresh"}
+                    <span data-qrpass-student-refresh-label="true">{notificationsLoading ? "Refreshing..." : "Refresh"}</span>
                   </button>
 <style>{"@media (max-width: 767px) {\nhtml body [data-qp-notification-footer-v2][data-qp-notification-footer-v2] {display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:8px 12px!important;min-width:0!important;flex-shrink:0!important;box-sizing:border-box!important;}\nhtml body [data-qp-notification-footer-v2] > [data-qp-notification-count-v2] {display:block!important;white-space:nowrap!important;width:auto!important;max-width:100%!important;flex:none!important;margin:0!important;text-align:left!important;font-size:12px!important;line-height:1.4!important;}\nhtml body [data-qp-notification-footer-v2] > [data-qp-notification-refresh-v2][data-qp-notification-refresh-v2] {display:inline-flex!important;visibility:visible!important;opacity:1!important;color:#17336d!important;-webkit-text-fill-color:currentColor!important;background:transparent!important;border:0!important;box-shadow:none!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:auto!important;min-width:0!important;max-width:100%!important;min-height:44px!important;height:44px!important;flex:none!important;align-self:center!important;margin:0 0 0 auto!important;padding:6px 4px!important;text-align:center!important;white-space:nowrap!important;font-size:14px!important;line-height:1.2!important;font-weight:500!important;}\nhtml body [data-qp-notification-footer-v2] > [data-qp-notification-refresh-v2] svg {color:inherit!important;stroke:currentColor!important;width:16px!important;height:16px!important;flex-shrink:0!important;}\nhtml.dark body [data-qp-notification-footer-v2] > [data-qp-notification-refresh-v2][data-qp-notification-refresh-v2] {color:#bfdbfe!important;}\nhtml body [data-qp-notification-footer-v2] > [data-qp-notification-refresh-v2][data-qp-notification-refresh-v2]:disabled {opacity:.75!important;cursor:wait;}\nhtml body [data-qp-notification-refresh-v2]:focus-visible {outline:2px solid #5278e7!important;outline-offset:2px!important;}\n}\n/* QRPASS_NOTIFICATION_FOOTER_ALIGN_V3 */"}</style>
                 </div>

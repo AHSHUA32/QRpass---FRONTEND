@@ -49,15 +49,24 @@
     // QRPASS_RESPONSIVE_WEBAPP_V1
     const mobile = window.matchMedia('(max-width: 767px)').matches;
     const availableWidth = rightEdge - leftEdge - padding * 2;
-    const width = Math.min(mobile ? Math.max(r.width, 208) : r.width, availableWidth);
+    // Student mobile filter popups match their own trigger instead of the global 208px minimum.
+    const student = mobile && !!select.closest('[data-qrpass-role="student"]');
+    const label = select.getAttribute('aria-label');
+    const permitMenu = student && ['Filter permit requests', 'Sort permit requests'].includes(label);
+    const lostFoundMenu = student && ['Filter student Lost and Found reports', 'Sort student Lost and Found records'].includes(label);
+    const width = Math.min(mobile && !permitMenu && !lostFoundMenu ? Math.max(r.width, 208) : r.width, availableWidth);
     const left = Math.max(leftEdge + padding, Math.min(r.left, rightEdge - width - padding));
     const below = bottomEdge - r.bottom - gap - padding;
     const above = r.top - topEdge - gap - padding;
     menu.style.width = Math.max(0,width) + 'px';
+    if (permitMenu || lostFoundMenu) {
+      menu.style.setProperty('min-width', '0', 'important');
+      menu.style.setProperty('max-width', Math.max(0,width) + 'px', 'important');
+    }
     menu.style.left = left + 'px';
     menu.style.maxHeight = 'none';
     const desiredHeight = Math.min(mobile ? 240 : 280, menu.scrollHeight + 2);
-    const showAbove = below < desiredHeight && above > below;
+    const showAbove = lostFoundMenu && above >= 48 ? true : below < desiredHeight && above > below;
     const height = Math.max(0, Math.min(desiredHeight, showAbove ? above : below));
     menu.style.maxHeight = height + 'px';
     menu.style.top = (showAbove ? r.top - gap - height : r.bottom + gap) + 'px';
