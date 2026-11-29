@@ -1,3 +1,4 @@
+import "./qrpass-mobile-dropdown-scroll.js";
 import "./styles/qrpass-select.css";
 import "./qrpass-hide-download-csv-v84.js";
 import "./utils/qrpassAuthEnhancer";

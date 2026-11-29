@@ -1171,6 +1171,11 @@ function StudentRegisterItem() {
 
   const [form, setForm] =
     useState<RegistrationForm>(emptyForm());
+  /* QRPASS_COMPUTER_LAPTOP_BRANDS_V1 */
+  useEffect(() => {
+    if (selectedGroup === "computer") setForm(current => current.item_name ? current : { ...current, item_name: "Laptop" });
+  }, [selectedGroup]);
+
 
   const activeGroup =
     registrationGroups.find(
@@ -1708,7 +1713,7 @@ options={["Laptop"]}
       value
     )
   }
-options={qrpassItemBrandsV1(form.item_name)}
+options={["Acer","ASUS","Dell","HP","Lenovo","Apple","MSI","Samsung"]}
 />
 
                   <RegistrationField
@@ -27056,7 +27061,56 @@ const handleSaveAccountProfile = async () => {
     return()=>{obs.disconnect();cancelAnimationFrame(frame);media.removeEventListener('change',schedule);restore();};
   },[role]);
 
-  // QRPass SysAdmin mobile v1
+  /* QRPASS_MOBILE_SYSADMIN_REPORT_BUTTONS_V1 */
+ useEffect(()=>{
+  if(role!=='sysadmin')return;
+  const media=window.matchMedia('(max-width:767px)');
+  const attr='data-qp-admin-report-buttons';
+  const style=document.createElement('style');
+  style.textContent=String.raw`@media(max-width:767px){
+ [data-qp-admin-report-buttons="group"]{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;gap:8px!important;width:100%!important;max-width:100%!important;min-width:0!important;}
+ [data-qp-admin-report-buttons="button-wrap"]{display:flex!important;justify-content:center!important;align-items:center!important;width:100%!important;min-width:0!important;}
+ html body [data-qrpass-admin-mobile] [data-qp-admin-report-buttons="card"] [data-qp-admin-report-buttons="button"], html[data-qrpass-admin-mobile] body [data-qp-admin-report-buttons="card"] [data-qp-admin-report-buttons="button"], html body [data-qp-admin-report-buttons="card"] [data-qp-admin-report-buttons="button"]{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-width:0!important;max-width:100%!important;height:60px!important;min-height:60px!important;max-height:60px!important;margin:0 auto!important;padding:0 8px!important;gap:8px!important;font-size:16px!important;border-radius:12px!important;white-space:nowrap!important;box-sizing:border-box!important;flex:0 0 auto!important;}
+ [data-qp-admin-report-buttons="button"] svg{width:16px!important;height:16px!important;flex-shrink:0!important;}
+ }`;
+  document.head.appendChild(style);
+  const marked=new globalThis.Set<Element>();let frame=0;
+  const norm=(el:Element)=>(el.textContent||'').replace(/\s+/g,' ').trim().toLowerCase();
+  const update=()=>{
+   const wanted=new globalThis.Map<Element,string>();
+   const main=document.querySelector('.qrpass-main')||document.querySelector('main');
+   if(media.matches&&main){
+    const buttons=Array.from(main.querySelectorAll('button,a[role=button]'));
+    const pdf=buttons.find(b=>norm(b)==='download pdf');const excel=buttons.find(b=>norm(b)==='download excel');
+    const heading=Array.from(main.querySelectorAll('h1,h2,h3,h4,p,span,div')).find(e=>norm(e)==='generate a report'&&e.children.length===0);
+    if(pdf&&excel&&heading){
+     let card=heading.parentElement;while(card&&card!==main&&!(card.contains(pdf)&&card.contains(excel)))card=card.parentElement;
+     if(card&&card!==main){
+      wanted.set(card,'card');
+      
+      let group=pdf.parentElement;while(group&&group!==card&&!group.contains(excel))group=group.parentElement;
+      if(group&&group!==card){
+       const controls=Array.from(group.querySelectorAll('button,a,input,select,textarea,[role=combobox]'));
+       if(controls.every(c=>c===pdf||c===excel)){
+        wanted.set(group,'group');
+        for(const b of [pdf,excel]){let p=b.parentElement;while(p&&p!==group){wanted.set(p,'button-wrap');p=p.parentElement;}}
+        
+       }
+      }
+      for(const b of [pdf,excel])wanted.set(b,'button');
+      
+     }
+    }
+   }
+   for(const e of marked)if(!wanted.has(e)){e.removeAttribute(attr);marked.delete(e);}
+   for(const [e,v] of wanted){if(e.getAttribute(attr)!==v)e.setAttribute(attr,v);marked.add(e);}
+  };
+  const schedule=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;update();});};
+  const observer=new MutationObserver(schedule);observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+  media.addEventListener('change',schedule);schedule();
+  return()=>{observer.disconnect();cancelAnimationFrame(frame);media.removeEventListener('change',schedule);style.remove();for(const e of marked)e.removeAttribute(attr);};
+ },[role]);
+ // QRPass SysAdmin mobile v1
   useEffect(() => {
     if (role !== "sysadmin") return;
     const html = document.documentElement;
