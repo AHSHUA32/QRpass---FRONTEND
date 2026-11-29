@@ -12402,6 +12402,52 @@ function PCOResponsiveToolbar({
   manageAction?: React.ReactNode;
   mobileRefreshOnly?: boolean;
 }) {
+  /* QRPASS_PCO_PENDING_TOOLBAR_V4 */
+  if (mobileRefreshOnly && placeholder === "Search student, item, category, serial number...") {
+    return (
+      <section data-qrpass-pco-pending-toolbar-v3="true" data-qp-pco-toolbar-v4="true">
+      <div data-qp-pco-search-v4="true" className="relative min-w-0 flex-1">
+        <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <input
+          type="search"
+          aria-label={placeholder}
+          value={search}
+          onChange={(e) => onSearchChange(e.target.value)}
+          placeholder={placeholder}
+          className="w-full min-w-0 rounded-xl border border-border  py-3 pl-11 pr-4 text-sm text-foreground outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15 !bg-white hover:!bg-[#eef2ff] focus:!bg-white"
+          ref={(element) => {
+            if (element) element.style.setProperty("background-color", "#ffffff", "important");
+          }}
+          onMouseEnter={(event) => {
+            if (document.activeElement !== event.currentTarget)
+              event.currentTarget.style.setProperty("background-color", "#eef2ff", "important");
+          }}
+          onMouseLeave={(event) => event.currentTarget.style.setProperty("background-color", "#ffffff", "important")}
+          onFocus={(event) => event.currentTarget.style.setProperty("background-color", "#ffffff", "important")}
+          onBlur={(event) => event.currentTarget.style.setProperty("background-color", "#ffffff", "important")}
+        />
+      </div>
+
+        <div data-qp-pco-sort-v4="true">
+      <select
+        aria-label="Sort results"
+        value={sort}
+        onChange={(e) => onSortChange(e.target.value)}
+        className="w-full rounded-xl border border-border  px-4 py-3 text-sm font-medium text-foreground outline-none focus:border-primary lg:w-auto !bg-white hover:!bg-[#eef2ff] focus:!bg-white"
+      >
+        <option value="newest">{sortLabels[0]}</option>
+        <option value="oldest">{sortLabels[1]}</option>
+      </select>
+
+        </div>
+        <div data-qp-pco-refresh-cell-v4="true">
+          <button type="button" data-qp-pco-refresh-v4="true" aria-label={loading ? "Refreshing requests" : "Refresh requests"} title={loading ? "Refreshing requests" : "Refresh requests"} aria-busy={loading} disabled={loading} onClick={onRefresh}>
+            <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
+          </button>
+        </div>
+      </section>
+    );
+  }
   return (
     <div data-qrpass-pco-pending-toolbar-v3={mobileRefreshOnly && placeholder === "Search student, item, category, serial number..." ? "true" : undefined} className="flex min-w-0 flex-col gap-3 lg:flex-row">
       <div className="relative min-w-0 flex-1">
@@ -27146,6 +27192,7 @@ const handleSaveAccountProfile = async () => {
     const apply = () => {
       const buttons = Array.from(document.querySelectorAll('button'));
       buttons.forEach((button) => {
+        if (button.closest('[data-qp-pco-toolbar-v4]')) { button.removeAttribute(attr); return; }
         const text = labelOf(button);
         const isRefresh = text === 'refresh' || text.endsWith(' refresh') || text.includes(' refresh ');
         if (isRefresh) {
