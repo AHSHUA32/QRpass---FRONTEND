@@ -1,3 +1,4 @@
+// QRPASS_STABILITY_V1
 import "./qrpass-mobile-reports-user-toolbar.css";
 /* QRPASS_MOBILE_DOWNLOAD_UNIFORM_V1 */
 import './qrpass-mobile-download-uniform.js';
@@ -126,6 +127,7 @@ import "./styles/qrpass-role-tabs-selected.css";
 import "./qrpass-sysadmin-uniform-controls-v10.css";
 import {
   API_URL,
+  qrpassSecureImageUrl,
   login,
   register,
   logout,
@@ -5186,9 +5188,7 @@ function StudentLostAndFound() {
                     <div className="relative flex h-36 items-center justify-center overflow-hidden bg-muted sm:h-44">
                       {item.photo_url ? (
                         <img onClickCapture={qrpassMobileLostFoundPhotoV1}
-                          src={
-                            item.photo_url
-                          }
+                          src={qrpassSecureImageUrl(item.photo_url)}
                           alt={
                             displayName
                           }
@@ -5328,9 +5328,7 @@ function StudentLostAndFound() {
             {selectedItem.photo_url && (
               <div className="border-b border-border bg-muted">
                 <img onClickCapture={qrpassMobileLostFoundPhotoV1}
-                  src={
-                    selectedItem.photo_url
-                  }
+                  src={qrpassSecureImageUrl(selectedItem.photo_url)}
                   alt={
                     selectedItem.item_name ||
                     "Lost and Found item"
@@ -5509,7 +5507,7 @@ function StudentNotifications() {
     const interval =
       window.setInterval(
         () => {
-          loadNotifications(false);
+          if (!document.hidden) loadNotifications(false);
         },
         15000
       );
@@ -11114,7 +11112,7 @@ function SecurityLostFound() {
                     <div className="flex min-w-0 flex-col gap-3">
                       <div data-qrpass-csu-photo-details="true" className="min-w-0 space-y-3">
                         <div className="flex h-44 w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/40 sm:h-48">
-                          {item.photo_url ? <img onClickCapture={qrpassMobileLostFoundPhotoV1} src={item.photo_url} alt={item.item_name || "Item photo"} className="h-full w-full object-contain" /> : <span className="text-sm text-muted-foreground">[Item photo]</span>}
+                          {item.photo_url ? <img onClickCapture={qrpassMobileLostFoundPhotoV1} src={qrpassSecureImageUrl(item.photo_url)} alt={item.item_name || "Item photo"} className="h-full w-full object-contain" /> : <span className="text-sm text-muted-foreground">[Item photo]</span>}
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h3 className="text-base font-semibold text-foreground">{item.item_name}</h3>
@@ -11359,7 +11357,7 @@ function SecurityLostFound() {
                                 title="View full image"
                               >
                                 <img onClickCapture={qrpassMobileLostFoundPhotoV1}
-                                  src={item.photo_url}
+                                  src={qrpassSecureImageUrl(item.photo_url)}
                                   alt={`${item.item_name || "Lost and Found item"} photo`}
                                   className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.02]"
                                 />
@@ -12217,7 +12215,7 @@ function SecurityLostFound() {
 
             <div className="flex min-h-0 flex-1 items-center justify-center bg-black p-4">
               <img
-                src={fullImage.url}
+                src={qrpassSecureImageUrl(fullImage.url)}
                 alt={`${fullImage.name} full image`}
                 className="max-h-[78vh] max-w-full object-contain"
               />
@@ -13982,7 +13980,7 @@ function PCONotifications() {
     const interval =
       window.setInterval(
         () => {
-          loadNotifications(false);
+          if (!document.hidden) loadNotifications(false);
         },
         15000
       );
@@ -15353,7 +15351,7 @@ function SysAdminLostFound() {
             ] as [string, any][]).map(([label,value]) => <div key={label}><p className="text-xs text-slate-500">{label}</p><p className="font-medium break-words">{value ?? "—"}</p></div>)}
           </div>
           {selectedItem.description && <div><p className="text-xs font-semibold text-slate-600">Description</p><p className="whitespace-pre-wrap text-sm mt-1">{selectedItem.description}</p></div>}
-          {selectedItem.photo_url && <img src={selectedItem.photo_url} alt="Reported item" className="max-h-52 rounded-lg border object-contain" />}
+          {selectedItem.photo_url && <img src={qrpassSecureImageUrl(selectedItem.photo_url)} alt="Reported item" className="max-h-52 rounded-lg border object-contain" />}
           <div className="text-right"><button type="button" onClick={()=>setSelectedItem(null)} className="px-4 py-2 rounded-lg bg-[#17336d] text-white text-sm transition-colors hover:!bg-[#eef2ff] hover:!text-[#17336d] hover:!border-[#a8bde4] focus-visible:!ring-0 focus-visible:!shadow-none"
            data-qrpass-neutral-v169="true">Close</button></div>
         </div>
@@ -27446,7 +27444,7 @@ const roleInfo =
     const notificationInterval =
       window.setInterval(
         () => {
-          loadHeaderNotifications(
+          if (!document.hidden) loadHeaderNotifications(
             false
           );
         },
@@ -29888,7 +29886,7 @@ const roleInfo =
                 >
                   {currentUser?.profile_photo_url ? (
                     <img
-                      src={currentUser.profile_photo_url}
+                      src={qrpassSecureImageUrl(currentUser.profile_photo_url)}
                       alt="Profile"
                       className="w-full h-full object-cover"
                     />
@@ -29933,7 +29931,7 @@ const roleInfo =
                       >
                         {currentUser?.profile_photo_url ? (
                           <img
-                            src={currentUser.profile_photo_url}
+                            src={qrpassSecureImageUrl(currentUser.profile_photo_url)}
                             alt="Profile"
                             className="w-full h-full object-cover"
                           />
@@ -30320,7 +30318,7 @@ const roleInfo =
               >
                 {(qrDraftPhoto === undefined ? currentUser?.profile_photo_url : qrDraftPhotoUrl) ? (
                   <button type="button" className="h-full w-full cursor-zoom-in p-0 border-0 bg-transparent" aria-label="View profile photo" onClick={() => setQrPhotoPreview(true)}><img
-                    src={(qrDraftPhoto === undefined ? currentUser?.profile_photo_url : qrDraftPhotoUrl)}
+                    src={qrpassSecureImageUrl((qrDraftPhoto === undefined ? currentUser?.profile_photo_url : qrDraftPhotoUrl))}
                     alt="Profile"
                     className="w-full h-full object-cover"
                   /></button>
@@ -30374,7 +30372,7 @@ const roleInfo =
         <div className="min-w-0"><div className="text-[11px] font-semibold text-white/60">PROFILE PHOTO</div><div className="truncate text-sm font-semibold text-white">{currentUser?.name || 'Profile'}</div></div>
         <button type="button" autoFocus aria-label="Close photo preview" className="ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl !bg-white !text-[#17336d]" onClick={() => setQrPhotoPreview(false)}><X size={18}/></button>
       </div>
-      <div className="flex items-center justify-center bg-black p-4"><img src={(qrDraftPhoto === undefined ? currentUser?.profile_photo_url : qrDraftPhotoUrl)} alt="Enlarged profile photo" className="block max-h-[72vh] max-w-full w-auto h-auto object-contain" /></div>
+      <div className="flex items-center justify-center bg-black p-4"><img src={qrpassSecureImageUrl((qrDraftPhoto === undefined ? currentUser?.profile_photo_url : qrDraftPhotoUrl))} alt="Enlarged profile photo" className="block max-h-[72vh] max-w-full w-auto h-auto object-contain" /></div>
     </div>
   </div>, document.body)}
 {/* ACCOUNT SUMMARY */}

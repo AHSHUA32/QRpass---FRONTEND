@@ -2,6 +2,60 @@ export const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000/a
 
 
 
+// QRPASS_STABILITY_V1: share concurrent authenticated read requests, never retry writes.
+const qrReadInFlight = new Map<string, Promise<Response>>();
+const qrReadBackoff = new Map<string, {until: number; failures: number}>();
+async function qrStableRead(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const method = (init?.method || 'GET').toUpperCase();
+  if (method !== 'GET') {
+    qrReadInFlight.clear();
+    try { return await window.fetch(input, init); }
+    finally { qrReadInFlight.clear(); }
+  }
+  if (typeof input !== 'string' || init?.signal || init?.body) return window.fetch(input, init);
+  const headers = new Headers(init?.headers);
+  const auth = headers.get('authorization');
+  if (!auth || auth === 'Bearer null' || !input.startsWith(API_URL + '/')) return window.fetch(input, init);
+  // Restrict coalescing/backoff to frequently polled, read-only endpoints.
+  const endpoint = input.slice(API_URL.length).split('?')[0];
+  if (!['/account','/notifications','/lost-found','/items/qr-codes','/items/pending'].includes(endpoint)) return window.fetch(input, init);
+  const key = JSON.stringify([input, Array.from(headers.entries()).sort(), init?.credentials || '', init?.cache || '']);
+  const pending = qrReadInFlight.get(key);
+  if (pending) return (await pending).clone();
+  const delay = qrReadBackoff.get(key);
+  if (delay && delay.until > Date.now()) throw new Error('Service temporarily unavailable. Please retry shortly.');
+  const fail = () => {
+    const failures = Math.min((qrReadBackoff.get(key)?.failures || 0) + 1, 5);
+    qrReadBackoff.set(key, { failures, until: Date.now() + Math.min(30000, 2000 * 2 ** (failures - 1)) });
+    if (qrReadBackoff.size > 100) qrReadBackoff.delete(qrReadBackoff.keys().next().value!);
+  };
+  const task = (async () => {
+    try {
+      const response = await window.fetch(input, init);
+      if ([429, 502, 503, 504].includes(response.status)) fail();
+      else qrReadBackoff.delete(key);
+      return response;
+    } catch (error) { fail(); throw error; }
+  })();
+  qrReadInFlight.set(key, task);
+  try { return (await task).clone(); }
+  finally { if (qrReadInFlight.get(key) === task) qrReadInFlight.delete(key); }
+}
+
+// Only upgrade URLs belonging to our configured HTTPS backend. Leave local development alone.
+export function qrpassSecureImageUrl(value: string | null | undefined): string | undefined {
+  if (!value) return undefined;
+  try {
+    const backend = new URL(API_URL);
+    const image = new URL(value);
+    if (backend.protocol === 'https:' && image.protocol === 'http:' && image.host === backend.host) {
+      image.protocol = 'https:';
+      return image.toString();
+    }
+  } catch { /* relative paths and non-URL values remain unchanged */ }
+  return value;
+}
+
 async function qrFetch(
 
   input: RequestInfo | URL,
@@ -12,9 +66,7 @@ async function qrFetch(
 
   const response =
 
-    await window.fetch(input, init);
-
-
+    await qrStableRead(input, init);
 
   if (response.status === 401) {
 
@@ -37,7 +89,7 @@ async function qrFetch(
 
 
       if (
-
+        new Headers(init?.headers).get("authorization") === `Bearer ${sessionStorage.getItem("token")}` && sessionStorage.getItem("token") &&
         message.includes(
 
           "session has expired due to inactivity"
@@ -3266,11 +3318,13 @@ export async function revokeUserAccessV91(id: number, reason: string): Promise<{
 }
 // A revoked token is rejected by the server immediately; the UI detects it on its next poll.
 if (typeof window !== 'undefined') {
+  let qrSessionChecking = false;
   const verifySession = async () => {
     const token = sessionStorage.getItem('token');
-    if (!token) return;
+    if (!token || document.hidden || qrSessionChecking) return;
+    qrSessionChecking = true;
     try {
-      const response = await window.fetch(`${API_URL}/account`, {
+      const response = await qrStableRead(`${API_URL}/account`, {
         headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
       });
       if (response.status !== 401 || sessionStorage.getItem('token') !== token) return;
@@ -3280,7 +3334,9 @@ if (typeof window !== 'undefined') {
       window.alert('Your account was revoked or your session expired. Please sign in again.');
       window.location.reload();
     } catch { /* Network outages do not log out the user. */ }
+    finally { qrSessionChecking = false; }
   };
-  window.setInterval(() => { void verifySession(); }, 5000);
+  window.setInterval(() => { void verifySession(); }, 60000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) void verifySession(); });
   window.addEventListener('focus', () => { void verifySession(); });
 }
