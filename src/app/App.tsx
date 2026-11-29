@@ -25082,6 +25082,19 @@ async function handleTwoFactorSubmit(
     inputMode="numeric"
     maxLength={1}
     value={value}
+    onPaste={(e) => {
+      // QRpass six-digit OTP paste
+      const digits = e.clipboardData.getData("text").replace(/\D/g, "");
+      e.preventDefault();
+      if (!digits.length) return;
+      const start = digits.length >= 6 ? 0 : index;
+      const next = digits.length >= 6 ? Array<string>(6).fill("") : [...codeInputs];
+      const count = Math.min(digits.length, 6 - start);
+      for (let i = 0; i < count; i++) next[start + i] = digits[i];
+      setCodeInputs(next);
+      const form = e.currentTarget.form;
+      form?.querySelector<HTMLInputElement>(`#code-${Math.min(start + count, 5)}`)?.focus();
+    }}
 
     onChange={(e) => {
   const input =
