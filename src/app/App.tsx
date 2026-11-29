@@ -12405,7 +12405,7 @@ function PCOResponsiveToolbar({
   mobileRefreshOnly?: boolean;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-3 lg:flex-row">
+    <div data-qrpass-pco-pending-toolbar-v3={mobileRefreshOnly && placeholder === "Search student, item, category, serial number..." ? "true" : undefined} className="flex min-w-0 flex-col gap-3 lg:flex-row">
       <div className="relative min-w-0 flex-1">
         <Search size={17} className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" />
         <input
@@ -26876,7 +26876,7 @@ const handleSaveAccountProfile = async () => {
    const searches=Array.from(main.querySelectorAll<HTMLInputElement>('input')).filter(e=>visible(e)&&/search/i.test([e.placeholder,e.type,e.getAttribute('aria-label')].join(' ')));
    const controls=Array.from(main.querySelectorAll<HTMLElement>('button,[role=button],select,input,[role=combobox]')).filter(visible);
    for(const btn of controls){
-    if(!btn.matches('button,[role=button]'))continue;
+    if(!btn.matches('button,[role=button]') || btn.closest('[data-qrpass-pco-pending-toolbar-v3]'))continue;
     if(!/^refresh(?:ing)?(?:\.{3}|…)?$/i.test(label(btn))&&!/^refresh$/i.test(btn.getAttribute('aria-label')||btn.title))continue;
     const r=btn.getBoundingClientRect();
     const search=searches.filter(e=>{const q=e.getBoundingClientRect();return !!(e.compareDocumentPosition(btn)&Node.DOCUMENT_POSITION_FOLLOWING)&&r.top>=q.bottom-4&&r.top-q.bottom<600&&q.width>=120;}).pop();
@@ -26942,7 +26942,7 @@ const handleSaveAccountProfile = async () => {
    clear();if(!media.matches)return;
    const main=document.querySelector('.qrpass-main');if(!main)return;
    for(const btn of main.querySelectorAll<HTMLElement>('button,[role=button]')){
-    if(btn.closest('[role=dialog],[data-qrpass-manage-logs-overlay],.fixed.inset-0'))continue;
+    if(btn.closest('[data-qrpass-pco-pending-toolbar-v3],[role=dialog],[data-qrpass-manage-logs-overlay],.fixed.inset-0'))continue;
     const text=(btn.textContent||'').replace(/\s+/g,' ').trim();
     if(!/^refresh(?:ing)?(?:\.{3}|…)?$/i.test(text))continue;
     btn.setAttribute(attr,'true');
@@ -26966,7 +26966,7 @@ const handleSaveAccountProfile = async () => {
    const targets=new globalThis.Set<HTMLElement>();
    const main=document.querySelector('.qrpass-main')||document.querySelector('main');
    if(media.matches&&main){for(const btn of main.querySelectorAll<HTMLElement>('button,[role=button]')){
-    if(btn.closest('[role=dialog],[data-qrpass-manage-logs-overlay],.fixed.inset-0'))continue;
+    if(btn.closest('[data-qrpass-pco-pending-toolbar-v3],[role=dialog],[data-qrpass-manage-logs-overlay],.fixed.inset-0'))continue;
     const label=(btn.textContent||'').replace(/\s+/g,' ').trim();
     if(!/^refresh(?:ing)?(?:\.{3}|…)?$/i.test(label)&&!/^refresh$/i.test(btn.getAttribute('aria-label')||btn.getAttribute('title')||''))continue;
     targets.add(btn);
