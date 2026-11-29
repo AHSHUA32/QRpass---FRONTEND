@@ -23805,11 +23805,8 @@ const [isVerifyingTwoFactor, setIsVerifyingTwoFactor] =
     try {
       const result = await register(name, email, registrationUsername, registrationPassword, "student", college, yearLevel, contactNumber, gmailSent && !resend ? gmailCode : undefined);
       if (result.verification_required === true) {
-        // QRPASS_OTP_PRECHECK_GATE_V2
-        if (result.mailbox_prechecked !== true) {
-          setRegistrationErrorV182("Email validation was not confirmed by the backend. Please contact the administrator.");
-          return;
-        }
+        // QRPASS_OTP_ONLY_FRONTEND_V1
+        // Backend requires OTP; mailbox ownership is verified by the code, not an external precheck.
         setGmailClock(Date.now());
         setGmailResendUntil(Date.now() + 20000);
         setGmailSent(true); setGmailCode("");
