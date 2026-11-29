@@ -56,12 +56,15 @@
     const lostFoundMenu = student && ['Filter student Lost and Found reports', 'Sort student Lost and Found records'].includes(label);
     // QRPASS_CSU_DROPDOWN_ALIGNMENT
     const csuMenu = mobile && !!select.closest('[data-qrpass-role="security"]');
-    const width = Math.min(mobile && !permitMenu && !lostFoundMenu && !csuMenu ? Math.max(r.width, 208) : r.width, availableWidth);
+    // QRPASS_ALL_ROLES_MOBILE_DROPDOWN_ALIGNMENT: all mobile menus follow their own trigger width.
+    const width = Math.min(r.width, availableWidth);
     const left = Math.max(leftEdge + padding, Math.min(r.left, rightEdge - width - padding));
     const below = bottomEdge - r.bottom - gap - padding;
     const above = r.top - topEdge - gap - padding;
     menu.style.width = Math.max(0,width) + 'px';
-    if (permitMenu || lostFoundMenu || csuMenu) {
+    if (mobile) {
+      menu.style.setProperty('width', Math.max(0,width) + 'px', 'important');
+      menu.style.setProperty('box-sizing', 'border-box', 'important');
       menu.style.setProperty('min-width', '0', 'important');
       menu.style.setProperty('max-width', Math.max(0,width) + 'px', 'important');
     }
@@ -70,7 +73,7 @@
     const desiredHeight = Math.min(mobile ? 240 : 280, menu.scrollHeight + 2);
     // QRPASS_CSU_LOCK_DOWN_ON_SCROLL_V3
     const csuDownOnly = !!select.closest('[data-qrpass-role="security"]') || (!select.closest('[data-qrpass-role]') && !!document.querySelector('.qrpass-dashboard-root[data-qrpass-role="security"]'));
-    const showAbove = !csuDownOnly && (!csuMenu && (!select.closest('[data-qrpass-role="student"]') && below < desiredHeight && above > below));
+    const showAbove = !mobile && !csuDownOnly && (!csuMenu && (!select.closest('[data-qrpass-role="student"]') && below < desiredHeight && above > below));
     const height = Math.max(0, Math.min(desiredHeight, showAbove ? above : below));
     menu.style.maxHeight = height + 'px';
     menu.style.top = (showAbove ? r.top - gap - height : r.bottom + gap) + 'px';
