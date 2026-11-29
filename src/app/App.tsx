@@ -2737,6 +2737,36 @@ function StudentPageManagerV141({
     </div>
   );
 }
+// QRPASS_LIVE_RECORDS_V1
+// Read-only background refresh. Never remount a page or reset its filters.
+function useQrpassLiveRecordsV1(read: () => Promise<void>, enabled: boolean) {
+  const latest = React.useRef(read);
+  latest.current = read;
+  React.useEffect(() => {
+    if (!enabled) return;
+    let running = false;
+    let disposed = false;
+    const tick = async () => {
+      if (disposed || running || document.visibilityState !== 'visible') return;
+      running = true;
+      try { await latest.current(); } catch (_) { /* preserve last successful list */ }
+      finally { running = false; }
+    };
+    const timer = window.setInterval(tick, 5000);
+    const wake = () => { void tick(); };
+    window.addEventListener('focus', wake);
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('qrpass-page-records-changed', wake);
+    return () => {
+      disposed = true;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', wake);
+      document.removeEventListener('visibilitychange', wake);
+      window.removeEventListener('qrpass-page-records-changed', wake);
+    };
+  }, [enabled]);
+}
+
 function StudentMyQRCodes() {
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -2748,11 +2778,19 @@ function StudentMyQRCodes() {
   const [downloadingQrId, setDownloadingQrId] =
     useState<number | string | null>(null);
 
-  async function loadMyItems() {
+  const liveRequestV1 = React.useRef(0);
+  const liveBusyV1 = React.useRef(false);
+  React.useEffect(() => () => { liveRequestV1.current++; }, []);
+  async function loadMyItems(silentArg: unknown = false) {
+    const silent = silentArg === true;
+    if (silent && liveBusyV1.current) return;
+    const request = ++liveRequestV1.current;
+    liveBusyV1.current = true;
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
 
       const data = await getMyQRCodes();
+      if (request !== liveRequestV1.current) return;
 
       const loadedItems = Array.isArray(data?.items)
         ? data.items
@@ -2792,6 +2830,7 @@ function StudentMyQRCodes() {
           )
       );
     } catch (error) {
+      if (request !== liveRequestV1.current || silent) return;
       console.error("Failed to load QR codes:", error);
 
       alert(
@@ -2802,9 +2841,11 @@ function StudentMyQRCodes() {
 
       setItems([]);
     } finally {
-      setLoading(false);
+      if (request === liveRequestV1.current) { liveBusyV1.current = false; if (!silent) setLoading(false); }
     }
   }
+
+  useQrpassLiveRecordsV1(() => loadMyItems(true), !loading);
 
   useEffect(() => {
     loadMyItems();
@@ -3409,22 +3450,33 @@ function StudentPermitStatus() {
   const [deletingItemId, setDeletingItemId] =
     useState<number | null>(null);
 
-  async function loadItems() {
+  const liveRequestV1 = React.useRef(0);
+  const liveBusyV1 = React.useRef(false);
+  React.useEffect(() => () => { liveRequestV1.current++; }, []);
+  async function loadItems(silentArg: unknown = false) {
+    const silent = silentArg === true;
+    if (silent && liveBusyV1.current) return;
+    const request = ++liveRequestV1.current;
+    liveBusyV1.current = true;
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
 
       const data = await getItems();
+      if (request !== liveRequestV1.current) return;
 
       setItems(data.items ?? []);
     } catch (error) {
+      if (request !== liveRequestV1.current || silent) return;
       console.error(
         "Failed to load permit status:",
         error
       );
     } finally {
-      setLoading(false);
+      if (request === liveRequestV1.current) { liveBusyV1.current = false; if (!silent) setLoading(false); }
     }
   }
+
+  useQrpassLiveRecordsV1(() => loadItems(true), !loading && deletingItemId === null);
 
   useEffect(() => {
     loadItems();
@@ -4457,12 +4509,20 @@ function StudentLostAndFound() {
     useState<any | null>(null);  /* QRPASS_STUDENT_LF_MANAGE_V136 */
   const [studentManageLogsOpenV136, setStudentManageLogsOpenV136] = useState(false);
 
-  async function loadItems() {
+  const liveRequestV1 = React.useRef(0);
+  const liveBusyV1 = React.useRef(false);
+  React.useEffect(() => () => { liveRequestV1.current++; }, []);
+  async function loadItems(silentArg: unknown = false) {
+    const silent = silentArg === true;
+    if (silent && liveBusyV1.current) return;
+    const request = ++liveRequestV1.current;
+    liveBusyV1.current = true;
     try {
-      setLoading(true);
-      setError("");
+      if (!silent) setLoading(true);
+      if (!silent) setError("");
 
       const data = await getLostFoundItems();
+      if (request !== liveRequestV1.current) return;
 
       setItems(
         Array.isArray(data)
@@ -4470,15 +4530,18 @@ function StudentLostAndFound() {
           : data?.items ?? []
       );
     } catch (err) {
+      if (request !== liveRequestV1.current || silent) return;
       setError(
         err instanceof Error
           ? err.message
           : "Failed to load Lost & Found registry."
       );
     } finally {
-      setLoading(false);
+      if (request === liveRequestV1.current) { liveBusyV1.current = false; if (!silent) setLoading(false); }
     }
   }
+
+  useQrpassLiveRecordsV1(() => loadItems(true), !loading);
 
   useEffect(() => {
     loadItems();
@@ -7084,39 +7147,28 @@ function SecurityEntryExitLog() {
   |--------------------------------------------------------------------------
   */
 
-  async function loadData() {
-    setLoading(true);
-
+  const liveRequestV1 = React.useRef(0);
+  const liveBusyV1 = React.useRef(false);
+  React.useEffect(() => () => { liveRequestV1.current++; }, []);
+  async function loadData(silentArg: unknown = false) {
+    const silent = silentArg === true;
+    if (silent && liveBusyV1.current) return;
+    const request = ++liveRequestV1.current;
+    liveBusyV1.current = true;
+    if (!silent) setLoading(true);
     try {
-      const logsData = await getScanLogs();
-      setLogs(logsData.logs ?? []);
-    } catch (error) {
-      console.error(
-        "Failed to load scan logs:",
-        error
-      );
-
-      setLogs([]);
+      const results = await Promise.allSettled([getScanLogs(), getSecurityIncidents()]);
+      if (request !== liveRequestV1.current) return;
+      if (results[0].status === 'fulfilled') setLogs(results[0].value.logs ?? []);
+      else if (!silent) { console.error('Failed to load scan logs:', results[0].reason); setLogs([]); }
+      if (results[1].status === 'fulfilled') setIncidents(results[1].value.incidents ?? []);
+      else if (!silent) { console.error('Failed to load security incidents:', results[1].reason); setIncidents([]); }
+    } finally {
+      if (request === liveRequestV1.current) { liveBusyV1.current = false; if (!silent) setLoading(false); }
     }
-
-    try {
-      const incidentsData =
-        await getSecurityIncidents();
-
-      setIncidents(
-        incidentsData.incidents ?? []
-      );
-    } catch (error) {
-      console.error(
-        "Failed to load security incidents:",
-        error
-      );
-
-      setIncidents([]);
-    }
-
-    setLoading(false);
   }
+
+  useQrpassLiveRecordsV1(() => loadData(true), !loading && !savingResolution);
 
   useEffect(() => {
     loadData();
@@ -12464,12 +12516,20 @@ function PCOPermitRequests() {
   const [error, setError] = useState("");
   const [viewingItemV96, setViewingItemV96] = useState<any | null>(null);
 
-  async function loadPendingItems() {
+  const liveRequestV1 = React.useRef(0);
+  const liveBusyV1 = React.useRef(false);
+  React.useEffect(() => () => { liveRequestV1.current++; }, []);
+  async function loadPendingItems(silentArg: unknown = false) {
+    const silent = silentArg === true;
+    if (silent && liveBusyV1.current) return;
+    const request = ++liveRequestV1.current;
+    liveBusyV1.current = true;
     try {
-      setLoading(true);
-      setError("");
+      if (!silent) setLoading(true);
+      if (!silent) setError("");
 
       const data = await getPendingItems();
+      if (request !== liveRequestV1.current) return;
 
       setPending(
         Array.isArray(data?.items)
@@ -12477,6 +12537,7 @@ function PCOPermitRequests() {
           : []
       );
     } catch (error) {
+      if (request !== liveRequestV1.current || silent) return;
       console.error(
         "Failed to load pending items:",
         error
@@ -12490,9 +12551,11 @@ function PCOPermitRequests() {
           : "Failed to load registration requests."
       );
     } finally {
-      setLoading(false);
+      if (request === liveRequestV1.current) { liveBusyV1.current = false; if (!silent) setLoading(false); }
     }
   }
+
+  useQrpassLiveRecordsV1(() => loadPendingItems(true), !loading && approvingId === null && !approvalLock.current);
 
   useEffect(() => {
     loadPendingItems();
@@ -12903,19 +12966,30 @@ function PCOItemRegistry({ adminView = false }: { adminView?: boolean } = {}) {
   const [selectedItem, setSelectedItem] =
     useState<any | null>(null);
 
-  async function loadItems() {
+  const liveRequestV1 = React.useRef(0);
+  const liveBusyV1 = React.useRef(false);
+  React.useEffect(() => () => { liveRequestV1.current++; }, []);
+  async function loadItems(silentArg: unknown = false) {
+    const silent = silentArg === true;
+    if (silent && liveBusyV1.current) return;
+    const request = ++liveRequestV1.current;
+    liveBusyV1.current = true;
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
 
       const data = await getAllItems();
+      if (request !== liveRequestV1.current) return;
 
       setItems(data.items ?? []);
     } catch (error) {
+      if (request !== liveRequestV1.current || silent) return;
       console.error("Failed to load registered items:", error);
     } finally {
-      setLoading(false);
+      if (request === liveRequestV1.current) { liveBusyV1.current = false; if (!silent) setLoading(false); }
     }
   }
+
+  useQrpassLiveRecordsV1(() => loadItems(true), !loading);
 
   useEffect(() => {
     loadItems();
@@ -14349,12 +14423,20 @@ function AdminRecords({ embedded = false, selectedType = "All", sharedPeriod = "
   const effectiveTypeFilter = embedded ? selectedType : typeFilter;
   const [periodFilter, setPeriodFilter] = useState<"all" | "day" | "week" | "month">("all");
 
-  async function loadRecords() {
+  const liveRequestV1 = React.useRef(0);
+  const liveBusyV1 = React.useRef(false);
+  React.useEffect(() => () => { liveRequestV1.current++; }, []);
+  async function loadRecords(silentArg: unknown = false) {
+    const silent = silentArg === true;
+    if (silent && liveBusyV1.current) return;
+    const request = ++liveRequestV1.current;
+    liveBusyV1.current = true;
     try {
-      setLoading(true);
-      setError("");
+      if (!silent) setLoading(true);
+      if (!silent) setError("");
 
       const data = await getSystemRecords();
+      if (request !== liveRequestV1.current) return;
 
       setRecords(data.records ?? []);
 
@@ -14366,6 +14448,7 @@ function AdminRecords({ embedded = false, selectedType = "All", sharedPeriod = "
         }
       );
     } catch (err) {
+      if (request !== liveRequestV1.current || silent) return;
       console.error(
         "Failed to load system records:",
         err
@@ -14377,9 +14460,11 @@ function AdminRecords({ embedded = false, selectedType = "All", sharedPeriod = "
           : "Failed to load system records."
       );
     } finally {
-      setLoading(false);
+      if (request === liveRequestV1.current) { liveBusyV1.current = false; if (!silent) setLoading(false); }
     }
   }
+
+  useQrpassLiveRecordsV1(() => loadRecords(true), !loading);
 
   useEffect(() => {
     loadRecords();
@@ -17461,13 +17546,21 @@ function SysAdminUserAccounts() {
     admins: periodAccounts.filter((user:any) => String(user.role ?? "").toLowerCase() === "sysadmin").length,
   };
 
-  async function loadUsers() {
+  const liveRequestV1 = React.useRef(0);
+  const liveBusyV1 = React.useRef(false);
+  React.useEffect(() => () => { liveRequestV1.current++; }, []);
+  async function loadUsers(silentArg: unknown = false) {
+    const silent = silentArg === true;
+    if (silent && liveBusyV1.current) return;
+    const request = ++liveRequestV1.current;
+    liveBusyV1.current = true;
   try {
-    setLoading(true);
-    setError("");
+    if (!silent) setLoading(true);
+    if (!silent) setError("");
 
     const data =
       await getUsers();
+      if (request !== liveRequestV1.current) return;
 
     /* qrpass-sysadmin-users-list-sync-v5: hide archived users on the actual background User List. */
     const userList = Array.isArray(data?.users)
@@ -17574,6 +17667,7 @@ function SysAdminUserAccounts() {
         systemAdmins,
     });
   } catch (err) {
+      if (request !== liveRequestV1.current || silent) return;
     console.error(
       "Failed to load users:",
       err
@@ -17597,9 +17691,11 @@ function SysAdminUserAccounts() {
       system_admins: 0,
     });
   } finally {
-    setLoading(false);
+    if (request === liveRequestV1.current) { liveBusyV1.current = false; if (!silent) setLoading(false); }
   }
 }
+
+  useQrpassLiveRecordsV1(() => loadUsers(true), !loading);
 
   useEffect(() => {
     void loadUsers();
@@ -22517,24 +22613,36 @@ function SecurityItemRegistry() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  async function refresh() {
+  const liveRequestV1 = React.useRef(0);
+  const liveBusyV1 = React.useRef(false);
+  React.useEffect(() => () => { liveRequestV1.current++; }, []);
+  async function refresh(silentArg: unknown = false) {
+    const silent = silentArg === true;
+    if (silent && liveBusyV1.current) return;
+    const request = ++liveRequestV1.current;
+    liveBusyV1.current = true;
     try {
-      setLoading(true);
-      setError("");
+      if (!silent) setLoading(true);
+      if (!silent) setError("");
       const response = await getSecurityReports();
+      if (request !== liveRequestV1.current) return;
       if (!Array.isArray(response?.registered_items)) {
+        if (silent) return;
         setItems([]);
         setError("The CSU item registry is not enabled in the backend. Install the provided ReportController.php update.");
         return;
       }
       setItems(response.registered_items);
     } catch (err) {
+      if (request !== liveRequestV1.current || silent) return;
       setItems([]);
       setError(err instanceof Error ? err.message : "Failed to load the CSU registry.");
     } finally {
-      setLoading(false);
+      if (request === liveRequestV1.current) { liveBusyV1.current = false; if (!silent) setLoading(false); }
     }
   }
+  useQrpassLiveRecordsV1(() => refresh(true), !loading);
+
   useEffect(() => { void refresh(); }, []);
 
   const itemStatus = (item: any) => {
