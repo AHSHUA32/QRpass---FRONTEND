@@ -6104,7 +6104,7 @@ function SecurityScanVerify() {
       try {
         await scanner.start(
           { facingMode: "environment" },
-          { fps: 10, qrbox: { width: 220, height: 220 } },
+          { fps: 10, qrbox: (width: number, height: number) => { const side = Math.max(50, Math.min(220, Math.floor(Math.min(width, height) * 0.75))); return { width: side, height: side }; } },
           (decodedText) => {
             if (disposed || scanBusyRef.current) return;
             scanBusyRef.current = true;
@@ -6146,7 +6146,7 @@ function SecurityScanVerify() {
     setCameraRetry(current => current + 1);
   }
 
-  return (<> <div className="w-full min-w-0 space-y-5">
+  return (<> <div data-qrpass-csu-fixed-scan={!(cameraError || verifyError || incidentMessage)} className="w-full min-w-0 space-y-5">
       {flagSubmitted && createPortal(
         <div style={{position:"fixed",inset:0,zIndex:2147483500,display:"flex",alignItems:"center",justifyContent:"center",padding:16,background:"rgba(15,23,42,.55)"}}>
           <section role="dialog" aria-modal="true" aria-labelledby="qrpass-flag-submitted-title" className="w-full max-w-[460px] rounded-2xl border border-[#dbe3ef] bg-white p-8 text-center shadow-2xl">
@@ -6162,9 +6162,10 @@ function SecurityScanVerify() {
         subtitle="Scan an item's QR code or manually enter the QR ID."
       />
 
+      <style>{"\n@media (max-width:767px) and (min-height:480px) and (orientation:portrait) {\n .qrpass-main:has([data-qrpass-csu-fixed-scan=\"true\"]) {display:flex!important;flex-direction:column!important;overflow:hidden!important;gap:5px!important;padding:8px!important;}\n .qrpass-main:has([data-qrpass-csu-fixed-scan=\"true\"]) > div:first-child {flex:none;margin-bottom:0!important;}\n .qrpass-main:has([data-qrpass-csu-fixed-scan=\"true\"]) > div:has([data-qrpass-csu-fixed-scan]) {flex:1 1 0%;min-height:0;display:flex;flex-direction:column;}\n [data-qrpass-csu-fixed-scan=\"true\"] {flex:1 1 0%;min-height:0;display:flex;flex-direction:column;gap:6px;}\n [data-qrpass-csu-fixed-scan=\"true\"] > :not(style) {margin-top:0!important;margin-bottom:0!important;}\n [data-qrpass-csu-fixed-scan=\"true\"] > div:has(> div > h2) {flex:none;}\n [data-qrpass-csu-fixed-scan=\"true\"] > div:has(> div > h2) h2 {font-size:18px!important;line-height:1.2!important;}\n [data-qrpass-csu-fixed-scan=\"true\"] [data-qrpass-scan-card] {flex:1 1 0%;min-height:0;padding:8px!important;display:flex;flex-direction:column;}\n [data-qrpass-csu-fixed-scan=\"true\"] [data-qrpass-scan-stack] {flex:1 1 0%;min-height:0;gap:6px!important;}\n [data-qrpass-csu-fixed-scan=\"true\"] [data-qrpass-scan-stack] > :not([data-qrpass-scan-camera]) {flex:none;}\n [data-qrpass-csu-fixed-scan=\"true\"] [data-qrpass-scan-camera] {flex:1 1 0%;min-height:0;display:flex;flex-direction:column;gap:6px;}\n [data-qrpass-csu-fixed-scan=\"true\"] [data-qrpass-scan-camera] > * {margin-top:0!important;margin-bottom:0!important;}\n [data-qrpass-csu-fixed-scan=\"true\"] [data-qrpass-scan-slot] {flex:1 1 0%;min-height:0;container-type:size;display:flex;align-items:center;justify-content:center;}\n [data-qrpass-csu-fixed-scan=\"true\"] #qr-reader {width:min(100%, 70cqh)!important;max-height:100%;flex:none;}\n [data-qrpass-csu-fixed-scan=\"true\"] #qr-reader video {display:block;max-width:100%;}\n [data-qrpass-csu-fixed-scan=\"true\"] [data-qrpass-scan-stack] > div:has(> .relative > input) {flex-direction:row!important;align-items:center;gap:6px!important;}\n [data-qrpass-csu-fixed-scan=\"true\"] [data-qrpass-scan-stack] > div:has(> .relative > input) > button {width:auto!important;min-width:82px;padding-inline:12px!important;}\n [data-qrpass-csu-fixed-scan=\"true\"] [data-qrpass-scan-stack] select, [data-qrpass-csu-fixed-scan=\"true\"] [data-qrpass-scan-stack] input, [data-qrpass-csu-fixed-scan=\"true\"] [data-qrpass-scan-stack] button {min-height:44px!important;}\n}\n"}</style>
       {/* SCANNER */}
-      <div className="mx-auto w-full max-w-[720px] min-w-0 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5">
-        <div className="flex flex-col items-center gap-3">
+      <div data-qrpass-scan-card className="mx-auto w-full max-w-[720px] min-w-0 rounded-xl border border-border bg-card p-4 shadow-sm sm:p-5">
+        <div data-qrpass-scan-stack className="flex flex-col items-center gap-3">
           {/* GATE SELECTION */}
           <div className="w-full max-w-[420px]">
             <label className="block text-xs font-semibold text-foreground mb-1">
@@ -6194,8 +6195,8 @@ function SecurityScanVerify() {
           </div>
 
           {/* LIVE QR CAMERA - automatically starts on page entry */}
-          <div className="w-full max-w-[420px] space-y-2">
-            <div key={cameraRetry} id="qr-reader" className="w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-border bg-slate-50" />
+          <div data-qrpass-scan-camera className="w-full max-w-[420px] space-y-2">
+            <div data-qrpass-scan-slot><div key={cameraRetry} id="qr-reader" className="w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-border bg-slate-50" /></div>
             {cameraError && <p role="alert" className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">{cameraError}</p>}
             <div className="flex w-full items-center justify-center">
 
