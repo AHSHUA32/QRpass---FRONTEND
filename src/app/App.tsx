@@ -6178,7 +6178,7 @@ function SecurityScanVerify() {
       try {
         await scanner.start(
           { facingMode: "environment" },
-          { fps: 10, qrbox: (width: number, height: number) => { const side = Math.max(50, Math.min(220, Math.floor(Math.min(width, height) * 0.75))); return { width: side, height: side }; } },
+          { fps: 10 },
           (decodedText) => {
             if (disposed || scanBusyRef.current) return;
             scanBusyRef.current = true;
@@ -6270,7 +6270,7 @@ function SecurityScanVerify() {
 
           {/* LIVE QR CAMERA - automatically starts on page entry */}
           <div data-qrpass-scan-camera className="w-full max-w-[420px] space-y-2">
-            <div data-qrpass-scan-slot><div key={cameraRetry} id="qr-reader" className="w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-border bg-slate-50" /></div>
+            <div data-qrpass-scan-slot><style>{"/* QRPASS_CSU_SQUARE_GUIDE_V1 */\n#qr-reader {position:relative !important;}\n#qr-reader:has(video)::after {content:\"\";position:absolute;inset:0;pointer-events:none;z-index:2;background-image:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%20preserveAspectRatio%3D%22xMidYMid%20meet%22%3E%3Cpath%20d%3D%22M6%2044%20V6%20H44%20M156%206%20H194%20V44%20M194%20156%20V194%20H156%20M44%20194%20H6%20V156%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22square%22%2F%3E%3C%2Fsvg%3E\");background-position:center;background-repeat:no-repeat;background-size:75% 75%;}\n"}</style><div key={cameraRetry} id="qr-reader" className="w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-border bg-slate-50" /></div>
             {cameraError && <p role="alert" className="rounded-lg bg-amber-50 border border-amber-200 px-3 py-2 text-xs text-amber-800">{cameraError}</p>}
             <div className="flex w-full items-center justify-center">
 
