@@ -191,3 +191,17 @@ html body #root#root .qrpass-main [data-qp-registered-toolbar-v1="true"][data-qp
 html body #root#root .qrpass-main [data-qp-registered-toolbar-v1="true"][data-qp-registered-toolbar-v1]>button:is([data-operational-manage-logs],[data-qp-registered-refresh-v1]){display:inline-flex!important;position:relative!important;inset:auto!important;transform:none!important;width:48px!important;min-width:48px!important;max-width:48px!important;height:48px!important;min-height:48px!important;max-height:48px!important;padding:0!important;margin:0!important;justify-content:center!important;align-items:center!important;justify-self:stretch!important;border:1px solid #cbd5e1!important;border-radius:12px!important;background:#fff!important;box-sizing:border-box!important;}
 html body #root#root .qrpass-main [data-qp-registered-toolbar-v1="true"][data-qp-registered-toolbar-v1]>button[data-qp-registered-refresh-v1]:hover:not(:disabled){background:#eef2ff!important;}
 }
+
+/* QRPASS_PCO_REGISTRATION_STACK_V5 */
+@media(max-width:767px){
+html body #root#root [data-qp-pco-toolbar-v4="true"][data-qp-pco-toolbar-v4]{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:48px 48px 48px!important;gap:10px!important;}
+html body #root#root [data-qp-pco-toolbar-v4="true"][data-qp-pco-toolbar-v4]>[data-qp-pco-search-v4]{grid-area:1/1/2/2!important;}
+html body #root#root [data-qp-pco-toolbar-v4="true"][data-qp-pco-toolbar-v4]>[data-qp-pco-sort-v4]{grid-area:2/1/3/2!important;}
+html body #root#root [data-qp-pco-toolbar-v4="true"][data-qp-pco-toolbar-v4]>[data-qp-pco-refresh-cell-v4]{grid-area:3/1/4/2!important;display:flex!important;justify-content:center!important;align-items:center!important;}
+html body #root#root [data-qp-pco-toolbar-v4="true"][data-qp-pco-toolbar-v4] input[type=search]{font-size:16px!important;padding-inline:40px 12px!important;}
+html body #root#root [data-qp-pco-toolbar-v4="true"][data-qp-pco-toolbar-v4]>[data-qp-pco-search-v4]>svg{left:14px!important;width:17px!important;}
+html body #root#root [data-qp-pco-toolbar-v4="true"][data-qp-pco-toolbar-v4] select[aria-label="Sort results"]{font-size:14px!important;padding-inline:14px 32px!important;}
+html body #root#root [data-qp-pco-toolbar-v4="true"][data-qp-pco-toolbar-v4] button[data-qp-pco-refresh-v4]{position:static!important;inset:auto!important;transform:none!important;width:auto!important;min-width:112px!important;max-width:100%!important;height:48px!important;display:inline-flex!important;gap:8px!important;padding:0 12px!important;border:0!important;background:transparent!important;font-size:14px!important;box-shadow:none!important;}
+html body #root#root [data-qp-pco-toolbar-v4="true"][data-qp-pco-toolbar-v4] button[data-qp-pco-refresh-v4]>span{display:inline!important;font-size:14px!important;white-space:nowrap!important;}
+html body #root#root [data-qp-pco-toolbar-v4="true"][data-qp-pco-toolbar-v4] button[data-qp-pco-refresh-v4]>svg{position:static!important;flex:none!important;}
+}

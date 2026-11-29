@@ -12402,6 +12402,7 @@ function PCOResponsiveToolbar({
   manageAction?: React.ReactNode;
   mobileRefreshOnly?: boolean;
 }) {
+  /* QRPASS_PCO_REGISTRATION_STACK_V5 */
   /* QRPASS_PCO_PENDING_TOOLBAR_V4 */
   if (mobileRefreshOnly && placeholder === "Search student, item, category, serial number...") {
     return (
@@ -12443,6 +12444,7 @@ function PCOResponsiveToolbar({
         <div data-qp-pco-refresh-cell-v4="true">
           <button type="button" data-qp-pco-refresh-v4="true" aria-label={loading ? "Refreshing requests" : "Refresh requests"} title={loading ? "Refreshing requests" : "Refresh requests"} aria-busy={loading} disabled={loading} onClick={onRefresh}>
             <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
+            <span>{loading ? "Refreshing..." : "Refresh"}</span>
           </button>
         </div>
       </section>
