@@ -26488,63 +26488,7 @@ const handleSaveAccountProfile = async () => {
 
   // QRPASS_MOBILE_REPORTS_USER_TOOLBAR_V1: mobile user toolbar now uses scoped CSS.
 
-  // QRPass mobile audit toolbar v1
- useEffect(() => {
-   if (role !== "sysadmin") return;
-   const style = document.createElement("style");
-   style.textContent = "@media(max-width:767px){\n html[data-qrpass-admin-mobile] .qrpass-main [data-qp-audit-root] [data-qp-audit-wrap]{width:100%!important;max-width:100%!important;min-width:0!important;flex:0 0 auto!important;align-self:stretch!important;box-sizing:border-box!important;}\n html[data-qrpass-admin-mobile] .qrpass-main [data-qp-audit-root] [data-qp-audit-control]{width:100%!important;max-width:100%!important;min-width:0!important;height:var(--qp-audit-height,48px)!important;min-height:var(--qp-audit-height,48px)!important;box-sizing:border-box!important;display:flex!important;flex:0 0 auto!important;align-self:stretch!important;align-items:center!important;justify-content:center!important;text-align:center!important;}\n html[data-qrpass-admin-mobile] .qrpass-main [data-qp-audit-root] [data-qp-audit-control=\"filter\"]{position:relative!important;padding-inline:36px!important;text-align-last:center!important;}\n html[data-qrpass-admin-mobile] .qrpass-main [data-qp-audit-root] select[data-qp-audit-control]{display:block!important;}\n html[data-qrpass-admin-mobile] .qrpass-main [data-qp-audit-root] [data-qp-audit-label]{flex:0 1 auto!important;text-align:center!important;margin-inline:0!important;}\n html[data-qrpass-admin-mobile] .qrpass-main [data-qp-audit-root] [data-qp-audit-arrow]{position:absolute!important;right:12px!important;top:50%!important;translate:0 -50%!important;margin:0!important;}\n }";
-   document.head.appendChild(style);
-   const media = window.matchMedia("(max-width: 767px)");
-   const attrs = ["data-qp-audit-root","data-qp-audit-wrap","data-qp-audit-control","data-qp-audit-label","data-qp-audit-arrow"];
-   const clean = () => {
-     document.querySelectorAll<HTMLElement>("[data-qp-audit-root]").forEach(el => el.style.removeProperty("--qp-audit-height"));
-     for (const attr of attrs) document.querySelectorAll("["+attr+"]").forEach(el => el.removeAttribute(attr));
-   };
-   const label = (el: Element) => (el.textContent || "").replace(/\s+/g," ").trim();
-   const visible = (el: Element) => el.getClientRects().length > 0;
-   const update = () => {
-     clean();
-     if (!media.matches) return;
-     const main = document.querySelector(".qrpass-main");
-     if (!main || !Array.from(main.querySelectorAll("h1,h2,h3")).some(el => label(el).toLowerCase() === "audit logs")) return;
-     const search = Array.from(main.querySelectorAll("input")).find(el => /search.*user.*action.*module/i.test(el.placeholder));
-     if (!search) return;
-     const candidates = Array.from(main.querySelectorAll("button,select,[role=combobox]")).filter(visible);
-     const refresh = candidates.find(el => /^refresh$/i.test(label(el)) || /^refresh$/i.test(el.getAttribute("title") || ""));
-     if (!refresh) return;
-     let toolbar: Element | null = search.parentElement;
-     while (toolbar && toolbar !== main && !toolbar.contains(refresh)) toolbar = toolbar.parentElement;
-     if (!toolbar || toolbar === main) return;
-     const controls = candidates.filter(el => toolbar!.contains(el));
-     const sort = controls.find(el => /^(newest|oldest) first$/i.test(label(el)) || (el instanceof HTMLSelectElement && Array.from(el.options).some(o => /newest first/i.test(o.text))));
-     if (!sort) return;
-     const manage = controls.find(el => /manage.*(logs|records)|manage audit/i.test([label(el),el.getAttribute("title"),el.getAttribute("aria-label")].join(" "))) || controls.find(el => el !== sort && el !== refresh && !label(el) && !!el.querySelector("svg") && !!(sort.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(el.compareDocumentPosition(refresh) & Node.DOCUMENT_POSITION_FOLLOWING));
-     const activity = controls.find(el => el !== sort && el !== refresh && el !== manage && (/all activity/i.test(label(el)) || el instanceof HTMLSelectElement || el.getAttribute("aria-haspopup") === "listbox" || el.getAttribute("aria-expanded") !== null)) || controls.find(el => el !== sort && el !== refresh && el !== manage && !!label(el) && !!(el.compareDocumentPosition(sort) & Node.DOCUMENT_POSITION_FOLLOWING));
-     if (!activity || !manage) return;
-     const targets = [activity,sort,manage,refresh];
-     toolbar.setAttribute("data-qp-audit-root","true");
-     const height=search.getBoundingClientRect().height;
-     if(height>=32 && height<=90) (toolbar as HTMLElement).style.setProperty("--qp-audit-height",height+"px");
-     for(const el of targets){
-       const filter=el===activity||el===sort;
-       el.setAttribute("data-qp-audit-control",filter?"filter":"action");
-       let parent=el.parentElement;
-       while(parent && parent!==toolbar && !parent.contains(search) && !targets.some(other=>other!==el && parent!.contains(other))){parent.setAttribute("data-qp-audit-wrap","true");parent=parent.parentElement;}
-       if(filter && !(el instanceof HTMLSelectElement)) for(const child of Array.from(el.children)){
-         if(child.matches("svg") || (child.querySelector("svg") && !label(child))) child.setAttribute("data-qp-audit-arrow","true");
-         else if(label(child)) child.setAttribute("data-qp-audit-label","true");
-       }
-     }
-   };
-   let frame=0;
-   const schedule=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(update);};
-   const observer=new MutationObserver(schedule);
-   observer.observe(document.body,{childList:true,subtree:true,characterData:true});
-   media.addEventListener("change",schedule);window.addEventListener("resize",schedule);
-   schedule();
-   return ()=>{observer.disconnect();cancelAnimationFrame(frame);media.removeEventListener("change",schedule);window.removeEventListener("resize",schedule);clean();style.remove();};
- }, [role]);
-
+  // QRPASS_AUDIT_MOBILE_TOOLBAR_V2: scoped CSS replaces legacy mobile audit toolbar effect.
  // QRPass mobile audit compact actions v1
  useEffect(() => {
    if (role !== "sysadmin") return;

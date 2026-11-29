@@ -141,3 +141,15 @@
     }
   }
 }
+
+/* QRPASS_AUDIT_MOBILE_TOOLBAR_V2 */
+@media(max-width:767px){
+ html body #root#root#root#root [data-qrpass-audit-toolbar-v42="true"]{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px!important;gap:10px!important;align-items:center!important;width:100%!important;min-width:0!important;max-width:100%!important;}
+ html body #root#root#root#root [data-qrpass-audit-toolbar-v42="true"]>form{grid-column:1/-1!important;grid-row:1!important;width:100%!important;min-width:0!important;}
+ html body #root#root#root#root [data-qrpass-audit-toolbar-v42="true"]>[data-qrpass-audit-dropdown-v28]{grid-row:2!important;width:100%!important;min-width:0!important;max-width:100%!important;height:48px!important;margin:0!important;}
+ html body #root#root#root#root [data-qrpass-audit-toolbar-v42="true"]>[data-qrpass-audit-dropdown-v28="activity"]{grid-column:1!important;}
+ html body #root#root#root#root [data-qrpass-audit-toolbar-v42="true"]>[data-qrpass-audit-dropdown-v28="sort"]{grid-column:2!important;}
+ html body #root#root#root#root [data-qrpass-audit-toolbar-v42="true"] [data-qrpass-audit-dropdown-v28] :is(select,button[role="combobox"],.qrpass-select-trigger){width:100%!important;min-width:0!important;max-width:100%!important;height:48px!important;min-height:48px!important;padding-inline:8px 25px!important;font-size:12px!important;text-align:left!important;text-align-last:left!important;border-radius:12px!important;}
+ html body #root#root#root#root [data-qrpass-audit-toolbar-v42="true"]>button[aria-label="Manage Logs"]{grid-column:3!important;grid-row:2!important;position:relative!important;inset:auto!important;width:48px!important;min-width:48px!important;max-width:48px!important;height:48px!important;min-height:48px!important;padding:0!important;margin:0!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;border-radius:12px!important;}
+ html body #root#root#root#root [data-qrpass-audit-toolbar-v42="true"]>button[aria-label="Refresh records"]{grid-column:1/-1!important;grid-row:3!important;justify-self:center!important;width:auto!important;min-width:0!important;margin:0!important;}
+}
