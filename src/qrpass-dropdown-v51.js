@@ -68,7 +68,9 @@
     menu.style.left = left + 'px';
     menu.style.maxHeight = 'none';
     const desiredHeight = Math.min(mobile ? 240 : 280, menu.scrollHeight + 2);
-    const showAbove = !csuMenu && (!select.closest('[data-qrpass-role="student"]') && below < desiredHeight && above > below);
+    // QRPASS_CSU_LOCK_DOWN_ON_SCROLL_V3
+    const csuDownOnly = !!select.closest('[data-qrpass-role="security"]') || (!select.closest('[data-qrpass-role]') && !!document.querySelector('.qrpass-dashboard-root[data-qrpass-role="security"]'));
+    const showAbove = !csuDownOnly && (!csuMenu && (!select.closest('[data-qrpass-role="student"]') && below < desiredHeight && above > below));
     const height = Math.max(0, Math.min(desiredHeight, showAbove ? above : below));
     menu.style.maxHeight = height + 'px';
     menu.style.top = (showAbove ? r.top - gap - height : r.bottom + gap) + 'px';
