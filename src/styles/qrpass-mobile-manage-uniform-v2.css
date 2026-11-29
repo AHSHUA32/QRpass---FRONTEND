@@ -1,0 +1,143 @@
+/* QRPASS_MOBILE_MANAGE_UNIFORM_V2 */
+@media (max-width: 767px) {
+  /* Shared toolbar row: Filter + Sort + Manage button */
+  #root .qrpass-main :is(
+    div,
+    section
+  ):has(> :is(select,button[role="combobox"])[aria-label^="Filter "]):has(> :is(select,button[role="combobox"])[aria-label^="Sort "]):has(> :is(
+    button[data-operational-manage-logs],
+    button[data-qrpass-audit-manage-icon-v38="true"],
+    button[data-qrpass-manage-launch-v31="true"],
+    button.qrpass-manage-logs-shortcut-v3,
+    button.qrpass-page-manage-v1
+  )) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px !important;
+    gap: 10px !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  #root .qrpass-main :is(
+    div,
+    section
+  ):has(> :is(select,button[role="combobox"])[aria-label^="Filter "]):has(> :is(select,button[role="combobox"])[aria-label^="Sort "]):has(> :is(
+    button[data-operational-manage-logs],
+    button[data-qrpass-audit-manage-icon-v38="true"],
+    button[data-qrpass-manage-launch-v31="true"],
+    button.qrpass-manage-logs-shortcut-v3,
+    button.qrpass-page-manage-v1
+  )) > :is(select,button[role="combobox"]) {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 48px !important;
+    min-height: 48px !important;
+  }
+
+  #root .qrpass-main :is(
+    div,
+    section
+  ):has(> :is(select,button[role="combobox"])[aria-label^="Filter "]):has(> :is(select,button[role="combobox"])[aria-label^="Sort "]):has(> :is(
+    button[data-operational-manage-logs],
+    button[data-qrpass-audit-manage-icon-v38="true"],
+    button[data-qrpass-manage-launch-v31="true"],
+    button.qrpass-manage-logs-shortcut-v3,
+    button.qrpass-page-manage-v1
+  )) > :is(
+    button[data-operational-manage-logs],
+    button[data-qrpass-audit-manage-icon-v38="true"],
+    button[data-qrpass-manage-launch-v31="true"],
+    button.qrpass-manage-logs-shortcut-v3,
+    button.qrpass-page-manage-v1
+  ) {
+    grid-column: 3 !important;
+    width: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    justify-self: stretch !important;
+    align-self: stretch !important;
+    font-size: 0 !important;
+    overflow: hidden !important;
+  }
+
+  /* Keep the refresh action below the toolbar, like the reference screenshot */
+  #root .qrpass-main :is(
+    button,
+    a
+  )[aria-label="Refresh"],
+  #root .qrpass-main :is(
+    button,
+    a
+  ):has(> svg):not([data-operational-manage-logs]):not([data-qrpass-audit-manage-icon-v38="true"]):not([data-qrpass-manage-launch-v31="true"]):not(.qrpass-manage-logs-shortcut-v3):not(.qrpass-page-manage-v1) {
+    max-width: 100%;
+  }
+
+  /* Normalize mobile pages where the old manage shortcut had text width */
+  #root .qrpass-main button.qrpass-manage-logs-shortcut-v3,
+  #root .qrpass-main button.qrpass-page-manage-v1,
+  #root .qrpass-main button[data-qrpass-manage-launch-v31="true"],
+  #root .qrpass-main button[data-qrpass-audit-manage-icon-v38="true"],
+  #root .qrpass-main button[data-operational-manage-logs] {
+    width: 48px !important;
+    min-width: 48px !important;
+    max-width: 48px !important;
+    height: 48px !important;
+    min-height: 48px !important;
+    border-radius: 12px !important;
+    padding: 0 !important;
+    flex: 0 0 48px !important;
+  }
+
+  /* If a page has only Sort + Manage, still keep them aligned cleanly */
+  #root .qrpass-main :is(
+    div,
+    section
+  ):has(> :is(select,button[role="combobox"])[aria-label^="Sort "]):not(:has(> :is(select,button[role="combobox"])[aria-label^="Filter "])):has(> :is(
+    button[data-operational-manage-logs],
+    button[data-qrpass-audit-manage-icon-v38="true"],
+    button[data-qrpass-manage-launch-v31="true"],
+    button.qrpass-manage-logs-shortcut-v3,
+    button.qrpass-page-manage-v1
+  )) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 48px !important;
+    gap: 10px !important;
+    align-items: center !important;
+    width: 100% !important;
+  }
+
+  /* Very small phones */
+  @media (max-width: 359px) {
+    #root .qrpass-main :is(
+      div,
+      section
+    ):has(> :is(select,button[role="combobox"])[aria-label^="Filter "]):has(> :is(select,button[role="combobox"])[aria-label^="Sort "]):has(> :is(
+      button[data-operational-manage-logs],
+      button[data-qrpass-audit-manage-icon-v38="true"],
+      button[data-qrpass-manage-launch-v31="true"],
+      button.qrpass-manage-logs-shortcut-v3,
+      button.qrpass-page-manage-v1
+    )) {
+      grid-template-columns: minmax(0, 1fr) 48px !important;
+    }
+
+    #root .qrpass-main :is(
+      div,
+      section
+    ):has(> :is(select,button[role="combobox"])[aria-label^="Filter "]):has(> :is(select,button[role="combobox"])[aria-label^="Sort "]):has(> :is(
+      button[data-operational-manage-logs],
+      button[data-qrpass-audit-manage-icon-v38="true"],
+      button[data-qrpass-manage-launch-v31="true"],
+      button.qrpass-manage-logs-shortcut-v3,
+      button.qrpass-page-manage-v1
+    )) > :is(select,button[role="combobox"])[aria-label^="Filter "] {
+      grid-column: 1 / -1 !important;
+    }
+  }
+}

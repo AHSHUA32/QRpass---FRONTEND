@@ -18,7 +18,8 @@ import './qrpass-outline-match-v68.js';
 import "./styles/qrpass-focus-white-v102.css";
 import "./styles/qrpass-mobile-uniform-v1.css";
 import "./styles/qrpass-csu-scanner-size.css";
-import "./styles/qrpass-responsive-roles-v101.css";import "./styles/qrpass-button-soft-focus-ring-v24.css";
+import "./styles/qrpass-responsive-roles-v101.css";
+import "./styles/qrpass-mobile-manage-uniform-v2.css";import "./styles/qrpass-button-soft-focus-ring-v24.css";
 
 import "./styles/qrpass-audit-logs-dropdown-v28.css";
 import "./styles/qrpass-audit-logs-match-reports-v31.css";
