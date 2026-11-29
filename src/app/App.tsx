@@ -13222,7 +13222,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
 
         </label>
 
-        <div className="grid w-full min-w-0 grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap lg:w-auto lg:shrink-0">
+        <div data-qp-registered-toolbar-v1="true" className="grid w-full min-w-0 grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap lg:w-auto lg:shrink-0">
 
           <select
             aria-label="Filter PCO registered items"
@@ -13261,19 +13261,10 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
 
           <OperationalManageLogs module="items" onChange={loadItems} />
 
-<button
-  type="button"
-  title="Refresh"
-  aria-label="Refresh"
-  onClick={loadItems}
-  disabled={loading}
-  className="!inline-flex md:!hidden !w-auto !min-w-[115px] h-11 shrink-0 flex-nowrap items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-[#c7d2fe] !bg-white px-4 py-2 text-sm font-semibold text-[#17336d] hover:!bg-[#eef2ff] disabled:opacity-50"
-          >
-  <RefreshCw size={16} className="shrink-0" />
-  <span className="!inline whitespace-nowrap">
-    {loading ? "Refreshing..." : "Refresh"}
-  </span>
+<button type="button" data-qp-registered-refresh-v1="true" title="Reload registered items" aria-label="Reload registered items" aria-busy={loading} onClick={loadItems} disabled={loading} className="inline-flex md:!hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#cbd5e1] bg-white text-[#17336d] hover:bg-[#eef2ff] disabled:opacity-50">
+  <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
 </button>
+{/* QRPASS_PCO_REGISTERED_INLINE_REFRESH_V1 */}
 
 
         </div>
