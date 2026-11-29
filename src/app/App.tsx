@@ -27140,7 +27140,7 @@ const handleSaveAccountProfile = async () => {
     const apply = () => {
       const buttons = Array.from(document.querySelectorAll('button'));
       buttons.forEach((button) => {
-        if (button.closest('[data-qp-pco-toolbar-v4]')) { button.removeAttribute(attr); return; }
+        if (button.closest('[data-qp-pco-toolbar-v4], [data-qp-notification-footer-v2]')) { button.removeAttribute(attr); return; }
         const text = labelOf(button);
         const isRefresh = text === 'refresh' || text.endsWith(' refresh') || text.includes(' refresh ');
         if (isRefresh) {
@@ -29828,7 +29828,8 @@ const roleInfo =
                     </span>
                   </span>
 
-                  <button data-qp-notification-refresh-v2="true" data-qrpass-notification-refresh-v203="true"
+                  <style>{"/* QRPASS_NOTIFICATION_REFRESH_CONTRAST_V205 */\n@media (max-width: 767px) {\nhtml body #root#root [data-qp-notification-footer-v2] > button[data-qp-notification-refresh-v2][data-qrpass-notification-refresh-v203] {\n display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;\n width:auto!important;min-width:112px!important;max-width:100%!important;height:44px!important;min-height:44px!important;\n flex:0 0 auto!important;margin:0 0 0 auto!important;padding:0 10px!important;box-sizing:border-box!important;\n border:1px solid #c7d2e5!important;border-radius:12px!important;background:#ffffff!important;background-image:none!important;\n color:#17336d!important;-webkit-text-fill-color:#17336d!important;opacity:1!important;filter:none!important;transform:none!important;\n white-space:nowrap!important;font-size:13px!important;line-height:1.2!important;box-shadow:none!important;\n}\nhtml body #root#root [data-qp-notification-footer-v2] > button[data-qp-notification-refresh-v2][data-qrpass-notification-refresh-v203] > span {\n display:inline!important;visibility:visible!important;opacity:1!important;color:#17336d!important;-webkit-text-fill-color:#17336d!important;font-size:13px!important;white-space:nowrap!important;\n}\nhtml body #root#root [data-qp-notification-footer-v2] > button[data-qp-notification-refresh-v2][data-qrpass-notification-refresh-v203] > svg {\n color:#17336d!important;stroke:#17336d!important;width:16px!important;height:16px!important;flex-shrink:0!important;visibility:visible!important;opacity:1!important;\n}\nhtml body #root#root [data-qp-notification-footer-v2] > button[data-qp-notification-refresh-v2][data-qrpass-notification-refresh-v203]:hover:not(:disabled) {background:#eef2ff!important;}\nhtml body #root#root [data-qp-notification-footer-v2] > button[data-qp-notification-refresh-v2][data-qrpass-notification-refresh-v203]:focus-visible {outline:2px solid #5278e7!important;outline-offset:2px!important;}\nhtml body #root#root [data-qp-notification-footer-v2] > button[data-qp-notification-refresh-v2][data-qrpass-notification-refresh-v203]:disabled {cursor:wait!important;}\n}"}</style>
+                  <button data-qp-notification-refresh-v2="true" data-qrpass-notification-refresh-v203="true" data-qrpass-keep-style="true" aria-label="Refresh notifications"
                     type="button"
                     onClick={() =>
                       loadHeaderNotifications(
