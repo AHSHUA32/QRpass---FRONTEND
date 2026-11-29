@@ -2867,9 +2867,17 @@ function StudentMyQRCodes() {
         .filter(Boolean).join(" ").toLowerCase().includes(query);
     })
     .sort((a, b) => {
-      const aTime = new Date(a.created_at || 0).getTime() || 0;
-      const bTime = new Date(b.created_at || 0).getTime() || 0;
-      return qrSortOrder === "newest" ? bTime - aTime : aTime - bTime;
+      // QRPASS_QR_APPROVAL_SORT: order by approval, not registration.
+      const approvalTime = (item: any) => {
+        for (const value of [item.approved_at, item.created_at]) {
+          if (!value) continue;
+          const timestamp = new Date(value).getTime();
+          if (Number.isFinite(timestamp)) return timestamp;
+        }
+        return 0;
+      };
+      const difference = approvalTime(b) - approvalTime(a) || Number(b.id ?? 0) - Number(a.id ?? 0);
+      return qrSortOrder === "newest" ? difference : -difference;
     });
 
   function isExpired(item: any) {
