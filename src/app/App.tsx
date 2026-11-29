@@ -27850,6 +27850,15 @@ const roleInfo =
       String(type ?? "")
         .toLowerCase();
 
+    // QRpass deletion notification appearance
+    if (normalizedType === "item_deleted") {
+      return {
+        card: "bg-red-50 border-red-200 dark:bg-red-500/10 dark:border-red-400/20",
+        icon: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300",
+        badge: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300",
+      };
+    }
+
     /*
     |--------------------------------------------------------------------------
     | ITEM REGISTRATION / REQUESTS
@@ -28019,6 +28028,8 @@ const roleInfo =
     const normalizedType =
       String(type ?? "")
         .toLowerCase();
+
+    if (normalizedType === "item_deleted") return <Trash2 size={14} />;
 
     if (
       normalizedType ===
