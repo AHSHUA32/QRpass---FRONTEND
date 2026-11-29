@@ -253,3 +253,15 @@
   box-shadow: inset 0 0 0 2px #5278e7 !important;
  }
 }
+
+/* QRPASS_STUDENT_MANAGE_RESTRICTION_V1 */
+@layer qrpass-select {
+ #root [data-qrpass-role="student"] button:is([data-operational-manage-logs],[data-qrpass-audit-manage-icon-v38],[data-qrpass-manage-launch-v31],.qrpass-manage-logs-shortcut-v3,.qrpass-page-manage-v1,[aria-label="Manage Logs"],[aria-label="Manage Items"],[aria-label="Manage Entry/Exit"],[aria-label="Manage Reports"],[title="Manage Logs"]) { display:none!important; }
+ @media(max-width:767px) {
+ #root [data-qrpass-role="student"] :is(div,section):has(> select[aria-label^="Filter "]):has(> select[aria-label^="Sort "]):has(> button:is([data-operational-manage-logs],[data-qrpass-audit-manage-icon-v38],[data-qrpass-manage-launch-v31],.qrpass-manage-logs-shortcut-v3,.qrpass-page-manage-v1,[aria-label="Manage Logs"],[aria-label="Manage Items"],[aria-label="Manage Entry/Exit"],[aria-label="Manage Reports"],[title="Manage Logs"])) {grid-template-columns:repeat(2,minmax(0,1fr))!important;}
+ #root [data-qrpass-role="student"] :is(div,section):has(> select[aria-label^="Sort "]):not(:has(> select[aria-label^="Filter "])):has(> button:is([data-operational-manage-logs],[data-qrpass-audit-manage-icon-v38],[data-qrpass-manage-launch-v31],.qrpass-manage-logs-shortcut-v3,.qrpass-page-manage-v1,[aria-label="Manage Logs"],[aria-label="Manage Items"],[aria-label="Manage Entry/Exit"],[aria-label="Manage Reports"],[title="Manage Logs"])) {grid-template-columns:minmax(0,1fr)!important;}
+ }
+ @media(max-width:359px) {
+ #root [data-qrpass-role="student"] :is(div,section):has(> select[aria-label^="Filter "]):has(> select[aria-label^="Sort "]):has(> button:is([data-operational-manage-logs],[data-qrpass-audit-manage-icon-v38],[data-qrpass-manage-launch-v31],.qrpass-manage-logs-shortcut-v3,.qrpass-page-manage-v1,[aria-label="Manage Logs"],[aria-label="Manage Items"],[aria-label="Manage Entry/Exit"],[aria-label="Manage Reports"],[title="Manage Logs"])) {grid-template-columns:minmax(0,1fr)!important;}
+ }
+}
