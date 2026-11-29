@@ -66,7 +66,7 @@
       menu.style.setProperty('max-width', Math.max(0,width) + 'px', 'important');
     }
     menu.style.left = left + 'px';
-    menu.style.maxHeight = 'none';
+    // QRPASS_SCROLL_POSITION_STABLE_V4: never expand a scrolled menu to measure it; that resets scrollTop.
     const desiredHeight = Math.min(mobile ? 240 : 280, menu.scrollHeight + 2);
     // QRPASS_CSU_LOCK_DOWN_ON_SCROLL_V3
     const csuDownOnly = !!select.closest('[data-qrpass-role="security"]') || (!select.closest('[data-qrpass-role]') && !!document.querySelector('.qrpass-dashboard-root[data-qrpass-role="security"]'));
@@ -113,6 +113,9 @@
     select = el;
     const popup = document.createElement('div');
     popup.className = 'qrp-v51-popup qrpass-select-menu qrpass-select-viewport';
+    popup.style.setProperty('overscroll-behavior-y', 'contain', 'important');
+    popup.style.setProperty('touch-action', 'pan-y', 'important');
+    popup.style.setProperty('overflow-anchor', 'none');
     popup.id = 'qrpass-native-select-menu';
     popup.setAttribute('role', 'listbox');
     const labelledBy = el.getAttribute('aria-labelledby');
@@ -232,5 +235,9 @@
   window.visualViewport?.addEventListener('scroll', reposition);
   window.addEventListener('popstate', close);
   window.addEventListener('pagehide', close);
-  window.addEventListener('scroll', () => { if (menu) position(); }, true);
+  window.addEventListener('scroll', event => {
+    // Internal option scrolling must not trigger layout recalculation.
+    if (!menu || event.target === menu || (event.target instanceof Node && menu.contains(event.target))) return;
+    position();
+  }, true);
 })();
