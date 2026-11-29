@@ -228,9 +228,32 @@
    position:absolute !important; right:12px !important; top:50% !important; margin:0 !important; width:16px !important; height:16px !important; translate:0 -50% !important; display:flex !important; align-items:center !important; justify-content:center !important; color:#31539b !important;
  }
  html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] .qrpass-csu-lost-found-form button.csu-form-trigger > .qrpass-select-chevron svg {width:16px !important;height:16px !important;flex:none !important;}
- html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] .qrpass-csu-lost-found-form input[type="datetime-local"] {
-   position:relative !important; appearance:auto !important; padding-inline:12px 36px !important; min-height:48px !important; color:#17336d !important; -webkit-text-fill-color:#17336d !important; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2331539b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important; background-size:16px 16px !important; background-position:right 12px center !important; background-repeat:no-repeat !important;
- }
- html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] .qrpass-csu-lost-found-form input[type="datetime-local"]::-webkit-calendar-picker-indicator {position:absolute;right:8px;top:50%;transform:translateY(-50%);width:24px;height:32px;margin:0;opacity:0;cursor:pointer;}
  html body #root#root .qrpass-dashboard-root[data-qrpass-role="security"] :is(.qrpass-csu-mobile-edit-dialog,.qrpass-csu-mobile-recovery-dialog) > div:first-child {position:sticky;top:0;z-index:2;background:var(--card,#fff);}
+}
+
+/* QRPASS_NATIVE_DATE_TIME_ALL_ROLES_V1: native pickers, not select dropdowns. */
+html body #root#root input:is([type="date"],[type="time"],[type="datetime-local"]) {
+  appearance:auto !important;
+  -webkit-appearance:auto !important;
+  background-image:none !important;
+  color:#17336d !important;
+  -webkit-text-fill-color:#17336d !important;
+  color-scheme:light;
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
+}
+html body #root#root input:is([type="date"],[type="time"],[type="datetime-local"])::-webkit-calendar-picker-indicator {
+  opacity:1 !important;
+  position:static !important;
+  transform:none !important;
+  margin:0 !important;
+  cursor:pointer;
+}
+@media (max-width:767px) {
+  html body #root#root input:is([type="date"],[type="time"],[type="datetime-local"]) {
+    min-height:48px !important;
+    padding-inline:12px !important;
+    font-size:16px !important;
+  }
 }
