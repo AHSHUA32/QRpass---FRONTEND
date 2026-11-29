@@ -1,0 +1,18 @@
+/* QRPASS_MOBILE_REPORTS_USER_TOOLBAR_V1 */
+@media(max-width:767px){
+ html body #root#root#root#root .qrpass-csu-mobile-download-pair {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important;justify-content:stretch!important;min-width:0!important;--qp-report-width:100%;--qp-report-padding:0 5px;--qp-report-font-size:12px;--qp-report-gap:5px;--qp-report-white-space:normal;--qp-report-border-radius:12px;}
+ html body #root#root#root#root .qrpass-csu-mobile-download-pair > button.qrpass-report-download-registration-v71 {width:100%!important;min-width:0!important;max-width:100%!important;height:48px!important;min-height:48px!important;max-height:none!important;margin:0!important;padding:0 5px!important;box-sizing:border-box!important;font-size:12px!important;line-height:1.2!important;gap:5px!important;white-space:normal!important;border-radius:12px!important;justify-content:center!important;align-items:center!important;text-align:center!important;}
+ html body #root#root#root#root .qrpass-csu-mobile-download-pair > button svg {width:15px!important;height:15px!important;flex-shrink:0!important;}
+ html body #root#root#root#root [data-qrpass-user-toolbar-match-audit="true"] {display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 48px!important;gap:10px!important;align-items:center!important;width:100%!important;min-width:0!important;}
+ html body #root#root#root#root [data-qrpass-user-toolbar-match-audit="true"] > :first-child {grid-column:1/-1!important;grid-row:1!important;width:100%!important;min-width:0!important;}
+ html body #root#root#root#root [data-qrpass-user-toolbar-match-audit="true"] > [data-qrpass-users-dropdown-v53] {width:100%!important;min-width:0!important;max-width:100%!important;grid-row:2!important;height:48px!important;}
+ html body #root#root#root#root [data-qrpass-user-toolbar-match-audit="true"] > [data-qrpass-users-dropdown-v53="roles"] {grid-column:1!important;}
+ html body #root#root#root#root [data-qrpass-user-toolbar-match-audit="true"] > [data-qrpass-users-dropdown-v53="sort"] {grid-column:2!important;}
+ html body #root#root#root#root [data-qrpass-user-toolbar-match-audit="true"] [data-qrpass-users-dropdown-v53] > select {width:100%!important;min-width:0!important;max-width:100%!important;padding:0 25px 0 8px!important;font-size:12px!important;text-align:left!important;text-align-last:left!important;height:48px!important;}
+ html body #root#root#root#root [data-qrpass-user-toolbar-match-audit="true"] .qrpass-users-dd-chevron-v53 {right:8px!important;}
+ html body #root#root#root#root [data-qrpass-user-toolbar-match-audit="true"] > [data-qrpass-users-toolbar-v49] {grid-column:3!important;grid-row:2!important;width:48px!important;min-width:0!important;max-width:48px!important;margin:0!important;padding:0!important;}
+ html body #root#root#root#root [data-qrpass-user-toolbar-match-audit="true"] .qrpass-users-add-v49 {width:48px!important;min-width:0!important;max-width:48px!important;height:48px!important;padding:0!important;margin:0!important;display:flex!important;justify-content:center!important;align-items:center!important;}
+ html body #root#root#root#root [data-qrpass-user-toolbar-match-audit="true"] .qp-mobile-add-label {display:none!important;}
+ html body #root#root#root#root [data-qrpass-user-toolbar-match-audit="true"] .qrpass-users-add-v49 svg {width:20px!important;height:20px!important;}
+ html body #root#root#root#root [data-qrpass-user-toolbar-match-audit="true"] > button:last-child {grid-column:1/-1!important;grid-row:3!important;justify-self:center!important;width:auto!important;min-width:0!important;margin:0!important;}
+}

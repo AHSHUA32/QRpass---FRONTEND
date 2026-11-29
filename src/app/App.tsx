@@ -1,3 +1,4 @@
+import "./qrpass-mobile-reports-user-toolbar.css";
 /* QRPASS_MOBILE_DOWNLOAD_UNIFORM_V1 */
 import './qrpass-mobile-download-uniform.js';
 import "./qrpass-pco-csu-quantity-reference.js";
@@ -13902,7 +13903,7 @@ function PCOReports() {
           </div>
         </div>
         <div className="border-t border-[#e6ebf2] px-5 py-4 sm:px-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+          <div className="qrpass-csu-mobile-download-pair flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
             {([
               { key: "pdf", label: "Download PDF" },
               { key: "xlsx", label: "Download Excel" },
@@ -18904,13 +18905,13 @@ function SysAdminUserAccounts() {
               s.setProperty("outline", "none", "important");
             }}
 
+            aria-label={showAddUser ? "Close Form" : "Add User"}
+            title={showAddUser ? "Close Form" : "Add User"}
             className="qrpass-users-add-v49 inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold"
           >
             <Plus size={14} />
 
-            {showAddUser
-              ? "Close Form"
-              : "Add User"}
+            <span className="qp-mobile-add-label">{showAddUser ? "Close Form" : "Add User"}</span>
           </button>
 
           </div>
@@ -22796,21 +22797,21 @@ function qrpassUniformSysadminActionButtonV75(button: HTMLButtonElement | null):
     ['align-items', 'center'],
     ['justify-content', 'center'],
     ['vertical-align', 'middle'],
-    ['width', '176px'],
+    ['width', button.classList.contains('qrpass-report-download-registration-v71') ? 'var(--qp-report-width, 176px)' : '176px'],
     ['min-width', '0'],
     ['max-width', '100%'],
     ['height', '48px'],
     ['min-height', '48px'],
     ['max-height', '48px'],
-    ['padding', '0 14px'],
+    ['padding', button.classList.contains('qrpass-report-download-registration-v71') ? 'var(--qp-report-padding, 0 14px)' : '0 14px'],
     ['border', '1px solid transparent'],
-    ['border-radius', '18px'],
-    ['font-size', '14px'],
+    ['border-radius', button.classList.contains('qrpass-report-download-registration-v71') ? 'var(--qp-report-border-radius, 18px)' : '18px'],
+    ['font-size', button.classList.contains('qrpass-report-download-registration-v71') ? 'var(--qp-report-font-size, 14px)' : '14px'],
     ['font-weight', '600'],
     ['line-height', '20px'],
     ['letter-spacing', 'normal'],
-    ['white-space', 'nowrap'],
-    ['gap', '8px'],
+    ['white-space', button.classList.contains('qrpass-report-download-registration-v71') ? 'var(--qp-report-white-space, nowrap)' : 'nowrap'],
+    ['gap', button.classList.contains('qrpass-report-download-registration-v71') ? 'var(--qp-report-gap, 8px)' : '8px'],
     ['text-align', 'center'],
     ['background', 'linear-gradient(180deg, #294c90 0%, #1c335b 100%)'],
     ['background-color', '#294c90'],
@@ -23040,7 +23041,7 @@ function SysAdminDownloadableReports() {
           </div>
         </div>
         <div className="border-t border-[#e6ebf2] px-5 py-4 sm:px-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+          <div className="qrpass-csu-mobile-download-pair flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
             {([
               {key:"pdf", label:"Download PDF"},
               {key:"xlsx", label:"Download Excel"},
@@ -26488,126 +26489,7 @@ const handleSaveAccountProfile = async () => {
   }
 };
 
-  // QRPass mobile user filter alignment v1
-  useEffect(() => {
-    if (role !== "sysadmin") return;
-    const style = document.createElement("style");
-    style.textContent = "@media (max-width: 767px) {\n    html[data-qrpass-admin-mobile] .qrpass-main button[data-qrpass-user-filter-center] { position: relative !important; justify-content: center !important; text-align: center !important; padding-inline: 36px !important; }\n    html[data-qrpass-admin-mobile] .qrpass-main button[data-qrpass-user-filter-center] > :is(span,div):not(:has(svg)) { text-align: center !important; flex: 0 1 auto !important; margin-inline: 0 !important; }\n    html[data-qrpass-admin-mobile] .qrpass-main button[data-qrpass-user-filter-center] > :is(svg,span:has(> svg),div:has(> svg)):last-child { position: absolute !important; right: 12px !important; top: 50% !important; translate: 0 -50%; margin: 0 !important; }\n  }";
-    document.head.appendChild(style);
-    const attr = "data-qrpass-user-filter-center";
-    const update = () => {
-      const main = document.querySelector(".qrpass-main");
-      if (!main) return;
-      const buttons = Array.from(main.querySelectorAll("button"));
-      const label = (el: Element) => (el.textContent || "").replace(/\s+/g, " ").trim();
-      const userPage = buttons.some(b => b.hasAttribute("data-qrpass-mobile-add-user") || label(b) === "Add User");
-      for (const button of buttons) {
-        if (!userPage) { if (button.hasAttribute(attr)) button.removeAttribute(attr); continue; }
-        if (button.querySelector("svg") && /^(All Roles|Newest first)$/i.test(label(button))) button.setAttribute(attr, "true");
-      }
-    };
-    update();
-    const observer = new MutationObserver(update);
-    observer.observe(document.body, {childList: true, subtree: true, characterData: true});
-    return () => { observer.disconnect(); style.remove(); document.querySelectorAll("[" + attr + "]").forEach(el => el.removeAttribute(attr)); };
-  }, [role]);
-
-  // QRPass mobile user toolbar v2
-  useEffect(() => {
-    if (role !== "sysadmin") return;
-    const style = document.createElement("style");
-    style.textContent = "@media (max-width:767px){\n [data-qp-ut2-root] [data-qp-ut2-wrap]{width:100%!important;max-width:100%!important;min-width:0!important;flex-basis:100%!important;align-self:stretch!important;box-sizing:border-box!important;}\n [data-qp-ut2-root] [data-qp-ut2-control]{display:flex!important;width:100%!important;max-width:100%!important;min-width:0!important;height:var(--qp-ut2-height,44px)!important;min-height:var(--qp-ut2-height,44px)!important;box-sizing:border-box!important;justify-content:center!important;align-items:center!important;text-align:center!important;align-self:stretch!important;}\n [data-qp-ut2-root] [data-qp-ut2-control=\"filter\"]{position:relative!important;padding-inline:36px!important;text-align-last:center!important;}\n [data-qp-ut2-root] select[data-qp-ut2-control]{display:block!important;}\n [data-qp-ut2-root] [data-qp-ut2-control=\"filter\"] [data-qp-ut2-label]{flex:0 1 auto!important;width:auto!important;margin-inline:0!important;text-align:center!important;}\n [data-qp-ut2-root] [data-qp-ut2-arrow]{position:absolute!important;right:12px!important;top:50%!important;margin:0!important;translate:0 -50%!important;}\n }";
-    document.head.appendChild(style);
-    const attrs = ["data-qp-ut2-root","data-qp-ut2-wrap","data-qp-ut2-control","data-qp-ut2-label","data-qp-ut2-arrow"];
-    const media = window.matchMedia("(max-width: 767px)");
-    const clean = () => { for (const attr of attrs) document.querySelectorAll("["+attr+"]").forEach(el => el.removeAttribute(attr)); };
-    const label = (el: Element) => (el.textContent || "").replace(/\s+/g," ").trim();
-    const update = () => {
-      clean();
-      if (!media.matches) return;
-      const main = document.querySelector(".qrpass-main") || document.querySelector("main");
-      if (!main || !Array.from(main.querySelectorAll("h1,h2,h3")).some(el => label(el).toLowerCase() === "user accounts")) return;
-      const search = Array.from(main.querySelectorAll("input")).find(el => /search.*(name|user id|email|role)/i.test(el.placeholder));
-      if (!search) return;
-      const candidates = Array.from(main.querySelectorAll("button,[role=button],[role=combobox],select"));
-      const add = candidates.find(el => /^\+?\s*add user$/i.test(label(el)));
-      if (!add) return;
-      let toolbar: Element | null = search.parentElement;
-      while (toolbar && toolbar !== main && !toolbar.contains(add)) toolbar = toolbar.parentElement;
-      if (!toolbar || toolbar === main) return;
-      const controls = candidates.filter(el => toolbar!.contains(el));
-      const filters = controls.filter(el => el !== add && (/^(all roles|newest first|oldest first|student|system administrator|sysadmin|csu|pco|security|faculty|staff)$/i.test(el instanceof HTMLSelectElement ? el.selectedOptions[0]?.text || "" : label(el)) || (el instanceof HTMLSelectElement && Array.from(el.options).some(o => /all roles|newest first/i.test(o.text)))));
-      if (filters.length !== 2) return;
-      toolbar.setAttribute("data-qp-ut2-root","true");
-      const height = filters[0].getBoundingClientRect().height;
-      if (height >= 32 && height <= 80) (toolbar as HTMLElement).style.setProperty("--qp-ut2-height",height+"px");
-      for (const el of [add,...filters]) {
-        el.setAttribute("data-qp-ut2-control",el === add ? "add" : "filter");
-        let parent = el.parentElement;
-        while (parent && parent !== toolbar && !parent.contains(search) && ![add,...filters].some(other => other !== el && parent!.contains(other))) { parent.setAttribute("data-qp-ut2-wrap","true"); parent = parent.parentElement; }
-        if (el === add || el instanceof HTMLSelectElement) continue;
-        for (const child of Array.from(el.children)) {
-          if (child.matches("svg") || (child.querySelector("svg") && !label(child))) child.setAttribute("data-qp-ut2-arrow","true");
-          else if (label(child)) child.setAttribute("data-qp-ut2-label","true");
-        }
-      }
-    };
-    let frame = 0;
-    const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); };
-    const observer = new MutationObserver(schedule);
-    observer.observe(document.body,{childList:true,subtree:true,characterData:true});
-    media.addEventListener("change",schedule);
-    schedule();
-    return () => { observer.disconnect(); cancelAnimationFrame(frame); media.removeEventListener("change",schedule); clean(); style.remove(); };
-  }, [role]);
-
-  // QRPass mobile add user width v3
-  useEffect(() => {
-    if (role !== "sysadmin") return;
-    const media = window.matchMedia("(max-width: 767px)");
-    const saved = new globalThis.Map<HTMLElement, Map<string, [string,string]>>();
-    const set = (el: HTMLElement, key: string, value: string) => {
-      if (!saved.has(el)) saved.set(el,new globalThis.Map());
-      const props = saved.get(el)!;
-      if (!props.has(key)) props.set(key,[el.style.getPropertyValue(key),el.style.getPropertyPriority(key)]);
-      if (el.style.getPropertyValue(key)!==value || el.style.getPropertyPriority(key)!=="important") el.style.setProperty(key,value,"important");
-    };
-    const restore = () => { for (const [el,props] of saved) for (const [key,[value,priority]] of props) { if(value) el.style.setProperty(key,value,priority); else el.style.removeProperty(key); } saved.clear(); };
-    const label = (el: Element) => (el.textContent || "").replace(/\s+/g," ").trim();
-    let frame = 0;
-    const update = () => {
-      if(!media.matches){restore();return;}
-      const main = document.querySelector(".qrpass-main") || document.querySelector("main");
-      if(!main || !Array.from(main.querySelectorAll("h1,h2,h3")).some(el=>label(el).toLowerCase()==="user accounts")){restore();return;}
-      const controls = Array.from(main.querySelectorAll<HTMLElement>("button,[role=button],[role=combobox],select"));
-      const add = controls.find(el=>/^\+?\s*add user$/i.test(label(el)));
-      const search = Array.from(main.querySelectorAll("input")).find(el=>/search.*(name|user id|email|role)/i.test(el.placeholder));
-      if(!add || !search){restore();return;}
-      let toolbar = add.parentElement;
-      while(toolbar && toolbar!==main && !toolbar.contains(search)) toolbar=toolbar.parentElement;
-      if(!toolbar || toolbar===main){restore();return;}
-      const refs = controls.filter(el=>el!==add && toolbar!.contains(el) && (el.matches('[data-qp-ut2-control="filter"]') || /^(newest first|oldest first|all roles)$/i.test(label(el))));
-      const ref = refs.find(el=>/^(newest first|oldest first)$/i.test(label(el))) || refs[0];
-      if(!ref){restore();return;}
-      if(Array.from(saved.keys()).some(el=>!el.isConnected || (el!==add && !el.contains(add)))) restore();
-      const r = ref.getBoundingClientRect();
-      if(r.width<80 || r.height<24) return;
-      const w = r.width+"px", h = r.height+"px";
-      // Explicit measured size overrides shrink-to-fit and competing !important rules.
-      for(let p = add.parentElement; p && p!==toolbar && !p.contains(ref) && !p.contains(search); p=p.parentElement){
-        if(controls.some(el=>el!==add && p!.contains(el))) break;
-        set(p,"width",w);set(p,"min-width",w);set(p,"max-width",w);set(p,"flex-shrink","0");set(p,"align-self","stretch");set(p,"box-sizing","border-box");
-      }
-      set(add,"width",w);set(add,"min-width",w);set(add,"max-width",w);
-      set(add,"height",h);set(add,"min-height",h);set(add,"max-height",h);
-      set(add,"box-sizing","border-box");set(add,"display","flex");set(add,"flex-shrink","0");set(add,"justify-content","center");set(add,"align-items","center");set(add,"align-self","stretch");
-    };
-    const schedule = () => {cancelAnimationFrame(frame);frame=requestAnimationFrame(update);};
-    const observer = new MutationObserver(schedule);
-    observer.observe(document.body,{childList:true,subtree:true,characterData:true});
-    window.addEventListener("resize",schedule); media.addEventListener("change",schedule);schedule();
-    return () => {observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener("resize",schedule);media.removeEventListener("change",schedule);restore();};
-  }, [role]);
+  // QRPASS_MOBILE_REPORTS_USER_TOOLBAR_V1: mobile user toolbar now uses scoped CSS.
 
   // QRPass mobile audit toolbar v1
  useEffect(() => {
