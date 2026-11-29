@@ -84,7 +84,7 @@ html body #root main button:is(
  background-color:var(--qrpass-control-hover) !important;
 }
 
-/* Login page â€” ID Number and Password, but never the Log In submit button */
+/* Login page — ID Number and Password, but never the Log In submit button */
 html body #root input:is(
  [autocomplete="username"][placeholder="Enter your ID number"],
  [autocomplete="current-password"][placeholder="Enter your password"]
