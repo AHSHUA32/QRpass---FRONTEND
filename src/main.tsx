@@ -1,3 +1,4 @@
+import "./styles/qrpass-desktop-manage-hover-fix.css";
 import "./qrpass-mobile-dropdown-scroll.js";
 import "./styles/qrpass-select.css";
 import "./qrpass-hide-download-csv-v84.js";

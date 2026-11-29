@@ -1,0 +1,16 @@
+/* Desktop-only: contain manage launcher hover and focus inside its existing border. */
+@layer qrpass-desktop-manage-fix;
+@layer qrpass-desktop-manage-fix {
+@media (min-width: 768px) {
+  html body #root#root#root#root button:is([data-operational-manage-logs],[data-qrpass-audit-manage-icon-v38="true"],[data-qrpass-manage-launch-v31="true"],.qrpass-manage-logs-shortcut-v3,.qrpass-page-manage-v1) { box-sizing: border-box !important; outline-offset: -2px !important; }
+  html body #root#root#root#root button:is([data-operational-manage-logs],[data-qrpass-audit-manage-icon-v38="true"],[data-qrpass-manage-launch-v31="true"],.qrpass-manage-logs-shortcut-v3,.qrpass-page-manage-v1):is(:hover,:focus,:focus-visible,:active) {
+    box-shadow: none !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
+    outline: none !important;
+    transform: none !important;
+    scale: 1 !important;
+  }
+  html body #root#root#root#root button:is([data-operational-manage-logs],[data-qrpass-audit-manage-icon-v38="true"],[data-qrpass-manage-launch-v31="true"],.qrpass-manage-logs-shortcut-v3,.qrpass-page-manage-v1):focus-visible { outline: 2px solid #5278e7 !important; outline-offset: -3px !important; }
+}
+}
