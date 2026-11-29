@@ -3663,6 +3663,10 @@ function StudentPermitStatus() {
         );
       }
     ).sort((a, b) => {
+      // QRpass pending-first permit ordering
+      const priority = (item: typeof a) => item.status === "pending" ? 0 : isPermitExpired(item) ? 2 : item.status === "approved" ? 1 : 3;
+      const groupDifference = priority(a) - priority(b);
+      if (groupDifference !== 0) return groupDifference;
       const aTime = new Date(a.created_at || 0).getTime() || 0;
       const bTime = new Date(b.created_at || 0).getTime() || 0;
       return permitSortOrder === "newest" ? bTime - aTime : aTime - bTime;
