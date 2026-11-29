@@ -4465,6 +4465,7 @@ function useNotifs(role: "student" | "security") {
 
 /* QRPASS_MOBILE_LOST_FOUND_PHOTO_V1 */
 /* QRPASS_MOBILE_LOST_FOUND_PHOTO_V2 */
+/* QRPASS_WHITE_ITEM_VIEWER_V1 */
 function qrpassMobileLostFoundPhotoV1(event: { currentTarget: HTMLImageElement; preventDefault(): void; stopPropagation(): void }) {
   const media = window.matchMedia('(max-width: 767px)');
   if (!media.matches) return;
@@ -4477,24 +4478,24 @@ function qrpassMobileLostFoundPhotoV1(event: { currentTarget: HTMLImageElement; 
   const dialog = document.createElement('dialog');
   dialog.setAttribute('data-qrpass-lf-photo-v1', 'true');
   dialog.setAttribute('aria-label', 'Lost and Found item photo');
-  Object.assign(dialog.style, { position: 'fixed', inset: '0', margin: 'auto', width: 'calc(100vw - 32px)', maxWidth: '480px', height: 'min(90dvh, calc(100dvh - 40px))', maxHeight: 'calc(100dvh - 40px)', padding: '0', border: '0', borderRadius: '18px', background: '#000', color: '#fff', overflow: 'hidden', boxSizing: 'border-box' });
+  Object.assign(dialog.style, { position: 'fixed', inset: '0', margin: 'auto', width: '96vw', maxWidth: 'none', height: 'auto', maxHeight: '90dvh', padding: '0', border: '0', borderRadius: '18px', background: '#fff', color: '#17336d', overflow: 'hidden', boxSizing: 'border-box' });
   const style = document.createElement('style');
   style.textContent = '[data-qrpass-lf-photo-v1]::backdrop { background: rgba(0,0,0,.72); }';
   const header = document.createElement('div');
-  Object.assign(header.style, { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexShrink: '0', padding: '12px 16px', borderBottom: '1px solid #252525' });
+  Object.assign(header.style, { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexShrink: '0', padding: '12px 16px', borderBottom: '1px solid #dbe3ef' });
   const title = document.createElement('div');
   const caption = document.createElement('div'); caption.textContent = 'ITEM PHOTO';
-  Object.assign(caption.style, { fontSize: '11px', color: '#aaa', fontWeight: '600' });
+  Object.assign(caption.style, { fontSize: '11px', color: '#64748b', fontWeight: '600' });
   const name = document.createElement('div'); name.textContent = source.alt || 'Lost and Found item';
   Object.assign(name.style, { fontSize: '15px', fontWeight: '600', overflowWrap: 'anywhere' });
   title.append(caption, name);
   const close = document.createElement('button'); close.type = 'button'; close.textContent = '×'; close.setAttribute('aria-label', 'Close photo');
-  Object.assign(close.style, { width: '40px', height: '40px', flexShrink: '0', borderRadius: '50%', border: '0', background: '#fff', color: '#17336d', fontSize: '26px', display: 'grid', placeItems: 'center', cursor: 'pointer' });
+  Object.assign(close.style, { width: '40px', height: '40px', flexShrink: '0', borderRadius: '12px', border: '1px solid #cbd5e1', background: '#fff', color: '#17336d', fontSize: '26px', display: 'grid', placeItems: 'center', cursor: 'pointer' });
   header.append(title, close);
   const body = document.createElement('div');
-  Object.assign(body.style, { padding: '16px', display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'auto', flex: '1 1 0', minHeight: '0', boxSizing: 'border-box' });
+  Object.assign(body.style, { padding: '8px', display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'auto', flex: '0 1 auto', minHeight: '0', boxSizing: 'border-box' });
   const photo = document.createElement('img'); photo.src = url; photo.alt = source.alt || 'Item photo';
-  Object.assign(photo.style, { display: 'block', width: '100%', height: '100%', minHeight: '0', maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', margin: 'auto' });
+  Object.assign(photo.style, { display: 'block', width: 'auto', height: 'auto', minHeight: '0', maxWidth: '100%', maxHeight: 'calc(90dvh - 88px)', objectFit: 'contain', margin: 'auto' });
   body.append(photo); dialog.append(header, body);
   const onResize = () => { if (!media.matches && dialog.open) dialog.close(); };
   const cleanup = () => { media.removeEventListener('change', onResize); dialog.remove(); style.remove(); };
@@ -12186,19 +12187,19 @@ function SecurityLostFound() {
 
       {fullImage && (
         <div
-          className="fixed inset-0 z-[260] flex items-center justify-center bg-black/80 p-4"
+          className="fixed inset-0 z-[260] flex items-center justify-center bg-black/60 p-2 sm:p-4"
           onClick={() => setFullImage(null)}
         >
           <div
-            className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-black/90 shadow-2xl"
+            className="relative flex max-h-[90dvh] w-[96vw] max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+            <div className="flex items-center justify-between gap-3 shrink-0 border-b border-slate-200 px-3 py-3">
               <div className="min-w-0">
-                <p className="text-xs font-medium uppercase tracking-wide text-white/60">
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
                   Item Photo
                 </p>
-                <p className="truncate text-sm font-semibold text-white">
+                <p className="truncate text-sm font-semibold text-[#17336d]">
                   {fullImage.name}
                 </p>
               </div>
@@ -12206,7 +12207,7 @@ function SecurityLostFound() {
               <button
                 type="button"
                 onClick={() => setFullImage(null)}
-                className="rounded-lg p-2 text-white/80 transition hover:bg-white/10 hover:text-white"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#17336d] transition hover:bg-slate-100"
                 aria-label="Close full image"
                 title="Close"
                data-qrpass-neutral-v169="true">
@@ -12214,11 +12215,11 @@ function SecurityLostFound() {
               </button>
             </div>
 
-            <div className="flex min-h-0 flex-1 items-center justify-center bg-black p-4">
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-white p-2">
               <img
                 src={qrpassSecureImageUrl(fullImage.url)}
                 alt={`${fullImage.name} full image`}
-                className="max-h-[78vh] max-w-full object-contain"
+                className="block h-auto w-auto max-h-[calc(90dvh-88px)] max-w-full object-contain"
               />
             </div>
           </div>
