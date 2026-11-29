@@ -11124,13 +11124,11 @@ function SecurityLostFound() {
                         <button type="button" className="w-full rounded-xl border border-[#cfd8e6] bg-white px-4 py-3 text-sm font-medium text-foreground hover:bg-[#eef2fc]" onClick={() => setCsuViewDetailsId(String(item.id))}>View Details</button>
                         {csuViewDetailsId === String(item.id) && (
                           <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4" onClick={() => setCsuViewDetailsId(null)}>
-                            <div role="dialog" aria-modal="true" aria-label="Lost and Found report details" data-qrpass-csu-item-details-layout="true" data-qrpass-csu-details-final="true" className="w-full max-w-2xl rounded-2xl border border-border bg-card shadow-xl" onClick={e => e.stopPropagation()}>
-                              <style>{"\n#root [data-qrpass-csu-item-details-layout=\"true\"] {\n display:flex !important; flex-direction:column !important; max-height: min(85vh, calc(100dvh - 32px)) !important;\n overflow:hidden !important; padding:0 !important; min-height:0 !important; box-sizing:border-box !important;\n}\n#root [data-qrpass-csu-item-details-layout=\"true\"] > header,\n#root [data-qrpass-csu-item-details-layout=\"true\"] > footer { flex:0 0 auto !important; overflow:visible !important; margin:0 !important; }\n#root [data-qrpass-csu-item-details-layout=\"true\"] > [data-qrpass-csu-item-details-body=\"true\"] {\n flex:1 1 auto !important; min-height:0 !important; min-width:0 !important; max-width:100% !important; max-height:none !important;\n overflow-y:auto !important; overflow-x:hidden !important; overscroll-behavior:contain; scrollbar-width:none; margin:0 !important;\n}\n#root [data-qrpass-csu-item-details-body=\"true\"]::-webkit-scrollbar { display:none; }\n#root [data-qrpass-csu-item-details-body=\"true\"] p { overflow-wrap:anywhere; }\n#root [data-qrpass-csu-item-details-body=\"true\"] img { max-width:100%; object-fit:contain; }\n"}</style><style>{"#root [data-qrpass-csu-details-final=\"true\"] {display:flex!important;flex-direction:column!important;max-height:calc(100dvh - 32px)!important;overflow:hidden!important;padding:0!important;min-height:0!important;} #root [data-qrpass-csu-details-final=\"true\"] > header,#root [data-qrpass-csu-details-final=\"true\"] > footer {flex:0 0 auto!important;overflow:visible!important;margin:0!important;} #root [data-qrpass-csu-details-final=\"true\"] > [data-qrpass-csu-item-details-body=\"true\"] {flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;scrollbar-width:none;} #root [data-qrpass-csu-details-final=\"true\"] > footer > button {display:flex!important;align-items:center!important;justify-content:center!important;min-height:48px!important;width:100%!important;} #root [data-qrpass-csu-details-final=\"true\"] > [data-qrpass-csu-item-details-body=\"true\"]::-webkit-scrollbar {display:none;}"}</style><header className="px-4 py-3 border-b border-border shrink-0"><h2 className="text-lg font-semibold">Item Details</h2></header>
-                              <div data-qrpass-csu-item-details-body="true" className="min-w-0 px-4 py-4 space-y-3">
+                            <div role="dialog" aria-modal="true" aria-label="Lost and Found report details" data-qrpass-csu-student-layout="true" className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl" onClick={e => e.stopPropagation()}>
+                              <div className="flex items-center justify-between border-b border-border px-5 py-4"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Lost &amp; Found Record</p><h3 className="mt-1 text-lg font-bold text-foreground break-words">{item.item_name || "Item Details"}</h3></div><button type="button" aria-label="Close details" onClick={() => setCsuViewDetailsId(null)} className="shrink-0 rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"><X size={18}/></button></div>
+                              {item.photo_url && (<div className="border-b border-border bg-muted"><button type="button" aria-label="View full image" className="block w-full" onClick={() => setFullImage({url:item.photo_url,name:item.item_name || "Lost and Found item"})}><img onClickCapture={qrpassMobileLostFoundPhotoV1} src={qrpassSecureImageUrl(item.photo_url)} alt={item.item_name || "Lost and Found item"} className="max-h-80 w-full object-contain" /></button></div>)}
+<div className="min-w-0 p-5 space-y-4">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="text-base font-semibold text-foreground">
-                            {item.item_name}
-                          </h3>
 
                           <span
                             className={`rounded-full px-2 py-0.5 text-xs font-medium ${
@@ -11157,7 +11155,7 @@ function SecurityLostFound() {
                           </span>
                         </div>
 
-                        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm [&>div]:min-w-0 [&_p]:break-words">
+                        <div className="grid gap-4 sm:grid-cols-2 [&>div]:min-w-0 [&_p]:break-words">
                           <div>
                             <p className="text-xs text-muted-foreground">
                               Category
@@ -11337,52 +11335,6 @@ function SecurityLostFound() {
                           </div>
                         )}
 
-                        {item.photo_url && (
-                          <div className="mt-3 rounded-xl border border-[#cfd8e6] bg-muted/20 p-3">
-                            <p className="mb-2 text-xs font-medium text-muted-foreground">
-                              Item Photo
-                            </p>
-
-                            <div className="flex flex-col items-center gap-3">
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setFullImage({
-                                    url: item.photo_url,
-                                    name:
-                                      item.item_name ||
-                                      "Lost and Found item",
-                                  })
-                                }
-                                className="group flex w-full max-w-sm items-center justify-center overflow-hidden rounded-lg border border-[#cfd8e6] bg-background"
-                                style={{ height: "220px" }}
-                                title="View full image"
-                              >
-                                <img 
-                                  src={qrpassSecureImageUrl(item.photo_url)}
-                                  alt={`${item.item_name || "Lost and Found item"} photo`}
-                                  className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.02]"
-                                />
-                              </button>
-
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setFullImage({
-                                    url: item.photo_url,
-                                    name:
-                                      item.item_name ||
-                                      "Lost and Found item",
-                                  })
-                                }
-                                className="rounded-lg border border-[#cfd8e6] bg-background px-4 py-2 text-sm font-medium text-primary transition hover:bg-[#eef2fc]"
-          >
-                                View Full Image
-                              </button>
-                            </div>
-                          </div>
-                        )}
-
                         {item.description && (
                           <div className="mt-3 rounded-lg bg-muted/40 p-3">
                             <p className="text-xs font-medium text-muted-foreground">
@@ -11394,7 +11346,7 @@ function SecurityLostFound() {
                           </div>
                         )}
                       </div>
-                              <footer className="border-t border-border p-3 shrink-0"><button type="button" className="w-full rounded-xl border border-border bg-white px-4 py-3 text-sm font-medium text-foreground hover:bg-[#eef2fc]" onClick={() => setCsuViewDetailsId(null)}>Close</button></footer>
+                              
                             </div>
                           </div>
                         )}
