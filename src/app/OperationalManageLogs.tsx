@@ -99,7 +99,7 @@ function downloadRecords(records: LogRecord[], filename: string) {
 }
 
 async function requestLogs(module: Module, suffix: string, init?: RequestInit) {
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
   if (!token) throw new Error("Log in again to manage records.");
 
   const response = await fetch(`${API_URL}/operational-logs/${module}${suffix}`, {

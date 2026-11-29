@@ -46,7 +46,7 @@ async function qrFetch(
 
       ) {
 
-        localStorage.removeItem(
+        sessionStorage.removeItem(
 
           "token"
 
@@ -54,7 +54,7 @@ async function qrFetch(
 
 
 
-        localStorage.removeItem(
+        sessionStorage.removeItem(
 
           "user"
 
@@ -62,7 +62,7 @@ async function qrFetch(
 
 
 
-        localStorage.removeItem(
+        sessionStorage.removeItem(
 
           "role"
 
@@ -236,7 +236,7 @@ export async function register(
 
 export async function getItems() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -274,7 +274,7 @@ export async function getItems() {
 
 export async function getMyQRCodes() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -340,7 +340,7 @@ export async function createItem(item: {
 
 }) {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -394,7 +394,7 @@ export async function deleteRegisteredItem(
   id: number
 ) {
   const token =
-    localStorage.getItem(
+    sessionStorage.getItem(
       "token"
     );
 
@@ -428,7 +428,7 @@ export async function deleteRegisteredItem(
 
 export async function getPendingItems() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -466,7 +466,7 @@ export async function getPendingItems() {
 
 export async function approveItem(id: number) {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -506,7 +506,7 @@ export async function approveItem(id: number) {
 
 export async function verifyItem(code: string) {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -562,7 +562,7 @@ export async function createScanLog(
 
 ) {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -614,7 +614,7 @@ export async function createScanLog(
 
 export async function getScanLogs() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -652,7 +652,7 @@ export async function getScanLogs() {
 
 export async function getSecurityReports() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -704,7 +704,7 @@ export async function getSecurityReports() {
 
 export async function getAllItems() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -742,7 +742,7 @@ export async function getAllItems() {
 
 export async function getSecurityIncidents() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -801,7 +801,7 @@ export async function createSecurityIncident(data: {
   gate: string;
   description?: string | null;
 }) {
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
   const response = await fetch(`${API_URL}/security-incidents`, {
     method: "POST",
@@ -837,7 +837,7 @@ export async function resolveSecurityIncident(
   resolutionType: string,
   resolutionDetails: string
 ) {
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
   const response = await fetch(
     `${API_URL}/security-incidents/${id}/resolve`,
@@ -885,7 +885,7 @@ export async function resolveSecurityIncident(
 
 export async function getLostFoundItems() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -931,7 +931,7 @@ export async function getLostFoundItems() {
 
 export async function claimLostFoundItem(id: number) {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -981,7 +981,7 @@ export async function claimLostFoundItem(id: number) {
 
 export async function getNotifications() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -1023,7 +1023,7 @@ export async function getNotifications() {
 
 export async function markNotificationRead(id: number) {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -1073,7 +1073,7 @@ export async function markNotificationRead(id: number) {
 
 export async function markAllNotificationsRead() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -1123,7 +1123,7 @@ export async function markAllNotificationsRead() {
 
 export async function getDashboard() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -1165,7 +1165,7 @@ export async function getDashboard() {
 
 export async function getSystemRecords() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -1211,7 +1211,7 @@ export async function getSystemRecords() {
 
 export async function getReports() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -1261,7 +1261,7 @@ export async function getReports() {
 
 export async function getSystemSettings() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -1329,7 +1329,7 @@ export async function updateSystemSettings(settings: {
 
 }) {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -1415,7 +1415,7 @@ export async function getAuditLogs(params?: {
 
 }) {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -1531,7 +1531,7 @@ export async function getAuditLogs(params?: {
 
 export async function getUsers() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -1587,7 +1587,7 @@ export async function updateUserStatus(
 
 ) {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -1661,7 +1661,7 @@ export async function createUser(userData: {
 
 }) {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -1771,7 +1771,7 @@ export async function updateUser(
 
 ) {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -1861,7 +1861,7 @@ export async function updateUser(
 
 export async function logout() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -1950,7 +1950,7 @@ export async function createLostFoundItem(data: {
   // Optional photo
   photo?: File | null;
 }) {
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
   const formData = new FormData();
 
@@ -2134,7 +2134,7 @@ export async function updateLostFoundItem(
     date_lost?: string;
   }
 ) {
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
   const response = await fetch(
     `${API_URL}/lost-found/${id}`,
@@ -2193,7 +2193,7 @@ export async function markLostFoundRecovered(
 
 ) {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -2503,7 +2503,7 @@ function qrpassNormalizeAccountPhoto(data: any) {
 
 export async function getAccount() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -2550,7 +2550,7 @@ export async function updateAccountProfile(payload: {
 
 }) {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -2604,7 +2604,7 @@ export async function updateAccountPassword(payload: {
 
 }) {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -2654,7 +2654,7 @@ export async function updateAccountPassword(payload: {
 
 export async function uploadAccountProfilePhoto(file: File) {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -2708,7 +2708,7 @@ export async function uploadAccountProfilePhoto(file: File) {
 
 export async function removeAccountProfilePhoto() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -2762,7 +2762,7 @@ export async function removeAccountProfilePhoto() {
 
 export async function getActiveSessions() {
 
-  const token = localStorage.getItem("token");
+  const token = sessionStorage.getItem("token");
 
 
 
@@ -2822,7 +2822,7 @@ export async function revokeActiveSession(
 
   const token =
 
-    localStorage.getItem("token");
+    sessionStorage.getItem("token");
 
 
 
@@ -2886,7 +2886,7 @@ export async function getRolePermissions() {
 
   const token =
 
-    localStorage.getItem("token");
+    sessionStorage.getItem("token");
 
 
 
@@ -2970,7 +2970,7 @@ export async function updateRolePermissions(
 
   const token =
 
-    localStorage.getItem("token");
+    sessionStorage.getItem("token");
 
 
 
@@ -3046,7 +3046,7 @@ export async function getPerformance() {
 
   const token =
 
-    localStorage.getItem("token");
+    sessionStorage.getItem("token");
 
 
 
@@ -3112,7 +3112,7 @@ export async function getSessionPolicy() {
 
   const token =
 
-    localStorage.getItem("token");
+    sessionStorage.getItem("token");
 
 
 
@@ -3254,7 +3254,7 @@ export async function verifyTwoFactor(
 
 // QRPASS_PERMANENT_ACCESS_V91 — no DELETE operation.
 export async function revokeUserAccessV91(id: number, reason: string): Promise<{message: string}> {
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
   const response = await fetch(`${API_URL}/users/${id}/revoke`, {
     method: 'PUT',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
@@ -3267,16 +3267,16 @@ export async function revokeUserAccessV91(id: number, reason: string): Promise<{
 // A revoked token is rejected by the server immediately; the UI detects it on its next poll.
 if (typeof window !== 'undefined') {
   const verifySession = async () => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (!token) return;
     try {
       const response = await window.fetch(`${API_URL}/account`, {
         headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
       });
-      if (response.status !== 401 || localStorage.getItem('token') !== token) return;
-      localStorage.removeItem('token');
-      localStorage.removeItem('user');
-      localStorage.removeItem('role');
+      if (response.status !== 401 || sessionStorage.getItem('token') !== token) return;
+      sessionStorage.removeItem('token');
+      sessionStorage.removeItem('user');
+      sessionStorage.removeItem('role');
       window.alert('Your account was revoked or your session expired. Please sign in again.');
       window.location.reload();
     } catch { /* Network outages do not log out the user. */ }

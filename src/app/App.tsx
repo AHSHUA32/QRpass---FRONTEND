@@ -10236,7 +10236,7 @@ function SecurityLostFound() {
       setSuccess("");
 
       const token =
-        localStorage.getItem("token");
+        sessionStorage.getItem("token");
 
       const response = await fetch(
         `${(import.meta.env.VITE_API_URL || "http://localhost:8000/api").replace(/\/$/, "")}/lost-found/${itemId}`,
@@ -15305,7 +15305,7 @@ function QrpassRoleReportManagerV16({ role, category, onClose }: { role: QrpassR
     try {
       let source: any;
       if (canArchive && module) {
-        const token = localStorage.getItem("token");
+        const token = sessionStorage.getItem("token");
         const response = await fetch(`${(import.meta.env.VITE_API_URL || "http://localhost:8000/api").replace(/\/$/, "")}/sysadmin/page-manage/${module}?view=${view}`, {
           headers: {Accept: "application/json", Authorization: `Bearer ${token ?? ""}`}
         });
@@ -15360,7 +15360,7 @@ function QrpassRoleReportManagerV16({ role, category, onClose }: { role: QrpassR
     if (!deleteReportsOpenV194) { setDeleteReportsOpenV194(true); return; }
     setBusy(true);setError("");setMessage("");
     try{
-      const token=localStorage.getItem("token");
+      const token=sessionStorage.getItem("token");
       const response=await fetch(`${(import.meta.env.VITE_API_URL || "http://localhost:8000/api").replace(/\/$/, "")}/sysadmin/page-manage/${module}`, {
         method:"POST",
         headers:{Accept:"application/json",Authorization:`Bearer ${token ?? ""}`,"Content-Type":"application/json"},
@@ -15379,7 +15379,7 @@ function QrpassRoleReportManagerV16({ role, category, onClose }: { role: QrpassR
     if (!canArchive || !module || !chosen.length) return;
     setBusy(true); setError(""); setMessage("");
     try {
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
       const response = await fetch(`${(import.meta.env.VITE_API_URL || "http://localhost:8000/api").replace(/\/$/, "")}/sysadmin/page-manage/${module}`, {
         method: "POST", headers: {Accept: "application/json", Authorization: `Bearer ${token ?? ""}`, "Content-Type": "application/json"},
         body: JSON.stringify({action, ids: chosen.map(Number)})
@@ -23007,7 +23007,7 @@ function QrpassPageManager({ module, onClose }: { module: 'items' | 'lost-found'
 
   const base = (import.meta.env.VITE_API_URL || "http://localhost:8000/api").replace(/\/$/, "") + "/sysadmin/page-manage/" + module;
   const request = React.useCallback(async (url: string, options: RequestInit = {}) => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     const res = await fetch(url, { ...options, headers: { Accept: 'application/json', Authorization: `Bearer ${token ?? ''}`, ...(options.body ? {'Content-Type':'application/json'} : {}), ...(options.headers || {}) } });
     const json = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error(json.message || `HTTP ${res.status}`);
@@ -23044,7 +23044,7 @@ function QrpassPageManager({ module, onClose }: { module: 'items' | 'lost-found'
   async function download() {
     setBusy(true); setError('');
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       const response = await fetch(base + '/export?view=' + view, {headers:{Authorization:`Bearer ${token ?? ''}`,Accept:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}});
       if (!response.ok) {
         const err = await response.json().catch(() => ({}));
@@ -23557,19 +23557,19 @@ const [isVerifyingTwoFactor, setIsVerifyingTwoFactor] =
       );
     }
 
-    localStorage.setItem(
+    sessionStorage.setItem(
       "token",
       data.token
     );
 
-    localStorage.setItem(
+    sessionStorage.setItem(
       "user",
       JSON.stringify(
         data.user
       )
     );
 
-    localStorage.setItem(
+    sessionStorage.setItem(
       "role",
       data.user?.role ??
         ""
@@ -23877,19 +23877,19 @@ async function handleTwoFactorSubmit(
       );
     }
 
-    localStorage.setItem(
+    sessionStorage.setItem(
       "token",
       data.token
     );
 
-    localStorage.setItem(
+    sessionStorage.setItem(
       "user",
       JSON.stringify(
         data.user
       )
     );
 
-    localStorage.setItem(
+    sessionStorage.setItem(
       "role",
       userRole
     );
@@ -26032,7 +26032,7 @@ function Dashboard({
   const [qrpassPageManageType, setQrpassPageManageType] = useState<'items'|'lost-found'|'users'|'choose'|null>(null);
   const [activeNav, setActiveNav] = useState<number>(() => {
     try {
-      const user = JSON.parse(localStorage.getItem("user") || "null");
+      const user = JSON.parse(sessionStorage.getItem("user") || "null");
       const userId = String(user?.id ?? user?.username ?? "");
 
       if (!userId) return 0;
@@ -26062,7 +26062,7 @@ function Dashboard({
   // Remember the last selected sidebar page for this user.
   useEffect(() => {
     try {
-      const user = JSON.parse(localStorage.getItem("user") || "null");
+      const user = JSON.parse(sessionStorage.getItem("user") || "null");
       const userId = String(user?.id ?? user?.username ?? "");
       const page = navItems[activeNav];
 
@@ -26181,7 +26181,7 @@ function Dashboard({
   const [currentUser, setCurrentUser] = useState<any>(() => {
     try {
       const savedUser =
-        localStorage.getItem("user");
+        sessionStorage.getItem("user");
 
       return savedUser
         ? JSON.parse(savedUser)
@@ -26208,7 +26208,7 @@ useEffect(() => {
       if (data?.user) {
         setCurrentUser(data.user);
 
-        localStorage.setItem(
+        sessionStorage.setItem(
           "user",
           JSON.stringify(data.user)
         );
@@ -26335,7 +26335,7 @@ const handleSaveAccountProfile = async () => {
     if (data.user) {
       const updatedUser = { ...currentUser, ...data.user };
       setCurrentUser(updatedUser);
-      localStorage.setItem("user", JSON.stringify(updatedUser));
+      sessionStorage.setItem("user", JSON.stringify(updatedUser));
     }
 
     setQrDraftPhoto(undefined);
@@ -31024,7 +31024,7 @@ export default function App() {
     return () => window.removeEventListener("qrpass-settings-updated", updateTitle);
   }, []);
   const [view, setView] = useState<View>(() =>
-    localStorage.getItem("token") ? "checking" : "login"
+    sessionStorage.getItem("token") ? "checking" : "login"
   );
 
   const [role, setRole] = useState<Role>("student");
@@ -31033,7 +31033,7 @@ export default function App() {
   // Restore an existing login only after backend verification.
   useEffect(() => {
     let cancelled = false;
-    const token = localStorage.getItem("token");
+    const token = sessionStorage.getItem("token");
 
     if (!token) {
       setView("login");
@@ -31053,9 +31053,9 @@ export default function App() {
         if (cancelled) return;
 
         if (response.status === 401 || response.status === 403) {
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
-          localStorage.removeItem("role");
+          sessionStorage.removeItem("token");
+          sessionStorage.removeItem("user");
+          sessionStorage.removeItem("role");
           setRole("student");
           setView("login");
           return;
@@ -31076,9 +31076,9 @@ export default function App() {
         ];
 
         if (!user || !validRoles.includes(user.role as Role)) {
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
-          localStorage.removeItem("role");
+          sessionStorage.removeItem("token");
+          sessionStorage.removeItem("user");
+          sessionStorage.removeItem("role");
           setRole("student");
           setView("login");
           return;
@@ -31086,8 +31086,8 @@ export default function App() {
 
         if (cancelled) return;
 
-        localStorage.setItem("user", JSON.stringify(user));
-        localStorage.setItem("role", user.role);
+        sessionStorage.setItem("user", JSON.stringify(user));
+        sessionStorage.setItem("role", user.role);
 
         setRole(user.role as Role);
         setView("dashboard");
@@ -31163,15 +31163,15 @@ export default function App() {
       return;
     }
 
-    localStorage.removeItem(
+    sessionStorage.removeItem(
       "token"
     );
 
-    localStorage.removeItem(
+    sessionStorage.removeItem(
       "user"
     );
 
-    localStorage.removeItem(
+    sessionStorage.removeItem(
       "role"
     );
 
@@ -31290,15 +31290,15 @@ export default function App() {
       |--------------------------------------------------------------------------
       */
 
-      localStorage.removeItem(
+      sessionStorage.removeItem(
         "token"
       );
 
-      localStorage.removeItem(
+      sessionStorage.removeItem(
         "user"
       );
 
-      localStorage.removeItem(
+      sessionStorage.removeItem(
         "role"
       );
 

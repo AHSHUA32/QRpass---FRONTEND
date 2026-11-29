@@ -6,7 +6,7 @@ export const qrpassLogApiBase = AUDIT_API_URL;
 export function qrpassManageLogsRequest(endpoint: string, method: "GET", payload?: Record<string, string>): Promise<Response>;
 export function qrpassManageLogsRequest(endpoint: string, method: "POST", payload?: Record<string, string | number[]>): Promise<Response>;
 export async function qrpassManageLogsRequest(endpoint: string, method: 'GET'|'POST', payload?: Record<string,string | number[]>) {
-  const token = localStorage.getItem('token');
+  const token = sessionStorage.getItem('token');
   if (!token) throw new Error('QRPass login token is missing. Log in again, then retry.');
   let url = `${qrpassLogApiBase}/sysadmin/manage-audit-logs/${endpoint}`;
   if (method === 'GET' && payload) url += '?' + new URLSearchParams(payload as Record<string, string>).toString();
