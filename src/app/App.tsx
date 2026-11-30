@@ -21013,6 +21013,15 @@ function SysAdminAuditLogs() {
   className="h-12 w-full min-w-0 rounded-xl border border-[#c7d2fe] !bg-white hover:!bg-[#eef2ff] focus:!bg-white pl-10 pr-4 text-sm text-[#17336d] outline-none transition-colors focus:border-[#5278e7] focus:ring-2 focus:ring-[#5278e7]/20"
 />                  </div>
               </div>
+              {/* QRPASS_ARCHIVE_BATCH_ABOVE_TABLE_V1 */}
+              {manageShowArchives && availableArchiveBatches.length > 1 && selectedArchiveBatch && (
+                <select aria-label="Select archive batch" className="h-10 w-full min-w-0 rounded-lg border border-[#cbd5e1] bg-white px-2 text-xs sm:max-w-[215px]"
+                  disabled={manageBusy || manageArchiveDetailLoadingV14} value={selectedArchiveBatch.archive_id} onChange={event=>void manageViewArchiveRecordsV14(event.target.value)}>
+                  {availableArchiveBatches.map(archive=><option key={archive.archive_id} value={archive.archive_id}>
+                    {archive.count} logs · {archive.created_at?new Date(archive.created_at).toLocaleDateString("en-PH"):archive.archive_id.slice(0,8)}
+                  </option>)}
+                </select>
+              )}
               {manageMessage && <div role="status" className="rounded-xl border border-[#cbd5e1] bg-[#f5f8ff] px-3 py-2 text-sm">{manageMessage}</div>}
               <ManageLogsTable>
                     {manageShowArchives && manageArchiveDetailLoadingV14 ? (
@@ -21087,14 +21096,7 @@ function SysAdminAuditLogs() {
                     }} className="inline-flex h-11 min-w-[96px] items-center justify-center rounded-xl border border-red-200 bg-white px-4 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50">Delete</button>
                 </div>
               </div>
-              {manageShowArchives && availableArchiveBatches.length > 1 && selectedArchiveBatch && (
-                <select aria-label="Select archive batch" className="h-10 max-w-[215px] rounded-lg border border-[#cbd5e1] bg-white px-2 text-xs"
-                  disabled={manageBusy || manageArchiveDetailLoadingV14} value={selectedArchiveBatch.archive_id} onChange={event=>void manageViewArchiveRecordsV14(event.target.value)}>
-                  {availableArchiveBatches.map(archive=><option key={archive.archive_id} value={archive.archive_id}>
-                    {archive.count} logs · {archive.created_at?new Date(archive.created_at).toLocaleDateString("en-PH"):archive.archive_id.slice(0,8)}
-                  </option>)}
-                </select>
-              )}
+              
         </ManageLogsDialog>
       )}
       {deleteLogsOpenV194 && (
