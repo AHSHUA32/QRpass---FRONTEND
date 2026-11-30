@@ -1376,6 +1376,7 @@ export async function updateSystemSettings(settings: {
   max_login_attempts: number;
 
   qr_code_validity_months: number;
+  qr_code_validity_minutes?: number | null;
 
   two_factor_enabled: boolean;
 

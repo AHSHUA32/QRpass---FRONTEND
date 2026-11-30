@@ -8262,7 +8262,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
               ["Brand / Model",selectedVerifiedLog.item?.brand_model],
               ["Serial Number",selectedVerifiedLog.item?.serial_number],
               ["Quantity",selectedVerifiedLog.item?.quantity],
-              ["QR Expiration",selectedVerifiedLog.item?.qr_expires_at ? formatDate(selectedVerifiedLog.item.qr_expires_at) : null],
+              ["QR Expiration",selectedVerifiedLog.item?.qr_expires_at ? new Date(selectedVerifiedLog.item.qr_expires_at).toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short" }) : null],
               ["Gate",selectedVerifiedLog.gate],
               ["Direction",selectedVerifiedLog.direction],
               ["Scan Date",formatDate(selectedVerifiedLog.scanned_at)],
@@ -19579,6 +19579,7 @@ function SysAdminSettings() {
     session_timeout: "30",
     max_login_attempts: "5",
     qr_code_validity_months: "6",
+    qr_code_validity_minutes: "",
     two_factor_enabled: false,
   });
   // QRPASS_2FA_RENDER_STATE_V190: enforce state colors after React renders (no hover JS, no observer).
@@ -19627,7 +19628,8 @@ function SysAdminSettings() {
   const validatePolicy = () => {
     if (!validInteger(settings.session_timeout, 5, 1440)) return "Session Timeout must be a whole number from 5 to 1440.";
     if (!validInteger(settings.max_login_attempts, 1, 20)) return "Max Login Attempts must be a whole number from 1 to 20.";
-    if (!validInteger(settings.qr_code_validity_months, 1, 60)) return "QR Code Validity must be a whole number from 1 to 60.";
+    if (!validInteger(settings.qr_code_validity_months, 1, 60)) return "QR Code Validity must be a whole number from 1 to 60 months.";
+    if (settings.qr_code_validity_minutes !== "" && !validInteger(settings.qr_code_validity_minutes, 1, 1440)) return "QR Code Validity must be a whole number from 1 to 1440 minutes.";
     return "";
   };
 
@@ -19676,6 +19678,7 @@ function SysAdminSettings() {
 
           qr_code_validity_months:
             String(data.settings.qr_code_validity_months ?? 6),
+          qr_code_validity_minutes: String(data.settings.qr_code_validity_minutes ?? ""),
 
           two_factor_enabled:
             Boolean(data.settings.two_factor_enabled),
@@ -19713,6 +19716,7 @@ function SysAdminSettings() {
         session_timeout: Number(settings.session_timeout),
         max_login_attempts: Number(settings.max_login_attempts),
         qr_code_validity_months: Number(settings.qr_code_validity_months),
+        qr_code_validity_minutes: settings.qr_code_validity_minutes === "" ? null : Number(settings.qr_code_validity_minutes),
       });
 
       if (data?.settings) {
@@ -19731,6 +19735,7 @@ function SysAdminSettings() {
           qr_code_validity_months:
             String(data.settings.qr_code_validity_months ??
             settings.qr_code_validity_months),
+          qr_code_validity_minutes: String(data.settings.qr_code_validity_minutes ?? ""),
 
           two_factor_enabled:
             Boolean(data.settings.two_factor_enabled),
@@ -19778,6 +19783,7 @@ function SysAdminSettings() {
         session_timeout: Number(settings.session_timeout),
         max_login_attempts: Number(settings.max_login_attempts),
         qr_code_validity_months: Number(settings.qr_code_validity_months),
+        qr_code_validity_minutes: settings.qr_code_validity_minutes === "" ? null : Number(settings.qr_code_validity_minutes),
       });
 
       if (data?.settings) {
@@ -19796,6 +19802,7 @@ function SysAdminSettings() {
           qr_code_validity_months:
             String(data.settings.qr_code_validity_months ??
             settings.qr_code_validity_months),
+          qr_code_validity_minutes: String(data.settings.qr_code_validity_minutes ?? ""),
 
           two_factor_enabled:
             Boolean(data.settings.two_factor_enabled),
@@ -20016,7 +20023,14 @@ function SysAdminSettings() {
                 QR Code Validity (months)
               </label>
 
-              <QRPassNumberStepper showError={showSettingsErrors} label="QR Code Validity (months)" value={settings.qr_code_validity_months} min={1} max={60} onChange={(value) => setSettings((prev) => ({ ...prev, qr_code_validity_months: value }))} />
+              <div className="grid grid-cols-2 gap-2 items-center">
+                <QRPassNumberStepper showError={showSettingsErrors} label="QR Code Validity" value={settings.qr_code_validity_minutes === "" ? settings.qr_code_validity_months : settings.qr_code_validity_minutes} min={1} max={settings.qr_code_validity_minutes === "" ? 60 : 1440} onChange={(value) => setSettings((prev) => prev.qr_code_validity_minutes === "" ? ({ ...prev, qr_code_validity_months: value }) : ({ ...prev, qr_code_validity_minutes: value || "0" }))} />
+                <select aria-label="QR Code Validity Unit" className="w-full min-w-0 rounded-lg border border-border bg-white px-3 py-2.5 text-sm" value={settings.qr_code_validity_minutes === "" ? "months" : "minutes"} onChange={(event) => setSettings((prev) => ({ ...prev, qr_code_validity_minutes: event.target.value === "minutes" ? "1" : "" }))}>
+                  <option value="months">Months</option>
+                  <option value="minutes">Minutes</option>
+                </select>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">Applies to newly approved QR permits only.</p>
             </div>
 
             {/* QRPASS_2FA_TOGGLE_V188: scoped directly to existing System Settings 2FA switch */}
