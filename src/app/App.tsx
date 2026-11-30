@@ -30591,10 +30591,11 @@ const roleInfo =
 {qrPhotoPreview && (qrDraftPhoto === undefined ? currentUser?.profile_photo_url : qrDraftPhotoUrl) && createPortal(
   <div className="fixed inset-0 z-[2147483640] flex items-center justify-center bg-black/60 p-2 sm:p-4" onClick={() => setQrPhotoPreview(false)}>
 <style>{`
-.qrpass-profile-fullscreen-v4[role="dialog"] {width: min(96vw, 1024px) !important; height: 92vh !important; height: 92dvh !important; max-height: 92dvh !important; max-width: 96vw !important; display:flex !important; flex-direction:column !important; overflow:hidden !important; box-sizing:border-box !important;}
-.qrpass-profile-fullscreen-v4[role="dialog"] > div:first-of-type {flex:0 0 auto !important; overflow:visible !important;}
-.qrpass-profile-fullscreen-v4[role="dialog"] > .qrpass-profile-fullscreen-body {flex:1 1 0 !important; min-height:0 !important; max-height:none !important; display:flex !important; align-items:center !important; justify-content:center !important; overflow:hidden !important; padding:8px !important; background:white !important;}
-.qrpass-profile-fullscreen-v4 .qrpass-profile-fullscreen-image {display:block !important; width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; object-fit:contain !important; object-position:center !important;}
+/* QRPASS_COMPACT_PROFILE_VIEWER_V1 */
+.qrpass-profile-fullscreen-v4[role="dialog"] {width:fit-content !important; min-width:min(240px,calc(100vw - 32px)) !important; max-width:min(1000px,calc(100vw - 32px)) !important; height:auto !important; min-height:0 !important; max-height:calc(100vh - 32px) !important; max-height:calc(100dvh - 32px) !important; display:flex !important; flex-direction:column !important; overflow:hidden !important; box-sizing:border-box !important;}
+.qrpass-profile-fullscreen-v4[role="dialog"] > div:first-of-type {flex:0 0 auto !important; min-width:0 !important; overflow:visible !important;}
+.qrpass-profile-fullscreen-v4[role="dialog"] > .qrpass-profile-fullscreen-body {flex:0 1 auto !important; min-height:0 !important; height:auto !important; display:flex !important; align-items:center !important; justify-content:center !important; overflow:auto !important; padding:8px !important; background:white !important;}
+.qrpass-profile-fullscreen-v4 .qrpass-profile-fullscreen-image {display:block !important; width:auto !important; height:auto !important; min-height:0 !important; max-width:min(982px,calc(100vw - 50px)) !important; max-height:calc(100vh - 120px) !important; max-height:calc(100dvh - 120px) !important; object-fit:contain !important; object-position:center !important; margin:auto !important;}
 `}</style>
     <div role="dialog" aria-modal="true" aria-label="Profile photo" className="qrpass-profile-fullscreen-v4 flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-[#17336d] shadow-2xl" onClick={event => event.stopPropagation()}>
       <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-3 py-3">
