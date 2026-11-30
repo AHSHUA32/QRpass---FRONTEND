@@ -18219,6 +18219,63 @@ function SysAdminUserAccounts() {
         <div data-qrpass-add-user-floating="QRPASS_ADD_USER_FLOAT_V149" className="fixed inset-0 z-[260] overflow-y-auto bg-[#0f172a]/50 px-3 py-5 sm:p-8 items-center justify-center flex" role="presentation">
           <div role="dialog" aria-modal="true" aria-label="Add New User Account" className="mx-auto w-full max-w-4xl rounded-2xl bg-white shadow-2xl">
             <Card title="Add New User Account">
+            <style>{`
+/* QRPASS_ADD_USER_INPUT_UNIFORM_V176 */
+html body #root [data-qrpass-add-user-form-v52="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html body #root [data-qrpass-add-user-form-v52="true"] select {
+  height: 58px !important;
+  min-height: 58px !important;
+  max-height: none !important;
+  box-sizing: border-box !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  padding-left: 16px !important;
+  padding-right: 44px !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: #cbd5e1 !important;
+  border-radius: 16px !important;
+  background: #ffffff !important;
+  color: #17336d !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+  box-shadow: none !important;
+  -webkit-text-size-adjust: 100% !important;
+}
+html body #root [data-qrpass-add-user-form-v52="true"] input[type="email"],
+html body #root [data-qrpass-add-user-form-v52="true"] input[type="text"],
+html body #root [data-qrpass-add-user-form-v52="true"] input[type="password"] {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+html body #root [data-qrpass-add-user-form-v52="true"] input::placeholder {
+  color: #94a3b8 !important;
+  opacity: 1 !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  line-height: 1.2 !important;
+  letter-spacing: 0 !important;
+}
+html body #root [data-qrpass-add-user-form-v52="true"] input:invalid,
+html body #root [data-qrpass-add-user-form-v52="true"] input[aria-invalid="true"] {
+  border-width: 1px !important;
+}
+html body #root [data-qrpass-add-user-field-v55="username"] {
+  padding-right: 16px !important;
+}
+@media (max-width: 767px) {
+  html body #root [data-qrpass-add-user-form-v52="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  html body #root [data-qrpass-add-user-form-v52="true"] select {
+    font-size: 14px !important;
+  }
+  html body #root [data-qrpass-add-user-form-v52="true"] input::placeholder {
+    font-size: 14px !important;
+  }
+}
+`}</style>
+
           <form
             onSubmit={handleAddUser} noValidate
             onInvalidCapture={(event) => {
