@@ -30372,15 +30372,15 @@ const roleInfo =
           </div>
 
           
-{/* QRPASS_PROFILE_BLACK_VIEWER_V2 */}
+{/* QRPASS_PROFILE_WHITE_VIEWER_V3 */}
 {qrPhotoPreview && (qrDraftPhoto === undefined ? currentUser?.profile_photo_url : qrDraftPhotoUrl) && createPortal(
-  <div className="fixed inset-0 z-[2147483640] flex items-center justify-center bg-black/80 p-4" onClick={() => setQrPhotoPreview(false)}>
-    <div role="dialog" aria-modal="true" aria-label="Profile photo" className="w-[min(880px,92vw)] max-h-[90vh] overflow-hidden rounded-xl bg-black text-white shadow-2xl" onClick={event => event.stopPropagation()}>
-      <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-        <div className="min-w-0"><div className="text-[11px] font-semibold text-white/60">PROFILE PHOTO</div><div className="truncate text-sm font-semibold text-white">{currentUser?.name || 'Profile'}</div></div>
-        <button type="button" autoFocus aria-label="Close photo preview" className="ml-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl !bg-white !text-[#17336d]" onClick={() => setQrPhotoPreview(false)}><X size={18}/></button>
+  <div className="fixed inset-0 z-[2147483640] flex items-center justify-center bg-black/60 p-2 sm:p-4" onClick={() => setQrPhotoPreview(false)}>
+    <div role="dialog" aria-modal="true" aria-label="Profile photo" className="flex w-[96vw] max-w-5xl max-h-[90dvh] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-[#17336d] shadow-2xl" onClick={event => event.stopPropagation()}>
+      <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-3 py-3">
+        <div className="min-w-0"><div className="text-[11px] font-semibold text-slate-500">PROFILE PHOTO</div><div className="truncate text-sm font-semibold text-[#17336d]">{currentUser?.name || 'Profile'}</div></div>
+        <button type="button" autoFocus aria-label="Close photo preview" className="ml-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 !bg-white !text-[#17336d] transition hover:!bg-slate-100" onClick={() => setQrPhotoPreview(false)}><X size={18}/></button>
       </div>
-      <div className="flex items-center justify-center bg-black p-4"><img src={qrpassSecureImageUrl((qrDraftPhoto === undefined ? currentUser?.profile_photo_url : qrDraftPhotoUrl))} alt="Enlarged profile photo" className="block max-h-[72vh] max-w-full w-auto h-auto object-contain" /></div>
+      <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-white p-2"><img src={qrpassSecureImageUrl((qrDraftPhoto === undefined ? currentUser?.profile_photo_url : qrDraftPhotoUrl))} alt="Enlarged profile photo" className="block max-h-[calc(90dvh-88px)] max-w-full w-auto h-auto object-contain" /></div>
     </div>
   </div>, document.body)}
 {/* ACCOUNT SUMMARY */}
