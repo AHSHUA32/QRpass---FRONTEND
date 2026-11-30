@@ -11165,7 +11165,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
 `}</style>
 <div role="dialog" aria-modal="true" aria-label="Lost and Found report details" data-qrpass-csu-student-layout="true" data-qrpass-lf-single-scroll="csu" className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl" onClick={e => e.stopPropagation()}>
                               <div className="flex items-center justify-between border-b border-border px-5 py-4"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Lost &amp; Found Record</p><h3 className="mt-1 text-lg font-bold text-foreground break-words">{item.item_name || "Item Details"}</h3></div><button data-qrpass-close-style="true" data-qrpass-close-text="true" type="button" aria-label="Close details" onClick={() => setCsuViewDetailsId(null)} className="shrink-0 rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground">Close</button></div>
-                              {item.photo_url && (<div className="border-b border-border bg-muted"><button type="button" aria-label="View full image" className="block w-full cursor-zoom-in" onClick={(event) => { const image = event.currentTarget.querySelector("img"); if (window.matchMedia("(max-width: 767px)").matches && image) { qrpassMobileLostFoundPhotoV1({ currentTarget: image, preventDefault: () => event.preventDefault(), stopPropagation: () => event.stopPropagation() }); } else { setFullImage({url:item.photo_url,name:item.item_name || "Lost and Found item"}); } }}><img src={qrpassSecureImageUrl(item.photo_url)} alt={item.item_name || "Lost and Found item"} className="max-h-80 w-full object-contain" /><span data-qrpass-lf-photo-hint="true" className="flex items-center justify-center gap-2 border-t border-border bg-white px-3 py-2 text-sm font-medium text-[#17336d]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" /></svg>View Full Image</span></button></div>)}
+                              {item.photo_url && (<div className="border-b border-border bg-muted"><button type="button" aria-label="View full image" className="block w-full cursor-zoom-in" onClick={() => setFullImage({url:item.photo_url,name:item.item_name || "Lost and Found item"})}><img src={qrpassSecureImageUrl(item.photo_url)} alt={item.item_name || "Lost and Found item"} className="max-h-80 w-full object-contain" /><span data-qrpass-lf-photo-hint="true" className="flex items-center justify-center gap-2 border-t border-border bg-white px-3 py-2 text-sm font-medium text-[#17336d]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" /></svg>View Full Image</span></button></div>)}
 <div className="min-w-0 p-5 space-y-4">
                         <div className="flex flex-wrap items-center gap-2">
 
@@ -12176,46 +12176,23 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
         </div>
       )}
 
-      {fullImage && (
-        <div
-          className="fixed inset-0 z-[260] flex items-center justify-center bg-black/60 p-2 sm:p-4"
-          onClick={() => setFullImage(null)}
-        >
-          <div
-            className="relative flex max-h-[90dvh] w-[96vw] max-w-5xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between gap-3 shrink-0 border-b border-slate-200 px-3 py-3">
-              <div className="min-w-0">
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-                  Item Photo
-                </p>
-                <p className="truncate text-sm font-semibold text-[#17336d]">
-                  {fullImage.name}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setFullImage(null)}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-[#17336d] transition hover:bg-slate-100"
-                aria-label="Close full image"
-                title="Close"
-               data-qrpass-neutral-v169="true">
-                <X size={20} />
-              </button>
+      {/* QRPASS_CSU_FULLSCREEN_CENTER_V2 */}
+      {fullImage && createPortal(
+        <div className="fixed inset-0 z-[2147483640] flex items-center justify-center bg-black/60 p-2 sm:p-4" onClick={() => setFullImage(null)}>
+          <style>{`
+.qrpass-csu-fullscreen-v4[role="dialog"] {width: min(96vw, 1024px) !important; height: 92vh !important; height: 92dvh !important; max-height: 92dvh !important; max-width: 96vw !important; display:flex !important; flex-direction:column !important; overflow:hidden !important; box-sizing:border-box !important;}
+.qrpass-csu-fullscreen-v4[role="dialog"] > div:first-of-type {flex:0 0 auto !important; overflow:visible !important;}
+.qrpass-csu-fullscreen-v4[role="dialog"] > .qrpass-csu-fullscreen-body {flex:1 1 0 !important; min-height:0 !important; max-height:none !important; display:flex !important; align-items:center !important; justify-content:center !important; overflow:hidden !important; padding:8px !important; background:white !important;}
+.qrpass-csu-fullscreen-v4 .qrpass-csu-fullscreen-image {display:block !important; width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; object-fit:contain !important; object-position:center !important;}
+`}</style>
+          <div role="dialog" aria-modal="true" aria-label="Lost and Found full image" className="qrpass-csu-fullscreen-v4 flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-[#17336d] shadow-2xl" onClick={event => event.stopPropagation()}>
+            <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-3 py-3">
+              <div className="min-w-0"><div className="text-[11px] font-semibold text-slate-500">ITEM PHOTO</div><div className="truncate text-sm font-semibold text-[#17336d]">{fullImage.name}</div></div>
+              <button type="button" autoFocus aria-label="Close full image" className="ml-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 !bg-white !text-[#17336d] transition hover:!bg-slate-100" onClick={() => setFullImage(null)}><X size={18}/></button>
             </div>
-
-            <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-white p-2">
-              <img
-                src={qrpassSecureImageUrl(fullImage.url)}
-                alt={`${fullImage.name} full image`}
-                className="block h-auto w-auto max-h-[calc(90dvh-88px)] max-w-full object-contain"
-              />
-            </div>
+            <div className="qrpass-csu-fullscreen-body"><img src={qrpassSecureImageUrl(fullImage.url)} alt={`${fullImage.name} full image`} className="qrpass-csu-fullscreen-image" /></div>
           </div>
-        </div>
-      )}
+        </div>, document.body)}
 
       {recoveringItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
