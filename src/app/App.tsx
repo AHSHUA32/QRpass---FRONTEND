@@ -30480,15 +30480,21 @@ const roleInfo =
           </div>
 
           
-{/* QRPASS_PROFILE_WHITE_VIEWER_V3 */}
+{/* QRPASS_PROFILE_FULLSCREEN_V4 */}
 {qrPhotoPreview && (qrDraftPhoto === undefined ? currentUser?.profile_photo_url : qrDraftPhotoUrl) && createPortal(
   <div className="fixed inset-0 z-[2147483640] flex items-center justify-center bg-black/60 p-2 sm:p-4" onClick={() => setQrPhotoPreview(false)}>
-    <div role="dialog" aria-modal="true" aria-label="Profile photo" className="flex w-[96vw] max-w-5xl max-h-[90dvh] flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-[#17336d] shadow-2xl" onClick={event => event.stopPropagation()}>
+<style>{`
+.qrpass-profile-fullscreen-v4[role="dialog"] {width: min(96vw, 1024px) !important; height: 92vh !important; height: 92dvh !important; max-height: 92dvh !important; max-width: 96vw !important; display:flex !important; flex-direction:column !important; overflow:hidden !important; box-sizing:border-box !important;}
+.qrpass-profile-fullscreen-v4[role="dialog"] > div:first-of-type {flex:0 0 auto !important; overflow:visible !important;}
+.qrpass-profile-fullscreen-v4[role="dialog"] > .qrpass-profile-fullscreen-body {flex:1 1 0 !important; min-height:0 !important; max-height:none !important; display:flex !important; align-items:center !important; justify-content:center !important; overflow:hidden !important; padding:8px !important; background:white !important;}
+.qrpass-profile-fullscreen-v4 .qrpass-profile-fullscreen-image {display:block !important; width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; object-fit:contain !important; object-position:center !important;}
+`}</style>
+    <div role="dialog" aria-modal="true" aria-label="Profile photo" className="qrpass-profile-fullscreen-v4 flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-[#17336d] shadow-2xl" onClick={event => event.stopPropagation()}>
       <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-3 py-3">
         <div className="min-w-0"><div className="text-[11px] font-semibold text-slate-500">PROFILE PHOTO</div><div className="truncate text-sm font-semibold text-[#17336d]">{currentUser?.name || 'Profile'}</div></div>
         <button type="button" autoFocus aria-label="Close photo preview" className="ml-3 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 !bg-white !text-[#17336d] transition hover:!bg-slate-100" onClick={() => setQrPhotoPreview(false)}><X size={18}/></button>
       </div>
-      <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto bg-white p-2"><img src={qrpassSecureImageUrl((qrDraftPhoto === undefined ? currentUser?.profile_photo_url : qrDraftPhotoUrl))} alt="Enlarged profile photo" className="block max-h-[calc(90dvh-88px)] max-w-full w-auto h-auto object-contain" /></div>
+      <div className="qrpass-profile-fullscreen-body"><img src={qrpassSecureImageUrl((qrDraftPhoto === undefined ? currentUser?.profile_photo_url : qrDraftPhotoUrl))} alt="Enlarged profile photo" className="qrpass-profile-fullscreen-image" /></div>
     </div>
   </div>, document.body)}
 {/* ACCOUNT SUMMARY */}
