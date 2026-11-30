@@ -26500,14 +26500,35 @@ useEffect(() => {
   };
 }, [role]);
 
+  // QRPASS_LIVE_ACCOUNT_SYNC_V1
+  useEffect(() => {
+    const syncAccount = (event: Event) => {
+      const updated = (event as CustomEvent).detail;
+      if (updated) setCurrentUser((previous: any) => previous && String(previous.id) === String(updated.id) ? updated : previous);
+    };
+    window.addEventListener('qrpass-account-synced', syncAccount);
+    return () => window.removeEventListener('qrpass-account-synced', syncAccount);
+  }, []);
   // Keep the editable profile fields in sync with the
   // current user loaded from the backend.
+  const qrAccountDraftBaseline = useRef<{name: string; email: string} | null>(null);
   useEffect(() => {
-    if (accountSettingsOpen && currentUser) {
-      setProfileName(currentUser.name ?? "");
-      setProfileEmail(currentUser.email ?? "");
-      setProfileMessage("");
+    if (!accountSettingsOpen || !currentUser) {
+      qrAccountDraftBaseline.current = null;
+      return;
     }
+    const next = {name: currentUser.name ?? "", email: currentUser.email ?? ""};
+    const previous = qrAccountDraftBaseline.current;
+    if (!previous) {
+      setProfileName(next.name);
+      setProfileEmail(next.email);
+      setProfileMessage("");
+    } else {
+      // Do not overwrite unsaved edits while refreshing the account.
+      setProfileName(value => value === previous.name ? next.name : value);
+      setProfileEmail(value => value === previous.email ? next.email : value);
+    }
+    qrAccountDraftBaseline.current = next;
   }, [accountSettingsOpen, currentUser]);
 const handleProfilePhotoUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
   const file = event.target.files?.[0];

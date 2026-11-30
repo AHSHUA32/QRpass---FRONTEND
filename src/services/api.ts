@@ -3339,11 +3339,34 @@ if (typeof window !== 'undefined') {
     const token = sessionStorage.getItem('token');
     if (!token || document.hidden || qrSessionChecking) return;
     qrSessionChecking = true;
+    // QRPASS_LIVE_ACCOUNT_SYNC_V1: reuse the existing session check.
+    const before = sessionStorage.getItem('user');
     try {
       const response = await qrStableRead(`${API_URL}/account`, {
         headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
       });
-      if (response.status !== 401 || sessionStorage.getItem('token') !== token) return;
+      if (sessionStorage.getItem('token') !== token) return;
+      if (response.ok) {
+        const data = qrpassNormalizeAccountPhoto(await response.json());
+        if (sessionStorage.getItem('token') !== token || sessionStorage.getItem('user') !== before) return;
+        const previous = JSON.parse(before || 'null');
+        if (!previous || !data?.user || String(previous.id) !== String(data.user.id)) return;
+        // Merge account fields; keep unrelated session metadata intact.
+        const updated = { ...previous, ...data.user };
+        if (updated.role !== previous.role) {
+          sessionStorage.setItem('user', JSON.stringify(updated));
+          sessionStorage.setItem('role', updated.role);
+          window.location.reload();
+          return;
+        }
+        const serialized = JSON.stringify(updated);
+        if (serialized !== before) {
+          sessionStorage.setItem('user', serialized);
+          window.dispatchEvent(new CustomEvent('qrpass-account-synced', {detail: updated}));
+        }
+        return;
+      }
+      if (response.status !== 401) return;
       sessionStorage.removeItem('token');
       sessionStorage.removeItem('user');
       sessionStorage.removeItem('role');
@@ -3352,7 +3375,7 @@ if (typeof window !== 'undefined') {
     } catch { /* Network outages do not log out the user. */ }
     finally { qrSessionChecking = false; }
   };
-  window.setInterval(() => { void verifySession(); }, 60000);
+  window.setInterval(() => { void verifySession(); }, 15000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) void verifySession(); });
   window.addEventListener('focus', () => { void verifySession(); });
 }
