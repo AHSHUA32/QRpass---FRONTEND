@@ -1,5 +1,6 @@
 // QRPASS_SYSADMIN_SMOOTH_ARROWS_V2
-const selector='[data-qrpass-role="sysadmin"] select:not([multiple],[aria-hidden="true"]):is(:not([size]),[size="0"],[size="1"]),select[aria-label="Select archive batch"]';
+const selector='[data-qrpass-role="sysadmin"] select:not([multiple],[aria-hidden="true"],[aria-label="Select archive batch"]):is(:not([size]),[size="0"],[size="1"])';
+// QRPASS_ARCHIVE_SCOPED_ARROW_V3
 // QRPASS_ARCHIVE_SINGLE_ARROW_V2
 const arrows=new Map();
 let frame=0;

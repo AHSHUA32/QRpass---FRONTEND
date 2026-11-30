@@ -266,3 +266,21 @@
  #root [data-qrpass-role="student"] :is(div,section):has(> select[aria-label^="Filter "]):has(> select[aria-label^="Sort "]):has(> button:is([data-operational-manage-logs],[data-qrpass-audit-manage-icon-v38],[data-qrpass-manage-launch-v31],.qrpass-manage-logs-shortcut-v3,.qrpass-page-manage-v1,[aria-label="Manage Logs"],[aria-label="Manage Items"],[aria-label="Manage Entry/Exit"],[aria-label="Manage Reports"],[title="Manage Logs"])) {grid-template-columns:minmax(0,1fr)!important;}
  }
 }
+
+/* QRPASS_ARCHIVE_SCOPED_ARROW_V3 */
+@layer qrpass-select {
+  html body [data-qrpass-archive-arrow-v3] > select[aria-label="Select archive batch"] {
+    appearance: none !important; -webkit-appearance: none !important;
+    background-image: none !important; padding-right: 36px !important;
+    width: 100% !important; max-width: 100% !important; box-sizing: border-box !important;
+  }
+  html body [data-qrpass-archive-arrow-v3] > svg[data-qrpass-archive-chevron-v3] {
+    position: absolute !important; right: 11px !important; top: 50% !important;
+    margin-top: -8px !important; width: 16px !important; height: 16px !important;
+    display: block !important; pointer-events: none !important; z-index: 1 !important;
+    transform: rotate(0deg) !important; transform-origin: center !important;
+    transition: transform 180ms ease !important;
+  }
+  html body [data-qrpass-archive-arrow-v3]:has(> select[aria-expanded="true"]) > svg[data-qrpass-archive-chevron-v3] { transform: rotate(180deg) !important; }
+  @media (prefers-reduced-motion: reduce) { html body [data-qrpass-archive-arrow-v3] > svg[data-qrpass-archive-chevron-v3] { transition: none !important; } }
+}
