@@ -8913,7 +8913,8 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
                   Additional Resolution Details
                 </label>
 
-                <textarea
+                <style>{"/* QRPASS_RESOLUTION_WHITE_V2 */\nhtml body textarea[data-qrpass-resolution-white=\"true\"][data-qrpass-resolution-white=\"true\"] { background: #ffffff !important; }\n@media (hover: hover) and (pointer: fine) {\n  html body textarea[data-qrpass-resolution-white=\"true\"][data-qrpass-resolution-white=\"true\"]:hover:not(:focus):not(:active):not(:disabled) { background: #eff6ff !important; }\n}\nhtml body textarea[data-qrpass-resolution-white=\"true\"][data-qrpass-resolution-white=\"true\"]:focus, html body textarea[data-qrpass-resolution-white=\"true\"][data-qrpass-resolution-white=\"true\"]:active { background: #ffffff !important; }\n"}</style>
+                <textarea data-qrpass-resolution-white="true"
                   value={resolutionDetails}
                   onChange={(event) => {
                     setResolutionDetails(
@@ -8928,7 +8929,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
                   maxLength={2000}
                   placeholder="Explain what CSU verified, what action was taken, and why the incident can now be closed."
                   data-qrpass-ui="QRPASS_CSU_RESOLUTION_CLEAN_UI_V1"
-                  className={`w-full resize-none rounded-lg border bg-white hover:bg-sky-50 focus:bg-white px-3 py-2 text-sm outline-none focus:ring-2 ${
+                  className={`w-full resize-none rounded-lg border bg-white focus:bg-white px-3 py-2 text-sm outline-none focus:ring-2 ${
                     resolutionError
                       ? "border-red-300 focus:ring-red-200"
                       : "border-[#cfd8e6] focus:ring-primary/20"
