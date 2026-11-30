@@ -11133,7 +11133,6 @@ function SecurityLostFound() {
                         </div>
                         <p className="text-sm text-muted-foreground break-words">{[item.brand_model,item.color,item.category].filter(Boolean).join(" · ")}</p>
                         <p className="text-sm text-muted-foreground break-words">{[isLostReport ? item.location_lost : item.location_found,formatDate(isLostReport ? item.date_lost : item.date_found)].filter(Boolean).join(" · ")}</p>
-                        <button type="button" className="w-full rounded-xl border border-[#cfd8e6] bg-white px-4 py-3 text-sm font-medium text-foreground hover:bg-[#eef2fc]" onClick={() => setCsuViewDetailsId(String(item.id))}>View Details</button>
                         {csuViewDetailsId === String(item.id) && (
                           <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4" onClick={() => setCsuViewDetailsId(null)}>
                             <div role="dialog" aria-modal="true" aria-label="Lost and Found report details" data-qrpass-csu-student-layout="true" className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl" onClick={e => e.stopPropagation()}>
@@ -11364,7 +11363,9 @@ function SecurityLostFound() {
                         )}
                       </div>
 
-                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 [&>button]:min-w-0 [&>button]:whitespace-normal [&>button:last-child:nth-child(odd)]:col-span-full [&>div]:col-span-full">
+                      <div data-qrpass-csu-report-actions="true" className="grid grid-cols-2 gap-2 [&>div]:col-span-full">
+                        <style>{`html body #root [data-qrpass-csu-report-actions="true"] {display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important;} html body #root [data-qrpass-csu-report-actions="true"] > button {width:100%!important;min-width:0!important;height:56px!important;min-height:56px!important;max-height:none!important;box-sizing:border-box!important;margin:0!important;padding:6px!important;grid-column:auto!important;white-space:normal!important;line-height:1.2!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;}`}</style>
+                        <button type="button" className="w-full rounded-xl border border-[#cfd8e6] bg-white px-4 py-3 text-sm font-medium text-foreground hover:bg-[#eef2fc]" onClick={() => setCsuViewDetailsId(String(item.id))}>View Details</button>
                         {!isClaimed && (<button
                           type="button"
                           onClick={() =>
