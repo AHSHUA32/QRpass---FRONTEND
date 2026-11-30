@@ -26410,6 +26410,49 @@ function Dashboard({
   // QRPASS_ACCOUNT_SAVE_ONLY_V1
   const [qrDraftPhoto, setQrDraftPhoto] = useState<File | null | undefined>(undefined);
   const [qrDraftPhotoUrl, setQrDraftPhotoUrl] = useState<string | null>(null);
+  // QRPASS_PROFILE_CROP_V1
+  const [cropFile, setCropFile] = useState<File | null>(null);
+  const [cropUrl, setCropUrl] = useState('');
+  const [cropZoom, setCropZoom] = useState(1);
+  const [cropPosition, setCropPosition] = useState({x:0,y:0});
+  const [cropSize, setCropSize] = useState({w:0,h:0});
+  const [cropBusy, setCropBusy] = useState(false);
+  const [cropError, setCropError] = useState('');
+  const cropCanvas = useRef<HTMLCanvasElement>(null);
+  const cropImage = useRef<HTMLImageElement | null>(null);
+  const cropDrag = useRef<{x:number;y:number;px:number;py:number} | null>(null);
+  useEffect(() => { if (!accountSettingsOpen) setCropFile(null); }, [accountSettingsOpen]);
+  useEffect(() => {
+    if (!cropFile) { setCropUrl(''); cropImage.current = null; return; }
+    const url = URL.createObjectURL(cropFile);
+    setCropUrl(url);
+    const image = new Image();
+    let active = true;
+    image.onload = () => { if(active){cropImage.current=image;setCropSize({w:image.naturalWidth,h:image.naturalHeight});} };
+    image.onerror = () => { if(active) setCropError('Unable to open this image. Please choose another photo.'); };
+    image.src=url;
+    return () => {active=false;URL.revokeObjectURL(url);cropImage.current=null;};
+  }, [cropFile]);
+  useEffect(() => {
+    const canvas=cropCanvas.current, image=cropImage.current;
+    if(!canvas||!image||!cropSize.w||!cropSize.h) return;
+    const ctx=canvas.getContext('2d'); if(!ctx)return;
+    const scale=Math.max(512/cropSize.w,512/cropSize.h)*cropZoom;
+    const w=cropSize.w*scale,h=cropSize.h*scale;
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,512,512);
+    ctx.drawImage(image,(512-w)/2+cropPosition.x*(w-512)/2,(512-h)/2+cropPosition.y*(h-512)/2,w,h);
+  }, [cropUrl,cropSize,cropZoom,cropPosition]);
+  const applyProfileCrop = () => {
+    const canvas=cropCanvas.current;
+    if(!canvas||!cropImage.current||cropBusy)return;
+    setCropBusy(true);
+    canvas.toBlob(blob => {
+      setCropBusy(false);
+      if(!blob){setCropError('Could not crop photo. Please try again.');return;}
+      setQrDraftPhoto(new File([blob], 'profile-crop.jpg', {type:'image/jpeg'}));
+      setCropFile(null);
+    }, 'image/jpeg', 0.92);
+  };
   useEffect(() => {
     if (!accountSettingsOpen) setQrDraftPhoto(undefined);
   }, [accountSettingsOpen]);
@@ -26538,7 +26581,7 @@ const handleProfilePhotoUpload = async (event: React.ChangeEvent<HTMLInputElemen
     setProfileMessage("Please choose a JPG, PNG, or WEBP image up to 2 MB."); return;
   }
   setProfileMessage("");
-  setQrDraftPhoto(file);
+  setCropZoom(1); setCropPosition({x:0,y:0}); setCropSize({w:0,h:0}); setCropError(''); setCropBusy(false); setCropFile(file);
 };
 const handleRemoveProfilePhoto = async () => {
   if (savingProfile || uploadingProfilePhoto) return;
@@ -30216,6 +30259,24 @@ const roleInfo =
           </div>
         </main>
       </div>
+{accountSettingsOpen && cropFile && createPortal(
+  <div className="fixed inset-0 z-[2147483646] flex items-center justify-center bg-black/60 p-3" role="presentation">
+    <div role="dialog" aria-modal="true" aria-label="Crop profile photo" className="w-full max-w-md max-h-[95dvh] overflow-y-auto rounded-2xl bg-white shadow-2xl p-4 sm:p-5">
+      <div className="flex items-center justify-between mb-4"><h2 className="font-semibold text-lg text-[#17336d]">Crop Profile Photo</h2><button type="button" disabled={cropBusy} onClick={()=>setCropFile(null)} aria-label="Cancel crop" className="rounded-lg border p-2"><X size={18}/></button></div>
+      <div className="relative mx-auto w-full max-w-[320px] aspect-square overflow-hidden rounded-xl bg-slate-100" style={{touchAction:'none'}}
+        onPointerDown={e=>{if(cropBusy)return;e.currentTarget.setPointerCapture(e.pointerId);cropDrag.current={x:e.clientX,y:e.clientY,px:cropPosition.x,py:cropPosition.y};}}
+        onPointerMove={e=>{const d=cropDrag.current;if(!d||!cropSize.w||!cropSize.h||cropBusy)return;const side=e.currentTarget.clientWidth;const scale=Math.max(side/cropSize.w,side/cropSize.h)*cropZoom;const clamp=(n:number)=>Math.max(-1,Math.min(1,n));setCropPosition({x:clamp(d.px+(e.clientX-d.x)/Math.max(1,(cropSize.w*scale-side)/2)),y:clamp(d.py+(e.clientY-d.y)/Math.max(1,(cropSize.h*scale-side)/2))});}}
+        onPointerUp={()=>{cropDrag.current=null;}} onPointerCancel={()=>{cropDrag.current=null;}}>
+        <canvas ref={cropCanvas} width={512} height={512} className="block w-full h-full"/>
+        <div aria-hidden="true" className="absolute inset-0 rounded-full border-2 border-white pointer-events-none" style={{boxShadow:'0 0 0 200px rgba(0,0,0,.48)'}}/>
+      </div>
+      <p className="text-xs text-slate-500 text-center mt-2">Drag to reposition your photo.</p>
+      <label className="block mt-4 text-sm font-medium text-[#17336d]">Zoom <span className="float-right">{cropZoom.toFixed(1)}x</span><input data-qrpass-keep-style="true" type="range" min={1} max={3} step={0.01} value={cropZoom} disabled={cropBusy} onChange={e=>setCropZoom(Number(e.target.value))} className="block w-full mt-2" style={{accentColor:'#244b91'}}/></label>
+      <button type="button" disabled={cropBusy} onClick={()=>{setCropZoom(1);setCropPosition({x:0,y:0});}} className="text-sm text-[#17336d] mt-3 underline">Reset</button>
+      {cropError && <p role="alert" className="text-sm text-red-600 mt-2">{cropError}</p>}
+      <div className="flex gap-2 justify-end mt-5"><button type="button" disabled={cropBusy} onClick={()=>setCropFile(null)} className="rounded-xl border border-slate-300 px-4 py-2 text-[#17336d]">Cancel</button><button type="button" disabled={cropBusy||!cropSize.w||!!cropError} onClick={applyProfileCrop} className="rounded-xl !bg-[#244b91] !text-white px-4 py-2 disabled:opacity-50">{cropBusy?'Applying...':'Apply Crop'}</button></div>
+    </div>
+  </div>,document.body)}
 {/* =====================================================
     ACCOUNT SETTINGS MODAL
 ====================================================== */}
