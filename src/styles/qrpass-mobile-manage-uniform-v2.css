@@ -213,3 +213,21 @@ html body #root#root#root .qrpass-main [data-qp-registered-toolbar-v1="true"][da
 html body #root#root#root .qrpass-main [data-qp-registered-toolbar-v1="true"][data-qp-registered-toolbar-v1]>button[data-qp-registered-refresh-v1]>span[data-qp-registered-refresh-label-v3]{display:inline!important;visibility:visible!important;opacity:1!important;color:#17336d!important;font-size:14px!important;font-weight:500!important;white-space:nowrap!important;}
 html body #root#root#root .qrpass-main [data-qp-registered-toolbar-v1="true"][data-qp-registered-toolbar-v1]>button[data-qp-registered-refresh-v1]>svg{position:static!important;flex:none!important;color:#17336d!important;}
 }
+
+/* QRPASS_STABLE_MANAGE_ACTIONS_V1 */
+@media (max-width: 767px) {
+ html body [data-qp-stable-manage-actions="true"][data-qp-stable-manage-actions="true"] {
+  display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:44px!important; gap:8px!important; width:100%!important;
+  min-width:0!important; max-width:100%!important; margin:0!important;
+  align-items:stretch!important; justify-items:stretch!important; flex:none!important;
+ }
+ html body [data-qp-stable-manage-actions="true"][data-qp-stable-manage-actions="true"] > button {
+  display:inline-flex!important; align-items:center!important; justify-content:center!important;
+  width:100%!important; min-width:0!important; max-width:none!important;
+  height:44px!important; min-height:44px!important; max-height:44px!important;
+  box-sizing:border-box!important; margin:0!important; padding:0 6px!important;
+  white-space:nowrap!important; font-size:13px!important; line-height:1.2!important;
+  text-align:center!important; flex:none!important;
+ }
+}

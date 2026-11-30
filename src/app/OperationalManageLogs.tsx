@@ -300,7 +300,7 @@ function OperationalLogDialog({ module, onClose, onChange, direction }: {
           </p>
           {archived && !uniformLayout && selectAllButton}
         </div>
-        <div className={archived && !uniformLayout ? "ml-auto flex flex-wrap items-center justify-end gap-2" : "flex flex-wrap items-center justify-end gap-2 sm:shrink-0"}>
+        <div data-qp-stable-manage-actions={uniformLayout ? "true" : undefined} className={archived && !uniformLayout ? "ml-auto flex flex-wrap items-center justify-end gap-2" : "flex flex-wrap items-center justify-end gap-2 sm:shrink-0"}>
           {(!archived || uniformLayout) && selectAllButton}
           <button type="button" disabled={busy || !selected.size} className={actionClass}
             onClick={() => (pcoLayout || module === "scans" || module === "resolved-incidents") ? setPcoConfirm("download") : downloadRecords(records.filter(record => selected.has(record.id)), `qrpass-${module}-${view}.csv`)}>

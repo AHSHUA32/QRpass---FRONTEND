@@ -21063,7 +21063,7 @@ function SysAdminAuditLogs() {
                     ? <>{manageArchiveSelectedV20.length} selected · {manageArchiveFilteredV14.length} of {manageArchiveDetailV14?.records.length ?? 0} archived records · Actions apply to the entire batch</>
                     : <>{manageSelectedIds.length} selected · {manageVisibleRecords.length} shown</>}
                 </p>
-                <div className="flex flex-wrap items-center justify-end gap-2 sm:shrink-0">
+                <div data-qp-stable-manage-actions="true" className="flex flex-wrap items-center justify-end gap-2 sm:shrink-0">
                   <button type="button" disabled={manageBusy || !(manageShowArchives ? visibleArchiveKeys.size : manageVisibleRecords.length)}
                     onClick={toggleManagedSelection} className={manageActionButtonClass}>
                     {(manageShowArchives ? allArchivedRecordsSelected : allManagedRecordsSelected) ? "Deselect All" : "Select All"}
