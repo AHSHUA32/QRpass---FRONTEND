@@ -1,3 +1,4 @@
+import "./qrpass-close-lightweight.css";
 // QRPASS_STABILITY_V1
 import "./qrpass-mobile-reports-user-toolbar.css";
 /* QRPASS_MOBILE_DOWNLOAD_UNIFORM_V1 */
@@ -2503,7 +2504,7 @@ disabled={/* QRPASS_SPORTS_BRAND_DISABLED_V1 */ !form.equipment_type.trim() || f
         >
           <div className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-[26px] border border-[#cfd8e6] bg-card p-6 shadow-2xl sm:p-8">
 
-            <button
+            <button data-qrpass-close-style="true"
               type="button"
               aria-label="Close guide"
               onClick={() => setShowRegistrationGuide(false)}
@@ -2708,7 +2709,7 @@ function StudentPageManagerV141({
       <div role="dialog" aria-modal="true" aria-label={title} className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#385785] bg-white p-4 text-[#17336d] shadow-2xl sm:p-5">
         <div className="mb-5 flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded-xl border border-[#c7d2fe] bg-white px-4 py-2 text-sm font-medium hover:bg-[#eef2ff]"
+          <button data-qrpass-close-style="true" type="button" onClick={onClose} className="rounded-xl border border-[#c7d2fe] bg-white px-4 py-2 text-sm font-medium hover:bg-[#eef2ff]"
            data-qrpass-neutral-v169="true">Close</button>
         </div>
         <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -3404,7 +3405,7 @@ function StudentMyQRCodes() {
             </div>
 
             <div className="px-5 py-4 border-t border-[#dce3ee] bg-[#fafbfc] flex items-center justify-end gap-2">
-              <button
+              <button data-qrpass-close-style="true"
                 type="button"
                 onClick={() =>
                   setQrModalItem(null)
@@ -4401,7 +4402,7 @@ function StudentPermitStatus() {
             </div>
 
             <div className="flex justify-end border-t border-[#e5eaf2] bg-[#fbfcfe] px-5 py-3">
-              <button
+              <button data-qrpass-close-style="true"
                 type="button"
                 onClick={() =>
                   setSelectedItem(
@@ -5322,7 +5323,7 @@ function StudentLostAndFound() {
                 </h3>
               </div>
 
-              <button
+              <button data-qrpass-close-style="true" data-qrpass-close-text="true"
                 type="button"
                 onClick={() =>
                   setSelectedItem(
@@ -5331,8 +5332,7 @@ function StudentLostAndFound() {
                 }
                 className="rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"
               >
-                <X size={18} />
-              </button>
+                Close</button>
             </div>
 
             {selectedItem.photo_url && (
@@ -6660,7 +6660,7 @@ function SecurityScanVerify() {
 
       {/* VERIFIED ITEM */}
       {scanResult && (
-        createPortal(<div data-qrpass-verified-floating-v3="true" style={{position:"fixed",inset:0,zIndex:2147482000,display:"flex",alignItems:"center",justifyContent:"center",padding:16,background:"rgba(15,23,42,.55)"}}><div role="dialog" aria-modal="true" aria-label="Verified item details" style={{width:"100%",maxWidth:1000,maxHeight:"90dvh",overflowY:"auto",background:"white",borderRadius:20,padding:24,boxShadow:"0 24px 70px rgba(0,0,0,.25)",border:"1px solid #86efac",boxSizing:"border-box"}}><div className="mb-4 flex justify-end"><button type="button" disabled={logging || verifying} onClick={() => { setScanResult(null); setInput(""); resumeCamera(); }} className="rounded-xl border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-[#17336d] hover:bg-[#eef2ff]">Close</button></div>
+        createPortal(<div data-qrpass-verified-floating-v3="true" style={{position:"fixed",inset:0,zIndex:2147482000,display:"flex",alignItems:"center",justifyContent:"center",padding:16,background:"rgba(15,23,42,.55)"}}><div role="dialog" aria-modal="true" aria-label="Verified item details" style={{width:"100%",maxWidth:1000,maxHeight:"90dvh",overflowY:"auto",background:"white",borderRadius:20,padding:24,boxShadow:"0 24px 70px rgba(0,0,0,.25)",border:"1px solid #86efac",boxSizing:"border-box"}}><div className="mb-4 flex justify-end"><button data-qrpass-close-style="true" type="button" disabled={logging || verifying} onClick={() => { setScanResult(null); setInput(""); resumeCamera(); }} className="rounded-xl border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-[#17336d] hover:bg-[#eef2ff]">Close</button></div>
           <div className="flex min-w-0 flex-col items-center gap-4 sm:flex-row sm:items-start">
             <QRCodeDisplay
               value={scanResult.qr_code}
@@ -7019,7 +7019,7 @@ function CSUExportDialog({ page, onClose }: { page: CSUExportPage; onClose: () =
       <div role="dialog" aria-modal="true" aria-label={title} className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#385785] bg-white p-4 text-[#172b54] shadow-2xl sm:p-5">
         <div className="mb-5 flex items-center justify-between gap-3">
           <h2 className="text-lg font-bold">{title}</h2>
-          <button type="button" onClick={onClose} className="rounded-xl border border-[#c7d2fe] bg-white px-4 py-2 text-sm hover:bg-[#eef2ff]"
+          <button data-qrpass-close-style="true" type="button" onClick={onClose} className="rounded-xl border border-[#c7d2fe] bg-white px-4 py-2 text-sm hover:bg-[#eef2ff]"
            data-qrpass-neutral-v169="true">Close</button>
         </div>
         <div className="mb-3 flex items-center gap-2">
@@ -8623,7 +8623,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
                 </div>
 
                 <div className="flex gap-2">
-                  <button
+                  <button data-qrpass-close-style="true"
                     type="button"
                     onClick={() =>
                       setSelectedIncident(null)
@@ -10970,7 +10970,7 @@ function SecurityLostFound() {
         >
           <div className="relative w-full max-w-5xl max-h-[90vh] overflow-y-auto rounded-[26px] border border-[#cfd8e6] bg-card p-6 shadow-2xl sm:p-8">
 
-            <button
+            <button data-qrpass-close-style="true"
               type="button"
               aria-label="Close guide"
               onClick={() => setShowLostFoundGuide(false)}
@@ -11136,7 +11136,7 @@ function SecurityLostFound() {
                         {csuViewDetailsId === String(item.id) && (
                           <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4" onClick={() => setCsuViewDetailsId(null)}>
                             <div role="dialog" aria-modal="true" aria-label="Lost and Found report details" data-qrpass-csu-student-layout="true" className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl" onClick={e => e.stopPropagation()}>
-                              <div className="flex items-center justify-between border-b border-border px-5 py-4"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Lost &amp; Found Record</p><h3 className="mt-1 text-lg font-bold text-foreground break-words">{item.item_name || "Item Details"}</h3></div><button type="button" aria-label="Close details" onClick={() => setCsuViewDetailsId(null)} className="shrink-0 rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground"><X size={18}/></button></div>
+                              <div className="flex items-center justify-between border-b border-border px-5 py-4"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Lost &amp; Found Record</p><h3 className="mt-1 text-lg font-bold text-foreground break-words">{item.item_name || "Item Details"}</h3></div><button data-qrpass-close-style="true" data-qrpass-close-text="true" type="button" aria-label="Close details" onClick={() => setCsuViewDetailsId(null)} className="shrink-0 rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground">Close</button></div>
                               {item.photo_url && (<div className="border-b border-border bg-muted"><button type="button" aria-label="View full image" className="block w-full" onClick={() => setFullImage({url:item.photo_url,name:item.item_name || "Lost and Found item"})}><img onClickCapture={qrpassMobileLostFoundPhotoV1} src={qrpassSecureImageUrl(item.photo_url)} alt={item.item_name || "Lost and Found item"} className="max-h-80 w-full object-contain" /></button></div>)}
 <div className="min-w-0 p-5 space-y-4">
                         <div className="flex flex-wrap items-center gap-2">
@@ -12957,7 +12957,7 @@ function PCOPermitRequests() {
               </div>
 
               <div className="mt-4 flex shrink-0 flex-col gap-2 border-t border-[#dbe4f0] pt-4 sm:flex-row sm:items-center sm:justify-end">
-                <button
+                <button data-qrpass-close-style="true"
                   type="button"
                   onClick={() => setViewingItemV96(null)}
                   className="inline-flex items-center justify-center rounded-md border border-[#d9e2ef] bg-white px-4 py-2.5 text-sm font-semibold text-[#244780] transition hover:bg-[#eef4ff]"
@@ -13454,7 +13454,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
                                         <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                                           Owner
                                         </p>
-                                        <p className="mt-1 text-sm font-semibold text-foreground">
+                                        <p className="mt-1 text-sm font-normal text-foreground">
                                           {selectedItem.user?.name ?? "Unknown"}
                                         </p>
                                       </div>
@@ -13472,7 +13472,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
                                         <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                                           Item Name
                                         </p>
-                                        <p className="mt-1 text-sm font-semibold text-foreground">
+                                        <p className="mt-1 text-sm font-normal text-foreground">
                                           {selectedItem.item_name || "—"}
                                         </p>
                                       </div>
@@ -13746,7 +13746,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
 
                                   {/* FOOTER */}
                                   <div className="shrink-0 flex justify-end border-t border-border bg-card px-4 py-3 sm:px-5">
-                                    <button
+                                    <button data-qrpass-close-style="true"
                                       type="button"
                                       onClick={() =>
                                         setSelectedItem(null)
@@ -15360,7 +15360,7 @@ function SysAdminLostFound() {
           </div>
           {selectedItem.description && <div><p className="text-xs font-semibold text-slate-600">Description</p><p className="whitespace-pre-wrap text-sm mt-1">{selectedItem.description}</p></div>}
           {selectedItem.photo_url && <img src={qrpassSecureImageUrl(selectedItem.photo_url)} alt="Reported item" className="max-h-52 rounded-lg border object-contain" />}
-          <div className="text-right"><button type="button" onClick={()=>setSelectedItem(null)} className="px-4 py-2 rounded-lg bg-[#17336d] text-white text-sm transition-colors hover:!bg-[#eef2ff] hover:!text-[#17336d] hover:!border-[#a8bde4] focus-visible:!ring-0 focus-visible:!shadow-none"
+          <div className="text-right"><button data-qrpass-close-style="true" type="button" onClick={()=>setSelectedItem(null)} className="px-4 py-2 rounded-lg bg-[#17336d] text-white text-sm transition-colors hover:!bg-[#eef2ff] hover:!text-[#17336d] hover:!border-[#a8bde4] focus-visible:!ring-0 focus-visible:!shadow-none"
            data-qrpass-neutral-v169="true">Close</button></div>
         </div>
       </div>}
@@ -15492,7 +15492,7 @@ function QrpassRoleReportManagerV16({ role, category, onClose }: { role: QrpassR
   }
   return <div className="fixed inset-0 z-[260] flex items-center justify-center bg-black/60 p-3" data-qrpass-manage-v31="true" data-qrpass-manage-v32="true" role="dialog" aria-modal="true" aria-label="Manage role reports">
     <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[#c7d2fe] bg-white p-6 text-slate-900 shadow-2xl dark:bg-[#0d1830] dark:text-white">
-      <div className="mb-5 flex items-center justify-between gap-3"><h2 className="text-lg font-bold">Manage {role === "student" ? "Student" : role === "security" ? "CSU" : role === "pco" ? "PCO" : "System Administrator"} Reports</h2><button type="button" onClick={onClose} className="rounded-xl border px-4 py-2 hover:bg-[#eef2ff] dark:hover:text-[#17336d]"
+      <div className="mb-5 flex items-center justify-between gap-3"><h2 className="text-lg font-bold">Manage {role === "student" ? "Student" : role === "security" ? "CSU" : role === "pco" ? "PCO" : "System Administrator"} Reports</h2><button data-qrpass-close-style="true" type="button" onClick={onClose} className="rounded-xl border px-4 py-2 hover:bg-[#eef2ff] dark:hover:text-[#17336d]"
            data-qrpass-neutral-v169="true">Close</button></div>
       <div className="mb-4 flex flex-wrap items-center gap-2">
 
@@ -15793,7 +15793,7 @@ function QRPassSysadminLiveReportsV216() {
           <div className="flex items-center justify-between gap-3"><h3 className="font-bold">Record Details</h3><button type="button" aria-label="Close" onClick={()=>setSelected(null)}><X size={20}/></button></div>
           <p className="mt-3 text-sm font-medium">{selected.name} · {selected.type}</p>
           <pre className="mt-3 whitespace-pre-wrap break-words rounded-xl bg-[#f3f6fc] p-3 text-xs text-[#334155] dark:bg-[#1a2b46] dark:text-[#dce6f5]">{selected.details}</pre>
-          <button type="button" onClick={()=>setSelected(null)} className="mt-3 rounded-xl border px-4 py-2 text-sm font-semibold">Close</button>
+          <button data-qrpass-close-style="true" type="button" onClick={()=>setSelected(null)} className="mt-3 rounded-xl border px-4 py-2 text-sm font-semibold">Close</button>
         </div>
       </div>}
     </div>
@@ -23259,7 +23259,7 @@ function QrpassPageManager({ module, onClose }: { module: 'items' | 'lost-found'
       <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[#385785] bg-white p-4 text-slate-900 shadow-2xl dark:bg-[#0d1830] dark:text-white sm:p-6">
         <div className="flex items-center justify-between gap-3 mb-5">
           <h2 className="text-xl font-bold">{titles[module]}</h2>
-          <button type="button" onClick={onClose} className="rounded-lg border px-3 py-2" data-qrpass-neutral-v169="true">Close</button>
+          <button data-qrpass-close-style="true" type="button" onClick={onClose} className="rounded-lg border px-3 py-2" data-qrpass-neutral-v169="true">Close</button>
         </div>
         <div className="flex flex-wrap items-center gap-2 mb-4">
 
@@ -30589,7 +30589,7 @@ const roleInfo =
   )}
 
   <div className="flex items-center justify-end gap-2">
-    <button
+    <button data-qrpass-close-style="true"
       type="button"
       onClick={() =>
         setAccountSettingsOpen(false)

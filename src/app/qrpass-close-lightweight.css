@@ -1,0 +1,35 @@
+/* Static close styles; no observer or runtime scan. */
+html body button[data-qrpass-close-style="true"][data-qrpass-close-style],
+html body #root#root button[data-qrpass-close-style="true"],
+html body #root#root [data-qp-csu-verified-footer] > button,
+html body #root#root button[data-qp-csu-flag-action="close"] {
+ background: #fff !important; color: #17336d !important;
+ border: 1px solid #a8c8e8 !important; box-shadow:none !important;
+}
+html body button[data-qrpass-close-style="true"][data-qrpass-close-style]:hover,
+html body #root#root button[data-qrpass-close-style="true"]:hover,
+html body #root#root [data-qp-csu-verified-footer] > button:hover,
+html body #root#root button[data-qp-csu-flag-action="close"]:hover {
+ background:#e6f3ff !important; color:#17336d !important; border-color:#84b7e5 !important;
+}
+html body button[data-qrpass-close-style="true"]:focus-visible {outline:2px solid #7daee3 !important;outline-offset:2px !important;}
+html body button[data-qrpass-close-text="true"] {width:auto !important;min-width:64px !important; padding:8px 14px !important;white-space:nowrap !important;flex-shrink:0 !important;font-size:14px !important;}
+/* QRPASS_CLOSE_BLUE_HOVER_V3 */
+html body #root#root button[data-qrpass-close-style="true"],
+html body button[data-qrpass-close-style="true"][data-qrpass-close-style],
+html body #root#root [data-qp-csu-verified-footer] > button,
+html body #root#root button[data-qp-csu-flag-action="close"] {background:#19366d !important; color:#fff !important; border:1px solid #19366d !important; box-shadow:none !important; transition:background 150ms ease, box-shadow 150ms ease, border-color 150ms ease !important;}
+@media (hover:hover) {
+html body #root#root button[data-qrpass-close-style="true"]:hover,
+html body button[data-qrpass-close-style="true"][data-qrpass-close-style]:hover,
+html body #root#root [data-qp-csu-verified-footer] > button:hover,
+html body #root#root button[data-qp-csu-flag-action="close"]:hover {background:linear-gradient(180deg,#30558f,#19366d) !important; color:#fff !important; border-color:#9bbce9 !important; box-shadow:0 0 0 4px #dceafe !important;}
+}
+html body #root#root button[data-qrpass-close-style="true"]:focus-visible,
+html body button[data-qrpass-close-style="true"][data-qrpass-close-style]:focus-visible,
+html body #root#root [data-qp-csu-verified-footer] > button:focus-visible,
+html body #root#root button[data-qp-csu-flag-action="close"]:focus-visible {outline:2px solid #8bb8ef !important;outline-offset:2px !important;}
+html body #root#root button[data-qrpass-close-style="true"]:active,
+html body button[data-qrpass-close-style="true"][data-qrpass-close-style]:active,
+html body #root#root [data-qp-csu-verified-footer] > button:active,
+html body #root#root button[data-qp-csu-flag-action="close"]:active {background:#19366d !important;color:#fff !important;box-shadow:none !important;}

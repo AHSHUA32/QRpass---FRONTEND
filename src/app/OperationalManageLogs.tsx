@@ -26,7 +26,7 @@ export function ManageLogsDialog({
         style={{ boxShadow: "0 20px 60px rgba(0,0,0,.28)" }}>
         <div className="flex shrink-0 items-center justify-between gap-4 bg-white px-6 pb-4 pt-5">
           <h3 className="text-xl font-bold text-[#142b54]">{label}</h3>
-          <button type="button" disabled={busy} onClick={onClose}
+          <button data-qrpass-close-style="true" type="button" disabled={busy} onClick={onClose}
             className="rounded-xl border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium hover:bg-[#eef2ff]"
             data-qrpass-neutral-v169="true">Close</button>
         </div>
