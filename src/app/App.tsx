@@ -4482,7 +4482,7 @@ function useNotifs(role: "student" | "security") {
 /* QRPASS_WHITE_ITEM_VIEWER_V1 */
 function qrpassMobileLostFoundPhotoV1(event: { currentTarget: HTMLImageElement; preventDefault(): void; stopPropagation(): void }, allowDesktop = false) {
   const media = window.matchMedia('(max-width: 767px)');
-  if (!media.matches && !allowDesktop) return;
+  // Compact item viewer supports desktop and mobile.
   const source = event.currentTarget;
   const url = source.currentSrc || source.src;
   if (!url || !source.complete || !source.naturalWidth) return;
@@ -4494,7 +4494,13 @@ function qrpassMobileLostFoundPhotoV1(event: { currentTarget: HTMLImageElement; 
   dialog.setAttribute('aria-label', 'Lost and Found item photo');
   Object.assign(dialog.style, { position: 'fixed', inset: '0', margin: 'auto', width: '96vw', maxWidth: 'none', height: 'auto', maxHeight: '90dvh', padding: '0', border: '0', borderRadius: '18px', background: '#fff', color: '#17336d', overflow: 'hidden', boxSizing: 'border-box' });
   const style = document.createElement('style');
-  style.textContent = '[data-qrpass-lf-photo-v1]::backdrop { background: rgba(0,0,0,.72); }';
+  style.textContent = `/* QRPASS_COMPACT_ITEM_VIEWER_V1 */
+dialog[data-qrpass-lf-photo-v1][open] { position:fixed !important; inset:0 !important; margin:auto !important; width:fit-content !important; min-width:min(240px,calc(100vw - 24px)) !important; max-width:min(1000px,calc(100vw - 24px)) !important; height:fit-content !important; min-height:0 !important; max-height:calc(100dvh - 24px) !important; display:flex !important; flex-direction:column !important; overflow:hidden !important; }
+dialog[data-qrpass-lf-photo-v1][open] > div:first-of-type {flex:0 0 auto !important; min-width:0 !important;}
+dialog[data-qrpass-lf-photo-v1][open] > div:last-of-type {flex:0 1 auto !important; min-height:0 !important; height:auto !important; display:flex !important; align-items:center !important; justify-content:center !important; overflow:auto !important; padding:8px !important;}
+dialog[data-qrpass-lf-photo-v1][open] img {display:block !important; width:auto !important; height:auto !important; min-height:0 !important; min-width:0 !important; max-width:min(982px,calc(100vw - 42px)) !important; max-height:calc(100dvh - 120px) !important; object-fit:contain !important; margin:auto !important;}
+[data-qrpass-lf-photo-v1]::backdrop {background:rgba(0,0,0,.60);}
+`;
   const header = document.createElement('div');
   Object.assign(header.style, { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexShrink: '0', padding: '12px 16px', borderBottom: '1px solid #dbe3ef' });
   const title = document.createElement('div');
@@ -4511,7 +4517,7 @@ function qrpassMobileLostFoundPhotoV1(event: { currentTarget: HTMLImageElement; 
   const photo = document.createElement('img'); photo.src = url; photo.alt = source.alt || 'Item photo';
   Object.assign(photo.style, { display: 'block', width: 'auto', height: 'auto', minHeight: '0', maxWidth: '100%', maxHeight: 'calc(90dvh - 88px)', objectFit: 'contain', margin: 'auto' });
   body.append(photo); dialog.append(header, body);
-  const onResize = () => { if (!media.matches && dialog.open) dialog.close(); };
+  const onResize = () => { /* CSS automatically fits the viewport. */ };
   const cleanup = () => { media.removeEventListener('change', onResize); dialog.remove(); style.remove(); };
   close.addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close(); });
@@ -12204,10 +12210,10 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
       {fullImage && createPortal(
         <div className="fixed inset-0 z-[2147483640] flex items-center justify-center bg-black/60 p-2 sm:p-4" onClick={() => setFullImage(null)}>
           <style>{`
-.qrpass-csu-fullscreen-v4[role="dialog"] {width: min(96vw, 1024px) !important; height: 92vh !important; height: 92dvh !important; max-height: 92dvh !important; max-width: 96vw !important; display:flex !important; flex-direction:column !important; overflow:hidden !important; box-sizing:border-box !important;}
-.qrpass-csu-fullscreen-v4[role="dialog"] > div:first-of-type {flex:0 0 auto !important; overflow:visible !important;}
-.qrpass-csu-fullscreen-v4[role="dialog"] > .qrpass-csu-fullscreen-body {flex:1 1 0 !important; min-height:0 !important; max-height:none !important; display:flex !important; align-items:center !important; justify-content:center !important; overflow:hidden !important; padding:8px !important; background:white !important;}
-.qrpass-csu-fullscreen-v4 .qrpass-csu-fullscreen-image {display:block !important; width:100% !important; height:100% !important; max-width:100% !important; max-height:100% !important; object-fit:contain !important; object-position:center !important;}
+.qrpass-csu-fullscreen-v4[role="dialog"] {width:fit-content !important; min-width:min(240px,calc(100vw - 24px)) !important; max-width:min(1000px,calc(100vw - 24px)) !important; height:fit-content !important; min-height:0 !important; max-height:calc(100dvh - 24px) !important; display:flex !important; flex-direction:column !important; overflow:hidden !important; box-sizing:border-box !important;}
+.qrpass-csu-fullscreen-v4[role="dialog"] > div:first-of-type {flex:0 0 auto !important; min-width:0 !important; overflow:visible !important;}
+.qrpass-csu-fullscreen-v4[role="dialog"] > .qrpass-csu-fullscreen-body {flex:0 1 auto !important; min-height:0 !important; height:auto !important; display:flex !important; align-items:center !important; justify-content:center !important; overflow:auto !important; padding:8px !important; background:white !important;}
+.qrpass-csu-fullscreen-v4 .qrpass-csu-fullscreen-image {display:block !important; width:auto !important; height:auto !important; min-height:0 !important; max-width:min(982px,calc(100vw - 42px)) !important; max-height:calc(100dvh - 120px) !important; object-fit:contain !important; object-position:center !important; margin:auto !important;}
 `}</style>
           <div role="dialog" aria-modal="true" aria-label="Lost and Found full image" className="qrpass-csu-fullscreen-v4 flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-[#17336d] shadow-2xl" onClick={event => event.stopPropagation()}>
             <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-3 py-3">
