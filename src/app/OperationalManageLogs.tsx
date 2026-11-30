@@ -26,9 +26,12 @@ export function ManageLogsDialog({
         style={{ boxShadow: "0 20px 60px rgba(0,0,0,.28)" }}>
         <div className="flex shrink-0 items-center justify-between gap-4 bg-white px-6 pb-4 pt-5">
           <h3 className="text-xl font-bold text-[#142b54]">{label}</h3>
-          <button data-qrpass-close-style="true" type="button" disabled={busy} onClick={onClose}
-            className="rounded-xl border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium hover:bg-[#eef2ff]"
-            data-qrpass-neutral-v169="true">Close</button>
+          <style>{`html body [data-qrpass-manage-logs-overlay][data-qrpass-manage-logs-overlay] [role="dialog"][data-qrpass-manage-v31] button[data-qrpass-manage-close-v1="true"][data-qrpass-manage-close-v1] {background:#19366d !important;color:#fff !important;border-color:#19366d !important;box-shadow:none !important;transition:background 150ms ease,box-shadow 150ms ease,border-color 150ms ease !important;}
+@media (hover:hover) {html body [data-qrpass-manage-logs-overlay][data-qrpass-manage-logs-overlay] [role="dialog"][data-qrpass-manage-v31] button[data-qrpass-manage-close-v1="true"][data-qrpass-manage-close-v1]:hover:not(:disabled) {background:linear-gradient(180deg,#30558f,#19366d) !important;color:#fff !important;border-color:#9bbce9 !important;box-shadow:0 0 0 4px #dceafe !important;}}
+html body [data-qrpass-manage-logs-overlay][data-qrpass-manage-logs-overlay] [role="dialog"][data-qrpass-manage-v31] button[data-qrpass-manage-close-v1="true"][data-qrpass-manage-close-v1]:focus-visible {outline:2px solid #8bb8ef !important;outline-offset:2px !important;}
+html body [data-qrpass-manage-logs-overlay][data-qrpass-manage-logs-overlay] [role="dialog"][data-qrpass-manage-v31] button[data-qrpass-manage-close-v1="true"][data-qrpass-manage-close-v1]:active:not(:disabled) {background:#19366d !important;box-shadow:none !important;}`}</style>
+          <button data-qrpass-manage-close-v1="true" type="button" disabled={busy} onClick={onClose}
+            className="rounded-xl border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium hover:bg-[#eef2ff]">Close</button>
         </div>
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-white px-6 pb-5 pt-1 text-[#17336d]">
           {children}
