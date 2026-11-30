@@ -18436,7 +18436,22 @@ function SysAdminUserAccounts() {
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-2">
+            <style>{`@media (max-width: 767px) {
+  html body #root [data-qrpass-add-user-footer-v1] {
+    display: grid !important; grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
+    gap: 8px !important; width: 100% !important; align-items: stretch !important;
+  }
+  html body #root [data-qrpass-add-user-footer-v1] > button {
+    width: 100% !important; min-width: 0 !important; max-width: none !important;
+    height: 52px !important; min-height: 52px !important; max-height: none !important;
+    padding: 6px !important; box-sizing: border-box !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    text-align: center !important; font-size: 13px !important; line-height: 1.25 !important;
+    overflow-wrap: normal !important; word-break: normal !important; white-space: normal !important;
+  }
+  html body #root [data-qrpass-add-user-footer-v1] > button[type="button"] { white-space: nowrap !important; }
+}`}</style>
+            <div data-qrpass-add-user-footer-v1="true" className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => {
