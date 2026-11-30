@@ -26147,7 +26147,7 @@ async function handleTwoFactorSubmit(
                 </button>
               </div>
 
-              {/* LOGIN ERROR — QRPASS_COMPACT_LOGIN_ERROR_V1 */}
+              {/* LOGIN ERROR — QRPASS_COMPACT_LOGIN_ERROR_V2 */}
               {loginError && (
                 <div
                   role="alert"
@@ -26159,7 +26159,13 @@ async function handleTwoFactorSubmit(
                   />
 
                   <p className="m-0 min-w-0 text-[12px] leading-snug text-red-700">
-                    {loginError.replace(/^Invalid username or password\.\s*(\d+) login attempts? remaining\.$/i, (_, count) => 'Invalid credentials. ' + count + (count === '1' ? ' attempt left.' : ' attempts left.'))}
+                    {loginError
+  .replace(/^Invalid username or password\.\s*(\d+) login attempts? remaining\.$/i, (_, count) => 'Invalid credentials. ' + count + (count === '1' ? ' attempt left.' : ' attempts left.'))
+  .replace(/^Invalid username or password\.?$/i, 'Invalid credentials.')
+  .replace(/^Too many failed login attempts\.\s*(?:Please try again in|Login has been temporarily locked for)\s+(\d+)\s+minutes?\.?$/i, (_, count) => 'Login locked. Try again in ' + count + ' min.')
+  .replace(/^Too many failed login attempts\. Please try again after the cooldown\.?$/i, 'Login locked. Try again after cooldown.')
+  .replace(/^This account is currently disabled\.?$/i, 'Account disabled.')
+  .replace(/^Login is being processed\. Please try again shortly\.?$/i, 'Login processing. Try again shortly.')}
                   </p>
                 </div>
               )}
