@@ -18219,6 +18219,9 @@ function SysAdminUserAccounts() {
         <div data-qrpass-add-user-floating="QRPASS_ADD_USER_FLOAT_V149" className="fixed inset-0 z-[260] overflow-y-auto bg-[#0f172a]/50 px-3 py-5 sm:p-8 items-center justify-center flex" role="presentation">
           <div role="dialog" aria-modal="true" aria-label="Add New User Account" className="mx-auto w-full max-w-4xl rounded-2xl bg-white shadow-2xl">
             <Card title="Add New User Account">
+<style>{`/* QRPASS_ID_PLACEHOLDER_MATCH_V2 */
+html body #root .qrpass-admin-page.qrpass-admin-page.qrpass-admin-page.qrpass-admin-page.qrpass-admin-page.qrpass-admin-page.qrpass-admin-page.qrpass-admin-page.qrpass-admin-page.qrpass-admin-page form[data-qrpass-add-user-white-v55="true"] input[data-qrpass-add-user-field-v55="username"]::placeholder { color: #8192ad !important; -webkit-text-fill-color: #8192ad !important; font-weight: 400 !important; font-size: inherit !important; font-family: inherit !important; opacity: 1 !important; }
+`}</style>
             <style>{`
 /* QRPASS_ADD_USER_INPUT_UNIFORM_V176 */
 html body #root [data-qrpass-add-user-form-v52="true"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
