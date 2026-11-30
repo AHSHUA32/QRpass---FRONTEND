@@ -4652,9 +4652,21 @@ function StudentLostAndFound() {
     ).toLowerCase();
   }
 
+  // QRPASS_STUDENT_OWN_CLAIM_RECOVERED_V1
+  function isOwnReleasedClaim(item: any): boolean {
+    if (String(item?.status ?? '').trim().toLowerCase() !== 'claimed') return false;
+    try {
+      const me = JSON.parse(sessionStorage.getItem('user') || 'null');
+      const claimantId = item?.claimed_by ?? item?.claimant?.id;
+      if (me?.id != null && claimantId != null) return String(me.id) === String(claimantId);
+      return Boolean(me?.username && item?.claimant?.username && String(me.username) === String(item.claimant.username));
+    } catch { return false; }
+  }
+
   function getStatus(
     item: any
   ) {
+    if (isOwnReleasedClaim(item)) return 'Recovered';
     const reportType =
       getReportType(item);
 
@@ -5449,7 +5461,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
               </div>
 
               {/* QRPASS_STUDENT_CLAIMANT_DETAILS_V3 */}
-              {getStatus(selectedItem).trim().toLowerCase() === "claimed" && (
+              {String(selectedItem?.status ?? "").trim().toLowerCase() === "claimed" && (
                 <>
                   <div>
                     <p className="text-xs text-muted-foreground">Claimant Name</p>
