@@ -33,3 +33,11 @@ html body #root#root button[data-qrpass-close-style="true"]:active,
 html body button[data-qrpass-close-style="true"][data-qrpass-close-style]:active,
 html body #root#root [data-qp-csu-verified-footer] > button:active,
 html body #root#root button[data-qp-csu-flag-action="close"]:active {background:#19366d !important;color:#fff !important;box-shadow:none !important;}
+
+/* QRPASS_CSU_VERIFIED_CLOSE_V1 */
+html body [data-qp-csu-verified-footer][data-qp-csu-verified-footer] > button[type="button"] { background: #19366d !important; color: #fff !important; border-color: #19366d !important; box-shadow: none !important; transition: background 150ms ease, box-shadow 150ms ease, border-color 150ms ease !important; }
+@media (hover: hover) {
+html body [data-qp-csu-verified-footer][data-qp-csu-verified-footer] > button[type="button"]:hover { background: linear-gradient(180deg,#30558f,#19366d) !important; color: #fff !important; border-color: #9bbce9 !important; box-shadow: 0 0 0 4px #dceafe !important; }
+}
+html body [data-qp-csu-verified-footer][data-qp-csu-verified-footer] > button[type="button"]:focus-visible { outline: 2px solid #8bb8ef !important; outline-offset: 2px !important; }
+html body [data-qp-csu-verified-footer][data-qp-csu-verified-footer] > button[type="button"]:active { background: #19366d !important; color: #fff !important; box-shadow: none !important; }
