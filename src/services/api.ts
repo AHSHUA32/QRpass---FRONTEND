@@ -981,7 +981,7 @@ export async function getLostFoundItems() {
 
 
 
-export async function claimLostFoundItem(id: number) {
+export async function claimLostFoundItem(id: number, details: {contact_number:string; item_description:string; identifying_features:string; date_lost:string; location_lost:string}) {
 
   const token = sessionStorage.getItem("token");
 
@@ -998,10 +998,12 @@ export async function claimLostFoundItem(id: number) {
       headers: {
 
         Accept: "application/json",
+        "Content-Type": "application/json",
 
         Authorization: `Bearer ${token}`,
 
       },
+      body: JSON.stringify(details),
 
     }
 
@@ -2243,7 +2245,7 @@ export async function markLostFoundRecovered(
 
     date_found: string;
 
-  }
+  } | {claimant_id:number; id_verified:boolean; description_verified:boolean; proof_verified:boolean}
 
 ) {
 
@@ -3342,3 +3344,4 @@ if (typeof window !== 'undefined') {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) void verifySession(); });
   window.addEventListener('focus', () => { void verifySession(); });
 }
+// QRPASS_CLAIM_INSTALL_COMPLETE_V1

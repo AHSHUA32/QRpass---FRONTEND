@@ -4575,15 +4575,18 @@ function StudentLostAndFound() {
     loadItems();
   }, []);
 
+  // QRPASS_CLAIM_EVIDENCE_V1
+  const [claimFormItem, setClaimFormItem] = useState<number|null>(null);
+  const [claimForm, setClaimForm] = useState({contact_number:"",item_description:"",identifying_features:"",date_lost:"",location_lost:""});
+  const [claimFormError, setClaimFormError] = useState("");
+  const claimAccount = (()=>{try{return JSON.parse(sessionStorage.getItem("user")||"null");}catch{return null;}})();
+  function openClaimForm(id:number) {
+    setClaimForm({contact_number:String(claimAccount?.contact_number??""),item_description:"",identifying_features:"",date_lost:"",location_lost:""});
+    setClaimFormError(""); setClaimFormItem(id);
+  }
   async function handleClaim(id: number) {
-    const confirmed = await qrpassFloatingDeleteConfirmV196(
-      "Submit a claim request? Your claim will remain PENDING until CSU verifies your ownership at the Security office.",
-      "Submit Claim Request?"
-    );
-
-    if (!confirmed) {
-      return;
-    }
+    if(claimingId!==null) return;
+    setClaimFormError("");
 
     try {
       setClaimingId(id);
@@ -4591,7 +4594,8 @@ function StudentLostAndFound() {
       setSuccess("");
 
       const result =
-        await claimLostFoundItem(id);
+        await claimLostFoundItem(id, claimForm);
+      setClaimFormItem(null);
 
       setSuccess(
         result?.message ||
@@ -4604,11 +4608,7 @@ function StudentLostAndFound() {
         setSuccess("");
       }, 4000);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Failed to submit claim."
-      );
+      setClaimFormError(err instanceof Error ? err.message : "Failed to submit claim.");
     } finally {
       setClaimingId(null);
     }
@@ -4927,6 +4927,20 @@ function StudentLostAndFound() {
         </div>
       )}
 
+      {claimFormItem!==null && createPortal(
+        <div role="presentation" className="fixed inset-0 flex items-center justify-center bg-black/50 p-4" style={{zIndex:2147483500}}>
+          <form role="dialog" aria-modal="true" aria-label="Claim Item" onSubmit={e=>{e.preventDefault();void handleClaim(claimFormItem);}} className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-5 text-[#17336d] shadow-xl">
+            <h3 className="text-lg font-bold">Claim Item</h3><p className="mb-4 text-sm text-slate-600">Provide information to verify ownership. Bring your school ID and proof of ownership to CSU.</p>
+            <div className="grid grid-cols-2 gap-3 mb-3"><div><label className="block text-xs">Full Name</label><div className="rounded-lg bg-slate-100 p-3 text-sm break-words">{claimAccount?.name||"Authenticated student"}</div></div><div><label className="block text-xs">ID Number</label><div className="rounded-lg bg-slate-100 p-3 text-sm">{claimAccount?.username||"From your account"}</div></div></div>
+            <label className="block text-sm mb-3">Contact Number<input required inputMode="numeric" pattern="09[0-9]{9}" maxLength={11} placeholder="09XXXXXXXXX" value={claimForm.contact_number} onChange={e=>setClaimForm(v=>({...v,contact_number:e.target.value.replace(/[^0-9]/g,"").slice(0,11)}))} className="block w-full rounded-xl border border-[#cbd5e1] p-3 mt-1 bg-white"/></label>
+            <label className="block text-sm mb-3">Item Description<textarea required maxLength={2000} rows={2} value={claimForm.item_description} onChange={e=>setClaimForm(v=>({...v,item_description:e.target.value}))} className="block w-full rounded-xl border border-[#cbd5e1] p-3 mt-1 bg-white"/></label>
+            <label className="block text-sm mb-3">Identifying Features / Proof of Ownership<textarea required maxLength={2000} rows={3} placeholder="Unique markings, serial number, accessories..." value={claimForm.identifying_features} onChange={e=>setClaimForm(v=>({...v,identifying_features:e.target.value}))} className="block w-full rounded-xl border border-[#cbd5e1] p-3 mt-1 bg-white"/></label>
+            <label className="block text-sm mb-3">Date Lost<input required type="date" max={new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Manila",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())} value={claimForm.date_lost} onChange={e=>setClaimForm(v=>({...v,date_lost:e.target.value}))} className="block w-full rounded-xl border border-[#cbd5e1] p-3 mt-1 bg-white"/></label>
+            <label className="block text-sm mb-3">Location Lost<input required maxLength={255} value={claimForm.location_lost} onChange={e=>setClaimForm(v=>({...v,location_lost:e.target.value}))} className="block w-full rounded-xl border border-[#cbd5e1] p-3 mt-1 bg-white"/></label>
+            {claimFormError&&<p role="alert" className="mb-3 text-sm text-red-700">{claimFormError}</p>}
+            <div className="grid grid-cols-2 gap-2"><button type="button" disabled={claimingId!==null} onClick={()=>setClaimFormItem(null)} className="rounded-xl border border-[#cbd5e1] p-3">Cancel</button><button type="submit" disabled={claimingId!==null} className="rounded-xl bg-[#19366d] !text-white p-3 disabled:opacity-50">{claimingId!==null?"Submitting...":"Submit Claim"}</button></div>
+          </form>
+        </div>,document.body)}
       {/* Summary cards match Permit Status on desktop and mobile. */}
       <div className="qr-student-summary grid grid-cols-2 gap-3 lg:grid-cols-5 max-[430px]:[&>div]:gap-2 max-[430px]:[&>div]:p-3 max-[430px]:[&>div>div:first-child]:h-9 max-[430px]:[&>div>div:first-child]:w-9">
         <StatCard
@@ -5273,7 +5287,7 @@ function StudentLostAndFound() {
                           </button>
 
 
-{isFound && (
+{(isFound || (statusLower === "pending" && !item.claim_details && claimAccount?.id != null && String(item.claimed_by)===String(claimAccount.id))) && (
 <button
                             type="button"
                             disabled={
@@ -5283,7 +5297,7 @@ function StudentLostAndFound() {
                               )
                             }
                             onClick={() =>
-                              handleClaim(
+                              openClaimForm(
                                 Number(
                                   item.id
                                 )
@@ -9460,6 +9474,7 @@ function SecurityLostFound() {
   /* QRPASS_CSU_PENDING_COMPACT_V1 */
   /* QRPASS_CSU_CLAIM_FLOAT_V1 */
   const [qrpassClaimConfirm, setQrpassClaimConfirm] = useState<any | null>(null);
+  const [claimChecks,setClaimChecks] = useState({id_verified:false,description_verified:false,proof_verified:false});
   const [csuViewDetailsId, setCsuViewDetailsId] = useState<string | null>(null);
 
   const [csuListSort, setCsuListSort] =
@@ -10298,12 +10313,7 @@ function SecurityLostFound() {
       return String(value).slice(0, 16);
     }
 
-    const offset = date.getTimezoneOffset();
-    const local = new Date(
-      date.getTime() - offset * 60 * 1000
-    );
-
-    return local.toISOString().slice(0, 16);
+    return new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Manila",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(date).replace(" ","T");
   }
 
   async function handleDeleteReport(item: any) {
@@ -10584,13 +10594,7 @@ function SecurityLostFound() {
   }
 
   function localDateTimeNow() {
-    const now = new Date();
-    const offset = now.getTimezoneOffset();
-    const local = new Date(
-      now.getTime() - offset * 60 * 1000
-    );
-
-    return local.toISOString().slice(0, 16);
+    return new Intl.DateTimeFormat("sv-SE", {timeZone:"Asia/Manila",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(new Date()).replace(" ","T");
   }
 
   async function handleRecovered(item: any, qrpassConfirmed = false) {
@@ -10613,6 +10617,7 @@ function SecurityLostFound() {
 
     // Found reports keep the existing claim-verification workflow.
     if (!qrpassConfirmed) {
+      setClaimChecks({id_verified:false,description_verified:false,proof_verified:false});
       setQrpassClaimConfirm(item);
       return;
     }
@@ -10623,7 +10628,7 @@ function SecurityLostFound() {
       setSuccess("");
 
       const result = await markLostFoundRecovered(
-        Number(item.id)
+        Number(item.id), {claimant_id:Number(item.claimed_by),...claimChecks}
       );
 
       setSuccess(
@@ -10858,14 +10863,17 @@ function SecurityLostFound() {
       />
 
       {qrpassClaimConfirm && createPortal(
-        <div role="presentation" onClick={() => setQrpassClaimConfirm(null)} style={{position:"fixed",inset:0,zIndex:2147483500,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(15,23,42,.48)",padding:16}}>
-          <div role="alertdialog" aria-modal="true" aria-labelledby="qrpass-csu-claim-title" aria-describedby="qrpass-csu-claim-desc" onClick={e=>e.stopPropagation()} onKeyDown={e=>{if(e.key==="Escape"){e.stopPropagation();setQrpassClaimConfirm(null);} if(e.key==="Tab"){const buttons=e.currentTarget.querySelectorAll("button"); if(buttons.length===2){if(e.shiftKey&&document.activeElement===buttons[0]){e.preventDefault();buttons[1].focus();}else if(!e.shiftKey&&document.activeElement===buttons[1]){e.preventDefault();buttons[0].focus();}}}}} style={{width:"100%",maxWidth:520,maxHeight:"90vh",overflowY:"auto",background:"white",border:"1px solid #dbe3ef",borderRadius:20,padding:28,textAlign:"center",boxShadow:"0 20px 55px rgba(15,23,42,.25)"}}>
-            <h3 id="qrpass-csu-claim-title" style={{fontSize:22,fontWeight:700,color:"#17336d"}}>Verify Claim</h3>
-            <p id="qrpass-csu-claim-desc" style={{margin:"16px 0 24px",color:"#64748b",lineHeight:1.6}}>Have you verified the student's ownership evidence and confirmed the item will be released to the rightful owner? This will change the status from Pending to Claimed.</p>
-            <div className="flex justify-center gap-3">
-              <button type="button" autoFocus onClick={()=>setQrpassClaimConfirm(null)} className="rounded-xl border border-[#cbd5e1] bg-white px-8 py-3 font-semibold text-[#17336d] hover:bg-[#eef2ff]">No</button>
-              <button type="button" onClick={()=>{const item=qrpassClaimConfirm;setQrpassClaimConfirm(null);void handleRecovered(item,true);}} className="rounded-xl bg-[#24478d] px-8 py-3 font-semibold !text-white hover:bg-[#193671]">Yes</button>
-            </div>
+        <div role="presentation" style={{position:"fixed",inset:0,zIndex:2147483500,display:"flex",alignItems:"center",justifyContent:"center",background:"rgba(15,23,42,.48)",padding:16}}>
+          <div role="dialog" aria-modal="true" aria-label="Verify Claim Request" className="w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-5 text-[#17336d] shadow-xl">
+            <h3 className="text-lg font-bold mb-3">Verify Claim Request</h3>
+            {qrpassClaimConfirm.claim_details ? <>
+              <div className="rounded-xl border border-[#dbe3ef] bg-slate-50 p-3 space-y-3 mb-4"><h4 className="font-semibold">Claimant Information</h4>
+                {[["Full Name",qrpassClaimConfirm.claim_details.name],["ID Number",qrpassClaimConfirm.claim_details.username],["Contact Number",qrpassClaimConfirm.claim_details.contact_number],["Item",qrpassClaimConfirm.item_name],["Item Description",qrpassClaimConfirm.claim_details.item_description],["Identifying Features / Proof",qrpassClaimConfirm.claim_details.identifying_features],["Date Lost",qrpassClaimConfirm.claim_details.date_lost],["Location Lost",qrpassClaimConfirm.claim_details.location_lost]].map(([label,value])=><div key={label}><div className="text-xs text-slate-500">{label}</div><div className="text-sm break-words whitespace-pre-wrap">{value||"—"}</div></div>)}
+              </div>
+              <h4 className="font-semibold mb-2">Verification Checklist</h4>
+              {([['id_verified','School ID matches claimant information.'],['description_verified','Item description matches the actual item.'],['proof_verified','Proof of ownership has been verified.']] as const).map(([key,label])=><label key={key} className="flex items-start gap-2 mb-3 text-sm"><input type="checkbox" checked={claimChecks[key]} onChange={e=>setClaimChecks(v=>({...v,[key]:e.target.checked}))}/><span>{label}</span></label>)}
+            </> : <p className="mb-4 text-sm text-amber-800">This older pending claim has no ownership form. Ask the claimant to complete the claim form before release.</p>}
+            <div className="grid grid-cols-2 gap-2"><button type="button" onClick={()=>setQrpassClaimConfirm(null)} className="rounded-xl border border-[#cbd5e1] p-3">Close</button><button type="button" disabled={!qrpassClaimConfirm.claim_details||!Object.values(claimChecks).every(Boolean)||recoveringId!==null} onClick={()=>{const item=qrpassClaimConfirm;setQrpassClaimConfirm(null);void handleRecovered(item,true);}} className="rounded-xl bg-[#19366d] !text-white p-3 disabled:opacity-50">Verify & Release</button></div>
           </div>
         </div>, document.body)}
       {error && null /* Main errors are displayed in the floating notification. */}
@@ -11604,7 +11612,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                 </label>
                 <ValidatedInput
                   aria-label="Report date and time"
-                  type="datetime-local"
+                  type="datetime-local" max={localDateTimeNow()}
                   name={
                     reportMode === "found"
                       ? "date_found"
@@ -12100,7 +12108,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                   </label>
                   <ValidatedInput
                     aria-label="Report date and time"
-                    type="datetime-local"
+                    type="datetime-local" max={localDateTimeNow()}
                     name="date_time"
                     value={editForm.date_time}
                     onChange={handleEditFormChange}
@@ -12270,7 +12278,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                   Date & Time Found / Turned Over
                 </label>
                 <ValidatedInput
-                  type="datetime-local"
+                  type="datetime-local" max={localDateTimeNow()}
                   value={recoveryForm.date_found}
                   onChange={(e) =>
                     setRecoveryForm((current) => ({
@@ -31579,3 +31587,4 @@ export default function App() {
     />
   );
 }
+// QRPASS_CLAIM_INSTALL_COMPLETE_V1
