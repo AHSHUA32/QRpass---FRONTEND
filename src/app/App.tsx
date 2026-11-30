@@ -5305,7 +5305,20 @@ function StudentLostAndFound() {
             )
           }
         >
-          <div
+          <style>{`/* QRPASS_LF_SINGLE_SCROLL_V1 */
+html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] {
+ display:block!important; box-sizing:border-box!important; min-height:0!important; height:auto!important;
+ max-height:calc(100vh - 40px)!important; max-height:calc(100dvh - 40px)!important;
+ overflow-y:auto!important; overflow-x:hidden!important; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+ scrollbar-width:none; padding:0!important;
+}
+html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll]::-webkit-scrollbar {display:none;}
+html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] > div {min-height:0!important;max-height:none!important; height:auto!important;overflow:visible!important;flex-shrink:0!important;}
+html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] > div:first-child {position:sticky!important;top:0!important;z-index:3!important;background:#fff!important;}
+html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] > div > button:has(img) {display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;width:100%!important;}
+html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {display:block!important;width:100%!important;height:auto!important;max-height:320px!important;object-fit:contain!important;}
+`}</style>
+<div data-qrpass-lf-single-scroll="student"
             className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl"
             onClick={(e) =>
               e.stopPropagation()
@@ -11135,7 +11148,20 @@ function SecurityLostFound() {
                         <p className="text-sm text-muted-foreground break-words">{[isLostReport ? item.location_lost : item.location_found,formatDate(isLostReport ? item.date_lost : item.date_found)].filter(Boolean).join(" · ")}</p>
                         {csuViewDetailsId === String(item.id) && (
                           <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4" onClick={() => setCsuViewDetailsId(null)}>
-                            <div role="dialog" aria-modal="true" aria-label="Lost and Found report details" data-qrpass-csu-student-layout="true" className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl" onClick={e => e.stopPropagation()}>
+                            <style>{`/* QRPASS_LF_SINGLE_SCROLL_V1 */
+html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] {
+ display:block!important; box-sizing:border-box!important; min-height:0!important; height:auto!important;
+ max-height:calc(100vh - 40px)!important; max-height:calc(100dvh - 40px)!important;
+ overflow-y:auto!important; overflow-x:hidden!important; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
+ scrollbar-width:none; padding:0!important;
+}
+html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll]::-webkit-scrollbar {display:none;}
+html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] > div {min-height:0!important;max-height:none!important; height:auto!important;overflow:visible!important;flex-shrink:0!important;}
+html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] > div:first-child {position:sticky!important;top:0!important;z-index:3!important;background:#fff!important;}
+html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] > div > button:has(img) {display:block!important;height:auto!important;max-height:none!important;overflow:visible!important;width:100%!important;}
+html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {display:block!important;width:100%!important;height:auto!important;max-height:320px!important;object-fit:contain!important;}
+`}</style>
+<div role="dialog" aria-modal="true" aria-label="Lost and Found report details" data-qrpass-csu-student-layout="true" data-qrpass-lf-single-scroll="csu" className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl" onClick={e => e.stopPropagation()}>
                               <div className="flex items-center justify-between border-b border-border px-5 py-4"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Lost &amp; Found Record</p><h3 className="mt-1 text-lg font-bold text-foreground break-words">{item.item_name || "Item Details"}</h3></div><button data-qrpass-close-style="true" data-qrpass-close-text="true" type="button" aria-label="Close details" onClick={() => setCsuViewDetailsId(null)} className="shrink-0 rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground">Close</button></div>
                               {item.photo_url && (<div className="border-b border-border bg-muted"><button type="button" aria-label="View full image" className="block w-full cursor-zoom-in" onClick={(event) => { const image = event.currentTarget.querySelector("img"); if (window.matchMedia("(max-width: 767px)").matches && image) { qrpassMobileLostFoundPhotoV1({ currentTarget: image, preventDefault: () => event.preventDefault(), stopPropagation: () => event.stopPropagation() }); } else { setFullImage({url:item.photo_url,name:item.item_name || "Lost and Found item"}); } }}><img src={qrpassSecureImageUrl(item.photo_url)} alt={item.item_name || "Lost and Found item"} className="max-h-80 w-full object-contain" /><span data-qrpass-lf-photo-hint="true" className="flex items-center justify-center gap-2 border-t border-border bg-white px-3 py-2 text-sm font-medium text-[#17336d]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" /></svg>View Full Image</span></button></div>)}
 <div className="min-w-0 p-5 space-y-4">
@@ -26837,6 +26863,7 @@ const handleSaveAccountProfile = async () => {
  let panel:HTMLElement|null=heading.parentElement;
  while(panel&&!panel.matches('[data-qp-floating-panel-v1],[role="dialog"],.fixed.inset-0 > div,[data-qp-floating-panel]'))panel=panel.parentElement;
  if(!panel||!panel.querySelector('img'))continue;
+ if(panel.hasAttribute('data-qrpass-lf-single-scroll')||panel.closest('[data-qrpass-lf-single-scroll]'))continue;
  const labels=Array.from(panel.querySelectorAll('p,span,label,h2,h3,h4,div')).filter(e=>e.children.length===0&&norm(e)==='item photo');
  let section:HTMLElement|null=null;
  for(const label of labels){let n=label.parentElement;while(n&&n!==panel&&!n.querySelector('img'))n=n.parentElement;if(n&&n!==panel){section=n;break;}}
