@@ -209,3 +209,21 @@
         font-size: 21px !important;
     }
 }
+/* QRPass compact login feedback spacing */
+/* Scope changes to the existing login form only. */
+#root .qrpass-login-card .qrpass-login-form > :is([role="alert"], .bg-red-50, .bg-red-100, .border-red-200, .border-red-300, .border-red-500, .text-red-600, .text-red-500, div:has(> .text-red-500), div:has(> .text-red-600)) {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  align-items: center !important;
+}
+#root .qrpass-login-card .qrpass-login-form:has(> :is([role="alert"], .bg-red-50, .bg-red-100, .border-red-200, .border-red-300, .border-red-500, .text-red-600, .text-red-500, div:has(> .text-red-500), div:has(> .text-red-600))) {
+  row-gap: 12px !important;
+}
+#root .qrpass-login-card .qrpass-login-form > button[type="submit"] {
+  margin-top: 0 !important;
+}
+
+/* QRPass login keyboard and compact feedback v1 */
+#root .qrpass-login-card .qrpass-login-form:has(> .qrpass-compact-login-error) { row-gap: 12px !important; }
+#root .qrpass-login-card .qrpass-login-form > .qrpass-compact-login-error { margin-block: 0 !important; align-items: center !important; }
+#root .qrpass-login-card .qrpass-login-form:has(> .qrpass-compact-login-error) > :is(.qrpass-before-login-error,button[type="submit"]) { margin-block: 0 !important; }

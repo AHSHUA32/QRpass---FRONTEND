@@ -1,3 +1,4 @@
+import "./qrpass-login-enter-spacing.js";
 import "./qrpass-modal-close-uniform.js";
 import "./styles/qrpass-desktop-manage-hover-fix.css";
 import "./qrpass-mobile-dropdown-scroll.js";
