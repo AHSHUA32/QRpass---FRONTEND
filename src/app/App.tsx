@@ -28015,6 +28015,8 @@ const roleInfo =
       return null;
     }
     if (role === "sysadmin") {
+      // QRPASS_SYSADMIN_AUDIT_FEED_V2
+      if (t.startsWith("admin_audit_")) return find("Audit Logs");
       if (/security_config|permission|setting|policy/.test(value)) return find("System Settings");
       if (/user_account|account|user_created|user_disabled|user_revoked/.test(value)) return find("User Accounts");
       if (lost) return find("Lost & Found", "Audit Logs");
