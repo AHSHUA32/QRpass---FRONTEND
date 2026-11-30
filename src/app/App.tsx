@@ -17570,12 +17570,16 @@ function SysAdminUserAccounts() {
     useState<any | null>(null);
   const [mobileNumberError, setMobileNumberError] = useState("");
 
+  // QRPASS_ACCOUNT_CREATED_V1
+  const [qrShowNewPassword, setQrShowNewPassword] = useState(false);
+  useEffect(() => { if (!showAddUser) setQrShowNewPassword(false); }, [showAddUser]);
   const [newUser, setNewUser] = useState({
     name: "",
     email: "",
     username: "",
     role: "student",
     password: "",
+    contact_number: "",
     college: "",
     year_level: "",
   });
@@ -17844,6 +17848,7 @@ function SysAdminUserAccounts() {
       return;
     }
 
+    if (newUser.contact_number.trim() && fieldRules.mobile(newUser.contact_number.trim())) { setAddUserFloatingError("Enter an 11-digit mobile number in 09XXXXXXXXX format."); return; }
     if (newUser.password.length < 6) {
       setAddUserFloatingError(
         "Password must contain at least 6 characters."
@@ -17871,6 +17876,7 @@ function SysAdminUserAccounts() {
             | "sysadmin",
 
         password: newUser.password,
+        contact_number: newUser.contact_number.trim() || null,
         college: newUser.role === 'student' && newUser.year_level !== 'Senior High School' ? newUser.college : null,
         year_level: newUser.role === 'student' ? newUser.year_level : null,
       });
@@ -17886,11 +17892,13 @@ function SysAdminUserAccounts() {
         username: "",
         role: "student",
         password: "",
+    contact_number: "",
     college: "",
     year_level: "",
       });
 
       setShowAddUser(false);
+      window.dispatchEvent(new Event("qrpass-account-created"));
 
       await loadUsers();
     } catch (err) {
@@ -18492,13 +18500,17 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
                 </>
               )}
 
+              <div>
+                <label className="block text-xs font-semibold mb-1">Contact Number</label>
+                <input type="tel" inputMode="numeric" autoComplete="tel-national" aria-label="Contact Number" maxLength={11} value={newUser.contact_number} onChange={e => setNewUser(current => ({...current, contact_number: e.target.value.replace(/[^0-9]/g, "").slice(0, 11)}))} placeholder="09XXXXXXXXX" className="w-full px-3 py-2 text-sm border border-[#cbd5e1] rounded-xl bg-white text-[#17336d] focus:outline-none" data-qrpass-add-user-field-v55="contact_number" />
+              </div>
               <div className="md:col-span-2">
                 <label className="block text-xs font-semibold mb-1">
                   Password
                 </label>
 
-                <input
-                  type="password"
+                <div className="relative"><input
+                  type={qrShowNewPassword ? "text" : "password"}
                   value={
                     newUser.password
                   }
@@ -18514,9 +18526,10 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
                   placeholder="Minimum 6 characters"
                   minLength={6}
                   required
-                  className="w-full px-3 py-2 text-sm border border-[#cfd8e6] rounded-md bg-[#fafbfc] focus:outline-none focus:border-[#2f5fd6] focus:ring-2 focus:ring-[#2f5fd6]/15"
+                  className="!pr-12 w-full px-3 py-2 text-sm border border-[#cfd8e6] rounded-md bg-[#fafbfc] focus:outline-none focus:border-[#2f5fd6] focus:ring-2 focus:ring-[#2f5fd6]/15"
                  data-qrpass-add-user-field-v55="password"
                 />
+                <button type="button" onClick={() => setQrShowNewPassword(v => !v)} aria-label={qrShowNewPassword ? "Hide password" : "Show password"} title={qrShowNewPassword ? "Hide password" : "Show password"} className="absolute right-4 top-1/2 -translate-y-1/2 text-[#7186b5] transition-colors hover:text-[#2f5fd6] !bg-transparent !border-0 !shadow-none !p-0">{qrShowNewPassword ? <EyeOff size={18}/> : <Eye size={18}/>}</button></div>
 
 
               </div>
@@ -18551,6 +18564,7 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
                     username: "",
                     role: "student",
                     password: "",
+    contact_number: "",
     college: "",
     year_level: "",
                   });
@@ -20435,7 +20449,13 @@ function SysAdminAuditLogs() {
   const [sortOrder, setSortOrder] = useState<"newest" | "oldest">("newest");
   const [statusFilter, setStatusFilter] = useState("");
   const [dateFilter, setDateFilter] = useState("");
-  const [actionFilter, setActionFilter] = useState("all");
+  const [actionFilter, setActionFilter] = useState(() => sessionStorage.getItem("qrpass-created-filter") === "1" ? "created" : "all");
+  useEffect(() => {
+    const selectCreated = () => { if (sessionStorage.getItem("qrpass-created-filter") === "1") { sessionStorage.removeItem("qrpass-created-filter"); setActionFilter("created"); } };
+    selectCreated();
+    window.addEventListener("qrpass-created-filter", selectCreated);
+    return () => window.removeEventListener("qrpass-created-filter", selectCreated);
+  }, []);
   const [logsPeriod, setLogsPeriod] = useState<CSUDatePeriod>("all");
   const [logsStart, setLogsStart] = useState("");
   const [logsEnd, setLogsEnd] = useState("");
@@ -20872,6 +20892,7 @@ function SysAdminAuditLogs() {
   {id:"all",label:"All Activity"},
   {id:"login",label:"Login"},
   {id:"logout",label:"Logout"},
+  {id:"created",label:"Created"},
   {id:"changes",label:"Data Changes"},
   {id:"errors",label:"Errors"},
 ];
@@ -20891,6 +20912,7 @@ function SysAdminAuditLogs() {
     const status = String(log.status ?? "").toLowerCase();
     if (actionFilter === "login" && !(text.includes("login") || text.includes("log in") || text.includes("sign in"))) return false;
     if (actionFilter === "logout" && !(text.includes("logout") || text.includes("log out") || text.includes("sign out"))) return false;
+    if (actionFilter === "created" && !(action === "create_user" && status === "success")) return false;
     if (actionFilter === "changes" && !["create","update","delete","approval","status_change"].some(x => text.includes(x))) return false;
     if (actionFilter === "qr_scan" && !(text.includes("qr_scan") || text.includes("qr scan") || text.includes("scan") || String(log.module ?? "").toLowerCase().includes("qr verification"))) return false;
     if (actionFilter === "errors" && !["error","failed","warning"].includes(status)) return false;
@@ -27563,6 +27585,8 @@ const roleInfo =
     */
 
     loadHeaderNotifications(true);
+    const accountCreatedRefresh = () => { if (role === "sysadmin") void loadHeaderNotifications(false); };
+    window.addEventListener("qrpass-account-created", accountCreatedRefresh);
 
     /*
     |--------------------------------------------------------------------------
@@ -27616,6 +27640,7 @@ const roleInfo =
     );
 
     return () => {
+      window.removeEventListener("qrpass-account-created", accountCreatedRefresh);
       window.clearInterval(
         notificationInterval
       );
@@ -28135,10 +28160,13 @@ const roleInfo =
   }
 
   async function handleHeaderNotificationOpen(notification: any) {
-    const targetIndex = getNotificationTargetIndex(notification?.type, notification?.title);
-    if (targetIndex !== null) {
+    const createdAccountNotice = role === "sysadmin" && String(notification?.type ?? "").startsWith("admin_audit_") && String(notification?.title ?? "").toLowerCase() === "created";
+    if (createdAccountNotice) sessionStorage.setItem("qrpass-created-filter", "1");
+    const targetIndex = createdAccountNotice ? navItems.findIndex(item => item?.label === "Audit Logs") : getNotificationTargetIndex(notification?.type, notification?.title);
+    if (targetIndex !== null && targetIndex >= 0) {
       handleNavClick(targetIndex);
-    }
+      if (createdAccountNotice) window.dispatchEvent(new Event("qrpass-created-filter"));
+    } else if (createdAccountNotice) sessionStorage.removeItem("qrpass-created-filter");
     if (!notification?.is_read && notification?.id) {
       await handleHeaderMarkRead(notification.id);
     }

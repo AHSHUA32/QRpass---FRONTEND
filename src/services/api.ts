@@ -1709,6 +1709,7 @@ export async function createUser(userData: {
   role: "student" | "security" | "pco" | "sysadmin";
 
   password: string;
+  contact_number?: string | null; // QRPASS_ACCOUNT_CREATED_V1
   college?: string | null;
   year_level?: string | null; // QRPASS_STUDENT_ACADEMIC_V105: typed student fields
 
