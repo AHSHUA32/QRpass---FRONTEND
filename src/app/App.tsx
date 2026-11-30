@@ -8739,9 +8739,6 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
                     Resolve Security Incident
                   </h2>
 
-                  <p className="mt-0.5 text-xs text-green-700">
-                    Record how this flagged item was resolved before closing the incident.
-                  </p>
                 </div>
               </div>
 
@@ -8856,9 +8853,6 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
                   )}
                 </select>
 
-                <p className="mt-1 text-[11px] text-muted-foreground">
-                  Selecting a type will suggest a resolution note that CSU can still edit.
-                </p>
               </div>
 
               <div>
@@ -8880,20 +8874,17 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
                   rows={5}
                   maxLength={2000}
                   placeholder="Explain what CSU verified, what action was taken, and why the incident can now be closed."
-                  className={`w-full resize-none rounded-lg border bg-background px-3 py-2 text-sm outline-none focus:ring-2 ${
+                  data-qrpass-ui="QRPASS_CSU_RESOLUTION_CLEAN_UI_V1"
+                  className={`w-full resize-none rounded-lg border bg-white hover:bg-sky-50 focus:bg-white px-3 py-2 text-sm outline-none focus:ring-2 ${
                     resolutionError
                       ? "border-red-300 focus:ring-red-200"
                       : "border-[#cfd8e6] focus:ring-primary/20"
                   }`}
-                  autoFocus
+
                 />
 
-                <div className="mt-1 flex items-center justify-between gap-3">
-                  <p className="text-[11px] text-muted-foreground">
-                    This note will be stored permanently with the incident.
-                  </p>
-
-                  <p className="text-[11px] text-muted-foreground">
+                <div className="mt-1 flex justify-end">
+                  <p className="whitespace-nowrap shrink-0 text-[11px] text-muted-foreground">
                     {resolutionDetails.length}/2000
                   </p>
                 </div>
