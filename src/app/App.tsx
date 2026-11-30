@@ -19359,15 +19359,15 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
                 width: "100%",
               }}
             >
-              Permanently revoke this account, block its ID and email, remove linked operational records and notify CSU/PCO? This action cannot be undone.
+              This permanently revokes the account, blocks its ID and email, deletes linked operational records and notifies CSU/PCO.
             </div>
-            <label htmlFor="qrpass-revoke-reason-v91" className="mt-5 block text-left text-xs font-semibold text-[#17336d]">Reason for revocation (required)</label>
+            <label htmlFor="qrpass-revoke-reason-v91" className="mt-5 block text-left text-xs font-semibold text-[#17336d]">Reason for revocation (min. 5 characters)</label>
             <style>{"/* QRPASS_REVOKE_TEXTAREA_WHITE_V1 */\n#root textarea#qrpass-revoke-reason-v91{background:#fff !important;background-color:#fff !important;border:1px solid #cbd5e1 !important;min-height:96px;resize:vertical;transition:background-color 150ms ease,border-color 150ms ease;}\n@media (hover:hover) and (pointer:fine){#root textarea#qrpass-revoke-reason-v91:hover:not(:focus):not(:active):not(:disabled){background:#eff6ff !important;background-color:#eff6ff !important;}}\n#root textarea#qrpass-revoke-reason-v91:focus,#root textarea#qrpass-revoke-reason-v91:active{background:#fff !important;background-color:#fff !important;border-color:#5278e7 !important;}"}</style>
             <textarea data-qrpass-keep-style="true" id="qrpass-revoke-reason-v91" rows={3} maxLength={500} value={revokeReasonV91}
               onChange={(e) => setRevokeReasonV91(e.target.value)}
               placeholder="e.g. Access terminated after leaving university"
               className="mt-2 w-full rounded-xl border border-[#cbd5e1] bg-white p-3 text-sm text-[#17336d] focus:border-[#5278e7]" />
-            <p className="mt-1 text-left text-[11px] text-[#64748b]">At least 5 characters. This permanently deletes related operational records.</p>
+            
             {error && <p role="alert" className="mt-3 text-left text-xs text-red-700">{error}</p>}
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
               <button
@@ -24598,12 +24598,8 @@ async function handleTwoFactorSubmit(
   if (mode === "two-factor") {
     return (
       <PageShell>
-        <div className="flex flex-col items-center mb-6 qrpass-auth-logo">
-          <QRpassLogo
-            size={72}
-            showText
-          />
-        </div>
+        <style>{"/* QRPASS_2FA_REVOKE_CLEAN_V1 */\nhtml body #root button[data-qrpass-2fa-back=\"true\"] {border:1px solid #cbd5e1 !important;border-radius:12px !important;padding:10px 16px !important;min-height:44px;background:#fff !important;color:#17336d !important;font-size:14px !important;font-weight:600 !important;}\n@media (hover:hover) and (pointer:fine){html body #root button[data-qrpass-2fa-back=\"true\"]:hover:not(:disabled){background:#eef2ff !important;}}"}</style>
+        
 
         <div className="w-full max-w-sm bg-white rounded-xl border border-[#cfd8e6] shadow-md overflow-hidden qrpass-auth-card">
           <div className="rounded-t-xl bg-primary px-6 py-4">
@@ -24617,9 +24613,7 @@ async function handleTwoFactorSubmit(
               Two-Factor Authentication
             </h2>
 
-            <p className="text-white/70 text-xs mt-1">
-              Enter the verification code sent to your registered email address.
-            </p>
+            
           </div>
 
           <form
@@ -24628,20 +24622,7 @@ async function handleTwoFactorSubmit(
             }
             className="p-6 space-y-4"
           >
-            <div className="rounded-lg border border-blue-200 bg-blue-50 px-3 py-3">
-              <div className="flex items-start gap-2">
-                <Shield
-                  size={16}
-                  className="text-blue-700 mt-0.5 flex-shrink-0"
-                />
-
-                <p className="text-xs text-blue-800 leading-relaxed">
-                  For your security, QRPass sent a 6-digit login verification
-                  code to the email registered with this account. The code
-                  expires after 10 minutes.
-                </p>
-              </div>
-            </div>
+            
 
             <div>
               <label className="block text-xs font-semibold text-foreground mb-1.5 uppercase tracking-wide">
@@ -24739,7 +24720,7 @@ async function handleTwoFactorSubmit(
                   "login"
                 );
               }}
-              className="w-full text-xs text-muted-foreground disabled:opacity-50 !bg-white !text-[#17336d] !border-[#cbd5e1] transition-colors hover:!bg-[#eef2ff] hover:!border-[#a8bde4] hover:!text-[#17336d] focus-visible:!ring-0 focus-visible:!shadow-none focus-visible:!outline-none"
+              className="w-full rounded-xl border border-[#cbd5e1] bg-white px-4 py-2.5 text-sm font-semibold text-[#17336d] disabled:opacity-50 transition-colors hover:bg-[#eef2ff]" data-qrpass-2fa-back="true" data-qrpass-keep-style="true"
 
             onMouseEnter={(e) => {
               const el=e.currentTarget;
