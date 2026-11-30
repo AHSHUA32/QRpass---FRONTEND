@@ -9139,12 +9139,13 @@ function QRpassWriteReport(
 }
 /* QRPass CSU reports v149: page-scoped real PDF and Excel exports */
 function SecurityReports() {
-  type CSUReportKindV149 = "scans" | "entryexit" | "incidents";
+  type CSUReportKindV149 = "scans" | "entryexit" | "incidents" | "lostfound";
   const reportOptionsV149: { key: CSUReportKindV149; label: string }[] = [
 
     {key: "scans", label: "QR Scan Activity Report"},
     {key: "entryexit", label: "Entry & Exit Transactions Report"},
     {key: "incidents", label: "Security Incidents Report"},
+    {key: "lostfound", label: "Lost & Found Report"},
   ];
   const [reportTypeV149, setReportTypeV149] = useState<CSUReportKindV149>("scans");
   const [periodV149, setPeriodV149] = useState<CSUDatePeriod>("today");
@@ -9161,7 +9162,7 @@ function SecurityReports() {
     if (busyV149) return;
     setBusyV149(true); setMessageV149(""); setErrorV149(false);
     try {
-      const response = await getSecurityReports();
+      const response = reportTypeV149 === "lostfound" ? await getLostFoundItems() : await getSecurityReports();
       let list: any[];
       let columns: string[];
       let rows: string[][];
@@ -9181,6 +9182,21 @@ function SecurityReports() {
           String(row.item?.user?.name ?? ""), String(row.gate ?? ""),
           String(row.direction ?? ""), String(row.result ?? ""),
           String(row.scanner?.name ?? "")
+        ]);
+      } else if (reportTypeV149 === "lostfound") {
+        if (!Array.isArray(response?.items)) throw new Error("Lost & Found records are not available.");
+        list = response.items;
+        dateOf = row => row.created_at ?? row.reported_at;
+        const dateText = (value: any) => {
+          if (!value) return "";
+          const d = new Date(value);
+          return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString("en-PH", {timeZone: "Asia/Manila"});
+        };
+        columns = ["Reported At", "Report ID", "Item", "Category", "Report Type", "Location", "Reporter", "Status"];
+        rows = list.filter(row => csuMatchesPeriod(dateOf(row), periodV149)).map(row => [
+          dateText(dateOf(row)), String(row.id ?? ""), String(row.item_name ?? ""), String(row.category ?? ""),
+          String(row.report_type ?? ""), String(row.location_found ?? row.location_lost ?? ""),
+          String(row.reporter?.name ?? ""), String(row.status ?? "")
         ]);
       } else {
         if (!Array.isArray(response?.incidents)) {
@@ -9233,7 +9249,7 @@ function SecurityReports() {
   }
   return (
     <div className="space-y-4">
-      <PageHeader title="Downloadable Reports" subtitle="Generate CSU reports using authorized records."/>
+      <PageHeader title="Generate Reports" subtitle="Generate CSU reports using authorized records."/>
       <div className="overflow-hidden rounded-2xl border border-[#dce3ee] bg-white shadow-sm">
         <div className="border-b border-[#e6ebf2] px-5 py-4 sm:px-6">
           <h3 className="text-lg font-semibold text-[#17336d]">Generate a report</h3>
@@ -13831,10 +13847,12 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
 /* QRPASS_PCO_REPORTS_WHITE_DROPDOWNS_V161 */
 function PCOReports() {
   // QRPASS_PCO_COMBINED_REPORTS_V1
-  type PCOReportKey = "monthly" | "issuance" | "approval";
+  type PCOReportKey = "monthly" | "issuance" | "approval" | "items" | "requests";
   type PCOPeriod = "day" | "week" | "month";
   type PCOFormat = "pdf" | "xlsx";
   const reportOptions: { key: PCOReportKey; name: string }[] = [
+    { key: "items", name: "Registered Items Report" },
+    { key: "requests", name: "Registration Requests Report" },
     { key: "monthly", name: "Item Registration Summary" },
     { key: "issuance", name: "QR Code Issuance Log" },
     { key: "approval", name: "Approval History with Timestamps" },
@@ -13886,6 +13904,8 @@ function PCOReports() {
         : item.created_at;
       const records = items.filter((item: any) => {
         const status = String(item.status ?? "").toLowerCase();
+        if (report === "items" && status !== "approved") return false;
+        if (report === "requests" && !["pending", "approved", "rejected"].includes(status)) return false;
         if (report === "issuance" && !(status === "approved" && item.qr_code)) return false;
         if (report === "approval" && status !== "approved") return false;
         const dateValue = stamp(item);
@@ -13941,7 +13961,7 @@ function PCOReports() {
 
   return (
     <div id="qrpass-pco-reports-v160" className="w-full min-w-0 space-y-4 overflow-x-hidden">
-      <PageHeader title="Downloadable Reports" subtitle="Generate and export official PCO item registration reports." />
+      <PageHeader title="Generate Reports" subtitle="Generate and export official PCO item registration reports." />
       <div className="overflow-hidden rounded-2xl border border-[#dce3ee] bg-white shadow-sm">
         <div className="border-b border-[#e6ebf2] px-5 py-4 sm:px-6">
           <h3 className="text-lg font-semibold leading-none text-[#17336d]">Generate a report</h3>
@@ -22962,19 +22982,18 @@ function qrpassUniformSysadminActionButtonV75(button: HTMLButtonElement | null):
 }
 
 function SysAdminDownloadableReports() {
-  type ReportKey = "items" | "users" | "audit" | "entryexit" | "lostfound" | "incidents" | "sessions";
+  type ReportKey = "items" | "users" | "audit" | "entryexit" | "lostfound" | "incidents";
   type ReportFormat = "xlsx" | "pdf" | "csv";
   type Period = "day" | "week" | "month" | "all" | "custom";
   const definitions: {key: ReportKey; name: string; description: string}[] = [
-    {key:"items", name:"Registered Items Report", description:"Registered inventory, QR codes, owners and approval status"},
     {key:"users", name:"User Accounts Report", description:"User directory, roles and account statuses"},
-    {key:"audit", name:"System Activity Logs Report", description:"Logins, logouts, changes and audit events"},
+    {key:"audit", name:"Audit Logs Report", description:"Logins, logouts, changes and audit events"},
+    {key:"items", name:"Registered Items Report", description:"Registered inventory, QR codes, owners and approval status"},
     {key:"entryexit", name:"Entry & Exit Transactions Report", description:"QR verification and IN/OUT gate activity"},
     {key:"lostfound", name:"Lost & Found Report", description:"Reported, found, recovered and claimed items"},
     {key:"incidents", name:"Security Incidents Report", description:"Flagged incidents, outcomes and resolution"},
-    {key:"sessions", name:"Active Sessions Report", description:"Authentication sessions and most recent activity"},
   ];
-  const [report, setReport] = useState<ReportKey>("items");
+  const [report, setReport] = useState<ReportKey>("users");
   const [period, setPeriod] = useState<Period>("day");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -23021,19 +23040,19 @@ function SysAdminDownloadableReports() {
       else if (report === "entryexit") source = await getScanLogs();
       else if (report === "lostfound") source = await getSystemRecords();
       else if (report === "incidents") source = await getSecurityIncidents();
-      else source = await getActiveSessions();
+      else throw new Error("Unsupported report type.");
 
       const raw: any[] = report === "items" ? (source?.items ?? []) :
         report === "users" ? (source?.users ?? []) :
         report === "audit" ? (source?.logs ?? []) :
         report === "entryexit" ? (source?.logs ?? []) :
         report === "lostfound" ? (source?.lost_found_items ?? (source?.records ?? []).filter((r: any) => r.record_type === "Lost & Found")) :
-        report === "incidents" ? (source?.incidents ?? []) : (source?.sessions ?? []);
+        (source?.incidents ?? []);
       if (!Array.isArray(raw)) throw new Error("Report records were not returned in the expected format.");
       const timestamp = (r: any) => report === "entryexit" ? (r.scanned_at ?? r.created_at) :
         report === "lostfound" ? (r.reported_at ?? r.created_at ?? r.date) :
         report === "incidents" ? (r.reported_at ?? r.created_at) :
-        report === "sessions" ? (r.last_used_at ?? r.created_at) : r.created_at;
+        r.created_at;
       const records = raw.filter(r => {
         if (report === "entryexit" && !["IN", "OUT"].includes(value(r.direction).toUpperCase())) return false;
         if (!bounds.start && !bounds.end) return true;
@@ -23063,8 +23082,7 @@ function SysAdminDownloadableReports() {
         headers = ["Date", "Incident", "Item", "QR Code", "Gate", "Description", "Status"];
         rows = records.map(r => [displayDate(timestamp(r)),value(r.incident_type),value(r.item_name),value(r.scanned_code),value(r.gate ?? r.location),value(r.description ?? r.reason),value(r.status)]);
       } else {
-        headers = ["Last Activity", "User", "Role", "Session ID", "Active", "Current"];
-        rows = records.map(r => [displayDate(timestamp(r)),value(r.name ?? r.user?.name),value(r.role ?? r.user?.role),value(r.id),r.is_active ? "Yes" : "No",r.is_current ? "Yes" : "No"]);
+        throw new Error("Unsupported report type.");
       }
 
       const label = definitions.find(item => item.key === report)?.name ?? "QRPass Report";
@@ -23139,7 +23157,7 @@ function SysAdminDownloadableReports() {
         }
       `}</style>
 
-      <PageHeader title="Downloadable Reports" subtitle="Generate and export official QRPass system reports." />
+      <PageHeader title="Generate Reports" subtitle="Generate and export official QRPass system reports." />
       <div className="overflow-hidden rounded-2xl border border-[#dce3ee] bg-white shadow-sm">
         <div className="border-b border-[#e6ebf2] px-5 py-4 sm:px-6">
           <h3 className="text-lg font-semibold leading-none text-[#17336d]">Generate a report</h3>
@@ -31426,3 +31444,5 @@ export default function App() {
 // QRPASS_CLAIM_INSTALL_COMPLETE_V1
 
 // QRPASS_CSU_REPORT_RESOLUTION_V3
+
+// QRPASS_FINAL_ROLE_REPORTS_V1
