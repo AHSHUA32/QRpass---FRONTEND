@@ -29497,13 +29497,35 @@ const roleInfo =
 {/* NOTIFICATION DROPDOWN */}
 
             {notificationOpen && (
-              <div
+              <div data-qrpass-mobile-notification-panel-v1="true"
                 className="fixed left-3 right-3 top-14 z-[100] w-auto max-w-none overflow-hidden rounded-xl border border-[#dce3ee] bg-white text-slate-900 sm:absolute sm:left-auto sm:right-0 sm:top-10 sm:w-[430px] sm:max-w-[94vw] dark:border-[#29415f] dark:bg-[#0f1d35] dark:text-slate-100"
                 style={{
                   boxShadow:
                     "0 16px 40px rgba(16, 26, 51, 0.22)",
                 }}
               >
+                <style>{`
+@media (max-width: 639px) {
+  html body #root [data-qrpass-mobile-notification-panel-v1] {
+    position: fixed !important;
+    left: 12px !important; right: 12px !important;
+    width: auto !important; max-width: none !important; min-width: 0 !important;
+    max-height: min(75vh, calc(100vh - 68px)) !important;
+    max-height: min(75dvh, calc(100dvh - 68px)) !important;
+    border-radius: 16px !important; box-sizing: border-box !important;
+    display: flex !important; flex-direction: column !important;
+    overflow: hidden !important;
+  }
+  html body #root [data-qrpass-mobile-notification-panel-v1] > :not([data-qrpass-mobile-notification-list-v1]) {
+    flex-shrink: 0;
+  }
+  html body #root [data-qrpass-mobile-notification-panel-v1] > [data-qrpass-mobile-notification-list-v1] {
+    flex: 0 1 auto !important; min-height: 0 !important;
+    max-height: none !important; overflow-y: auto !important;
+    overscroll-behavior-y: contain;
+  }
+}
+`}</style>
                 {/* HEADER */}
                 <div className="border-b border-[#e5eaf2] bg-[#fbfcfe] px-4 py-3 dark:border-[#29415f] dark:bg-[#13243c]">
                   <div className="flex items-start justify-between gap-3">
@@ -29817,7 +29839,7 @@ const roleInfo =
                 {readNotificationCount > 0 && <div className="flex justify-end px-3 py-1"><button type="button" disabled={clearingReadNotifications || markingAllNotifications || notificationsLoading} onClick={handleClearReadNotifications} className="rounded-lg border border-[#fecaca] bg-white px-3 py-2 text-xs font-semibold !text-[#b91c1c] hover:!bg-[#fff1f2] disabled:opacity-50">{clearingReadNotifications ? "Clearing..." : "Clear Read"}</button></div>}
                 {clearReadError && <p role="alert" className="px-3 text-xs text-red-700">{clearReadError}</p>}
                 {/* NOTIFICATION LIST */}
-                <div className="max-h-[52vh] space-y-2 overflow-y-auto bg-[#f8fafc] p-2 sm:max-h-[470px] dark:bg-[#0b172a]">
+                <div data-qrpass-mobile-notification-list-v1="true" className="max-h-[52vh] space-y-2 overflow-y-auto bg-[#f8fafc] p-2 sm:max-h-[470px] dark:bg-[#0b172a]">
 
                   {notificationsLoading &&
                   headerNotifications.length ===
