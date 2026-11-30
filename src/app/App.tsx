@@ -4476,9 +4476,9 @@ function useNotifs(role: "student" | "security") {
 /* QRPASS_MOBILE_LOST_FOUND_PHOTO_V1 */
 /* QRPASS_MOBILE_LOST_FOUND_PHOTO_V2 */
 /* QRPASS_WHITE_ITEM_VIEWER_V1 */
-function qrpassMobileLostFoundPhotoV1(event: { currentTarget: HTMLImageElement; preventDefault(): void; stopPropagation(): void }) {
+function qrpassMobileLostFoundPhotoV1(event: { currentTarget: HTMLImageElement; preventDefault(): void; stopPropagation(): void }, allowDesktop = false) {
   const media = window.matchMedia('(max-width: 767px)');
-  if (!media.matches) return;
+  if (!media.matches && !allowDesktop) return;
   const source = event.currentTarget;
   const url = source.currentSrc || source.src;
   if (!url || !source.complete || !source.naturalWidth) return;
@@ -5337,14 +5337,14 @@ function StudentLostAndFound() {
 
             {selectedItem.photo_url && (
               <div className="border-b border-border bg-muted">
-                <img onClickCapture={qrpassMobileLostFoundPhotoV1}
+                <button type="button" aria-label="View full item image" className="block w-full cursor-zoom-in focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5278e7]" onClick={(event) => { const image = event.currentTarget.querySelector("img"); if (image) qrpassMobileLostFoundPhotoV1({ currentTarget: image, preventDefault: () => event.preventDefault(), stopPropagation: () => event.stopPropagation() }, true); }}><img
                   src={qrpassSecureImageUrl(selectedItem.photo_url)}
                   alt={
                     selectedItem.item_name ||
                     "Lost and Found item"
                   }
                   className="max-h-80 w-full object-contain"
-                />
+                /><span data-qrpass-lf-photo-hint="true" className="flex items-center justify-center gap-2 border-t border-border bg-white px-3 py-2 text-sm font-medium text-[#17336d]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" /></svg>View Full Image</span></button>
               </div>
             )}
 
@@ -11137,7 +11137,7 @@ function SecurityLostFound() {
                           <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4" onClick={() => setCsuViewDetailsId(null)}>
                             <div role="dialog" aria-modal="true" aria-label="Lost and Found report details" data-qrpass-csu-student-layout="true" className="max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-border bg-card shadow-2xl" onClick={e => e.stopPropagation()}>
                               <div className="flex items-center justify-between border-b border-border px-5 py-4"><div className="min-w-0"><p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Lost &amp; Found Record</p><h3 className="mt-1 text-lg font-bold text-foreground break-words">{item.item_name || "Item Details"}</h3></div><button data-qrpass-close-style="true" data-qrpass-close-text="true" type="button" aria-label="Close details" onClick={() => setCsuViewDetailsId(null)} className="shrink-0 rounded-lg p-2 text-muted-foreground hover:bg-muted hover:text-foreground">Close</button></div>
-                              {item.photo_url && (<div className="border-b border-border bg-muted"><button type="button" aria-label="View full image" className="block w-full" onClick={() => setFullImage({url:item.photo_url,name:item.item_name || "Lost and Found item"})}><img onClickCapture={qrpassMobileLostFoundPhotoV1} src={qrpassSecureImageUrl(item.photo_url)} alt={item.item_name || "Lost and Found item"} className="max-h-80 w-full object-contain" /></button></div>)}
+                              {item.photo_url && (<div className="border-b border-border bg-muted"><button type="button" aria-label="View full image" className="block w-full cursor-zoom-in" onClick={(event) => { const image = event.currentTarget.querySelector("img"); if (window.matchMedia("(max-width: 767px)").matches && image) { qrpassMobileLostFoundPhotoV1({ currentTarget: image, preventDefault: () => event.preventDefault(), stopPropagation: () => event.stopPropagation() }); } else { setFullImage({url:item.photo_url,name:item.item_name || "Lost and Found item"}); } }}><img src={qrpassSecureImageUrl(item.photo_url)} alt={item.item_name || "Lost and Found item"} className="max-h-80 w-full object-contain" /><span data-qrpass-lf-photo-hint="true" className="flex items-center justify-center gap-2 border-t border-border bg-white px-3 py-2 text-sm font-medium text-[#17336d]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5" /></svg>View Full Image</span></button></div>)}
 <div className="min-w-0 p-5 space-y-4">
                         <div className="flex flex-wrap items-center gap-2">
 
