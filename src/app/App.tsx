@@ -2353,7 +2353,7 @@ options={["Mahogany", "Spruce", "Maple", "Rosewood", "Metal", "Aluminum", "Steel
       value
     )
   }
-options={["Basketball", "Volleyball", "Soccer Ball", "Badminton Racket", "Speak Takraw Ball", "Boxing Gloves"]}
+options={["Basketball", "Volleyball", "Soccer Ball", "Badminton Racket", "Sepak Takraw Ball", "Boxing Gloves"]}
 />
 
                 <RegistrationDropdown
@@ -9667,7 +9667,7 @@ function SecurityLostFound() {
     highvalue: ["Desktop Computer", "Smart TV", "Projector", "Digital Camera", "Drone", "Professional Video Camera", "3D Printer", "Graphics Tablet", "Monitor"],
     mobile: ["Mobile Phone", "Tablet", "Audio Equipment"],
     musical: ["Acoustic Guitar", "Electric Guitar", "Bass Guitar", "Piano", "Drum Set", "Snare Drum", "Violin", "Ukelele", "Flute"],
-    sports: ["Basketball", "Volleyball", "Soccer Ball", "Badminton Racket", "Speak Takraw Ball", "Boxing Gloves"],
+    sports: ["Basketball", "Volleyball", "Soccer Ball", "Badminton Racket", "Sepak Takraw Ball", "Boxing Gloves"],
     other: ["Backpack", "Wallet", "School ID", "Keys", "Eyeglasses", "Umbrella", "Tumbler", "Notebook"],
   };
 
