@@ -21015,22 +21015,12 @@ function SysAdminAuditLogs() {
               </div>
               {/* QRPASS_ARCHIVE_BATCH_ABOVE_TABLE_V1 */}
               {manageShowArchives && availableArchiveBatches.length > 1 && selectedArchiveBatch && (
-                <div className="qrpass-archive-batch-arrow relative w-full min-w-0 sm:max-w-[215px]" style={{position:'relative'}}>
-<style>{`/* QRPASS_ARCHIVE_BATCH_ARROW_V1 */
-html body #root#root#root .qrpass-archive-batch-arrow select {appearance:none!important;background-image:none!important;padding-right:36px!important;cursor:pointer;}
-html body #root#root#root .qrpass-archive-batch-arrow > svg {position:absolute;right:11px;top:50%;width:16px;height:16px;color:#31539b;pointer-events:none;transform:translateY(-50%) rotate(0deg);transform-origin:center;transition:transform 180ms ease;}
-html body #root#root#root .qrpass-archive-batch-arrow:has(select[aria-expanded="true"]) > svg {transform:translateY(-50%) rotate(180deg);}
-html body #root#root#root .qrpass-archive-batch-arrow select:hover:not(:disabled) {background-color:#eef4ff!important;}
-@media(prefers-reduced-motion:reduce){html body #root .qrpass-archive-batch-arrow > svg{transition:none!important;}}
-`}</style>
-<select aria-label="Select archive batch" className="h-10 w-full min-w-0 rounded-lg border border-[#cbd5e1] bg-white px-2 text-xs sm:max-w-[215px]"
+                <select aria-label="Select archive batch" className="h-10 w-full min-w-0 rounded-lg border border-[#cbd5e1] bg-white px-2 text-xs sm:max-w-[215px]"
                   disabled={manageBusy || manageArchiveDetailLoadingV14} value={selectedArchiveBatch.archive_id} onChange={event=>void manageViewArchiveRecordsV14(event.target.value)}>
                   {availableArchiveBatches.map(archive=><option key={archive.archive_id} value={archive.archive_id}>
                     {archive.count} logs · {archive.created_at?new Date(archive.created_at).toLocaleDateString("en-PH"):archive.archive_id.slice(0,8)}
                   </option>)}
                 </select>
-<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
-</div>
               )}
               {manageMessage && <div role="status" className="rounded-xl border border-[#cbd5e1] bg-[#f5f8ff] px-3 py-2 text-sm">{manageMessage}</div>}
               <ManageLogsTable>
