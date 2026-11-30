@@ -33,8 +33,21 @@ html body [data-qrpass-manage-logs-overlay][data-qrpass-manage-logs-overlay] [ro
           <button data-qrpass-manage-close-v1="true" type="button" disabled={busy} onClick={onClose}
             className="rounded-xl border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium hover:bg-[#eef2ff]">Close</button>
         </div>
-        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-white px-6 pb-5 pt-1 text-[#17336d]">
+        <div data-qp-manage-viewport-body="true" className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-white px-6 pb-5 pt-1 text-[#17336d]">
           {children}
+          <style>{`/* QRPASS_MANAGE_FIXED_VIEWPORT_V1 */
+@media(max-width:767px) and (min-height:420px) {
+ html body [data-qrpass-manage-logs-overlay][data-qrpass-manage-logs-overlay] {overflow:hidden!important; padding:12px!important; box-sizing:border-box!important;}
+ html body [data-qrpass-manage-logs-overlay] > [data-qrpass-manage-v31][data-qrpass-manage-v32] {display:flex!important; flex-direction:column!important; min-height:0!important; max-height:calc(100vh - 24px)!important; max-height:calc(100dvh - 24px)!important; overflow:hidden!important; box-sizing:border-box!important;}
+ html body [data-qrpass-manage-v31][data-qrpass-manage-v32] > [data-qp-manage-viewport-body] {display:flex!important; flex-direction:column!important; flex:0 1 auto!important; min-height:0!important; overflow:auto!important; gap:8px!important; padding:4px 12px 12px!important;}
+ html body [data-qp-manage-viewport-body] > [data-qp-manage-viewport-group] {display:flex!important; flex-direction:column!important; flex:0 1 auto!important; min-height:0!important; gap:8px!important;}
+ html body [data-qp-manage-viewport-body] > *, html body [data-qp-manage-viewport-group] > * {margin-block:0!important;}
+ html body [data-qp-manage-viewport-body] > :not([data-qp-manage-viewport-table]):not([data-qp-manage-viewport-group]):not(style), html body [data-qp-manage-viewport-group] > :not([data-qp-manage-viewport-table]):not(style) {flex-shrink:0!important;}
+ html body [data-qrpass-manage-v31][data-qrpass-manage-v32] [data-qp-manage-viewport-table] {display:flex!important; flex-direction:column!important; flex:0 1 auto!important; min-height:64px!important; max-height:43vh!important; max-height:43dvh!important; overflow:hidden!important;}
+ html body [data-qrpass-manage-v31][data-qrpass-manage-v32] [data-qp-manage-viewport-scroll] {flex:1 1 auto!important; min-height:0!important; max-height:none!important; overflow:auto!important; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;}
+ html body [data-qrpass-manage-v31][data-qrpass-manage-v32] > div:first-child {flex-shrink:0!important;}
+}
+`}</style>
         </div>
       </div>
     </div>,
@@ -44,8 +57,8 @@ html body [data-qrpass-manage-logs-overlay][data-qrpass-manage-logs-overlay] [ro
 
 export function ManageLogsTable({ children }: { children: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-[#cbd5e1] bg-white text-[#17336d]">
-      <div className="max-h-[43vh] overflow-auto bg-white">
+    <div data-qp-manage-viewport-table="true" className="overflow-hidden rounded-xl border border-[#cbd5e1] bg-white text-[#17336d]">
+      <div data-qp-manage-viewport-scroll="true" className="max-h-[43vh] overflow-auto bg-white">
         <table className="w-full min-w-[400px] table-fixed border-collapse bg-white text-left text-sm text-[#17336d]">
           <thead className="sticky top-0 z-10 bg-[#f8fafc] text-xs font-semibold text-[#64748b]">
             <tr>
@@ -252,7 +265,7 @@ function OperationalLogDialog({ module, onClose, onChange, direction }: {
 
   return (
     <ManageLogsDialog label={qrpassOperationalLabelV1(module)} busy={saving} onClose={onClose}>
-      <div className={uniformLayout ? "space-y-3 [&_button]:transition-colors [&_button:not(:disabled)]:hover:!bg-[#eef2ff] [&_thead]:!text-[#17336d]" : "contents"}>
+      <div data-qp-manage-viewport-group="true" className={uniformLayout ? "space-y-3 [&_button]:transition-colors [&_button:not(:disabled)]:hover:!bg-[#eef2ff] [&_thead]:!text-[#17336d]" : "contents"}>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
         <button type="button" disabled={busy} onClick={toggleView} className={actionClass + " shrink-0 sm:w-[156px]"}>
           {archived ? "Back to Records" : "View Archives"}
