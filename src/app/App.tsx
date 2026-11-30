@@ -11896,9 +11896,6 @@ function SecurityLostFound() {
                 <h3 className="font-semibold text-foreground">
                   Edit Lost & Found Report
                 </h3>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Correct typographical errors or incorrect report information. Report type and recovery status are not changed here.
-                </p>
               </div>
             </div>
 
