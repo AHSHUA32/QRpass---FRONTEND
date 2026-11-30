@@ -27717,9 +27717,10 @@ const roleInfo =
 
   useEffect(() => { setNotificationPageSize(20); }, [notificationFilter, notificationOpen]);
   async function handleClearReadNotifications() {
-    if (clearingReadNotifications || !window.confirm("Clear all read notifications? Unread alerts will remain.")) return;
+    if (clearingReadNotifications) return;
     setClearingReadNotifications(true); setClearReadError("");
     try {
+      if (!(await qrpassFloatingDeleteConfirmV196("Are you sure you want to clear all read notifications? Unread notifications will remain.", "Clear Read Notifications?"))) return;
       await clearReadNotifications();
       setHeaderNotifications(previous => previous.filter(n => !n.is_read));
       await loadHeaderNotifications(false);
