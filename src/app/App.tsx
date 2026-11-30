@@ -1,3 +1,55 @@
+// QRPASS_NOTIFICATION_SEMANTICS_V1
+function qrpassNotificationAppearance(type: string | null | undefined, title?: string | null) {
+  const t=String(type ?? '').toLowerCase();
+  const h=String(title ?? '').toLowerCase().trim();
+  const a=(Icon: typeof Bell, tone: string)=>({Icon,tone});
+  if(t.startsWith('admin_audit_')) {
+    if(/error|fail/.test(h)) return a(AlertCircle,'red');
+    if(h==='login') return a(NotificationLogIn,'blue');
+    if(h==='logout') return a(LogOut,'slate');
+    if(/created/.test(h)) return a(NotificationUserPlus,'blue');
+    if(/data changes/.test(h)) return a(NotificationFilePen,'purple');
+  }
+  if(t.startsWith('student_scan_') || /item (entry|exit) recorded/.test(h)) {
+    if(t.endsWith('_out') || h.includes('exit')) return a(LogOut,'blue');
+    return a(NotificationLogIn,'green');
+  }
+  if(/deleted/.test(t+' '+h)) return a(Trash2,'red');
+  if(/incident|flagged|warning/.test(t+' '+h)) {
+    if(t.endsWith('_resolved') || h.includes('resolved')) return a(NotificationShieldCheck,'green');
+    return a(AlertTriangle,'orange');
+  }
+  if(/lost_found|lost item|found item|claim request|claim approved|item released|item recovered/.test(t+' '+h)) {
+    if(/_claimed$|_recovered$/.test(t) || /claim approved|released|recovered/.test(h)) return a(NotificationPackageCheck,'green');
+    if(/_pending$|claim request|lost_found_claim/.test(t+' '+h)) return a(ClipboardList,'yellow');
+    if(t.endsWith('_lost') || /lost item/.test(h)) return a(Search,'red');
+    return a(Package,'blue');
+  }
+  if(/reject|denied/.test(t+' '+h)) return a(XCircle,'red');
+  if(/expired|failed|error/.test(t+' '+h)) return a(AlertCircle,'red');
+  if(/approved|security_item_ready|qr_issued/.test(t+' '+h)) return a(CheckCircle,'green');
+  if(/new_item_registration|admin_item_registration|new item registration|pending/.test(t+' '+h)) return a(Clock,'yellow');
+  if(/account|user_created/.test(t+' '+h)) return a(NotificationUserPlus,'blue');
+  if(/item_submitted/.test(t)) return a(FileText,'blue');
+  return a(Bell,'blue');
+}
+function qrpassNotificationTone(tone: string) {
+  const colors: Record<string,string> = {
+    blue:'bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300',
+    green:'bg-green-100 text-green-700 dark:bg-green-500/15 dark:text-green-300',
+    red:'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300',
+    orange:'bg-orange-100 text-orange-700 dark:bg-orange-500/15 dark:text-orange-300',
+    yellow:'bg-yellow-100 text-yellow-700 dark:bg-yellow-500/15 dark:text-yellow-300',
+    purple:'bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300',
+    slate:'bg-slate-200 text-slate-700 dark:bg-slate-500/15 dark:text-slate-300',
+  };
+  return colors[tone] || colors.blue;
+}
+function QrpassNotificationIcon({type,title,size=14}:{type:string|null|undefined;title?:string|null;size?:number}) {
+  const Icon=qrpassNotificationAppearance(type,title).Icon;
+  return <Icon size={size} />;
+}
+
 import "./qrpass-compact-records.css";
 // QRPASS_COMPACT_RECORDS_V1
 import "./qrpass-close-lightweight.css";
@@ -120,6 +172,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { LogIn as NotificationLogIn, UserPlus as NotificationUserPlus, FilePen as NotificationFilePen, ShieldCheck as NotificationShieldCheck, PackageCheck as NotificationPackageCheck } from "lucide-react";
 
 
 // =========================================================
@@ -14152,50 +14205,8 @@ function PCONotifications() {
     });
   }
 
-  function getNotificationStyle(type: string) {
-    switch (
-      String(type ?? "").toLowerCase()
-    ) {
-      case "new_item_registration":
-        return {
-          background:
-            "bg-yellow-50 border-yellow-200",
-          iconBackground:
-            "bg-yellow-100 text-yellow-700",
-        };
-
-      case "item_approved":
-        return {
-          background:
-            "bg-green-50 border-green-200",
-          iconBackground:
-            "bg-green-100 text-green-700",
-        };
-
-      case "item_submitted":
-        return {
-          background:
-            "bg-blue-50 border-blue-200",
-          iconBackground:
-            "bg-blue-100 text-blue-700",
-        };
-
-      case "lost_found_claim":
-        return {
-          background:
-            "bg-purple-50 border-purple-200",
-          iconBackground:
-            "bg-purple-100 text-purple-700",
-        };
-
-      default:
-        return {
-          background:
-            "bg-muted/30 border-[#cfd8e6]",
-          iconBackground:
-            "bg-muted text-muted-foreground",
-        };
-    }
+  function getNotificationStyle(type: string, title?: string) {
+    return { background: "bg-white border-[#cfd8e6]", iconBackground: qrpassNotificationTone(qrpassNotificationAppearance(type,title).tone) };
   }
 
   const readCount =
@@ -14311,10 +14322,7 @@ function PCONotifications() {
             <div className="space-y-2">
               {notifications.map(
                 (notification: any) => {
-                  const styles =
-                    getNotificationStyle(
-                      notification.type
-                    );
+                  const styles = getNotificationStyle(notification.type, notification.title);
 
                   const isRead =
                     Boolean(
@@ -14341,21 +14349,7 @@ function PCONotifications() {
                               : styles.iconBackground
                           }`}
                         >
-                          {notification.type ===
-                          "new_item_registration" ? (
-                            <Clock
-                              size={17}
-                            />
-                          ) : notification.type ===
-                            "item_approved" ? (
-                            <CheckCircle
-                              size={17}
-                            />
-                          ) : (
-                            <FileText
-                              size={17}
-                            />
-                          )}
+                          <QrpassNotificationIcon type={notification.type} title={notification.title} size={17} />
                         </div>
 
                         {/* CONTENT */}
@@ -27845,274 +27839,13 @@ const roleInfo =
   // NOTIFICATION DISPLAY HELPERS
   // =========================================================
 
-  function getNotificationStyle(
-    type:
-      | string
-      | null
-      | undefined
-  ) {
-    const normalizedType =
-      String(type ?? "")
-        .toLowerCase();
-
-    // QRpass deletion notification appearance
-    if (normalizedType === "item_deleted") {
-      return {
-        card: "bg-red-50 border-red-200 dark:bg-red-500/10 dark:border-red-400/20",
-        icon: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300",
-        badge: "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300",
-      };
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | ITEM REGISTRATION / REQUESTS
-    |--------------------------------------------------------------------------
-    */
-
-    if (
-      normalizedType ===
-        "new_item_registration" ||
-      normalizedType.includes(
-        "admin_item_registration"
-      )
-    ) {
-      return {
-        card:
-          "bg-yellow-50 border-yellow-200 dark:bg-yellow-500/10 dark:border-yellow-400/20",
-        icon:
-          "bg-yellow-100 text-yellow-700 dark:bg-yellow-500/15 dark:text-yellow-300",
-        badge:
-          "bg-yellow-100 text-yellow-700 dark:bg-yellow-500/15 dark:text-yellow-300",
-      };
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | APPROVED ITEMS / QR READY
-    |--------------------------------------------------------------------------
-    */
-
-    if (
-      normalizedType ===
-        "item_approved" ||
-      normalizedType.includes(
-        "admin_item_approved"
-      ) ||
-      normalizedType.includes(
-        "security_item_ready"
-      )
-    ) {
-      return {
-        card:
-          "bg-green-50 border-green-200 dark:bg-emerald-500/10 dark:border-emerald-400/20",
-        icon:
-          "bg-green-100 text-green-700 dark:bg-emerald-500/15 dark:text-emerald-300",
-        badge:
-          "bg-green-100 text-green-700 dark:bg-emerald-500/15 dark:text-emerald-300",
-      };
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | STUDENT SUBMISSION
-    |--------------------------------------------------------------------------
-    */
-
-    if (
-      normalizedType ===
-      "item_submitted"
-    ) {
-      return {
-        card:
-          "bg-blue-50 border-blue-200 dark:bg-blue-500/10 dark:border-blue-400/20",
-        icon:
-          "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
-        badge:
-          "bg-blue-100 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300",
-      };
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | LOST & FOUND
-    |--------------------------------------------------------------------------
-    */
-
-    if (
-      normalizedType.includes(
-        "lost_found"
-      ) ||
-      normalizedType.includes(
-        "lost"
-      ) ||
-      normalizedType.includes(
-        "found"
-      )
-    ) {
-      return {
-        card:
-          "bg-purple-50 border-purple-200 dark:bg-purple-500/10 dark:border-purple-400/20",
-        icon:
-          "bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300",
-        badge:
-          "bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300",
-      };
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | USER ACCOUNT ACTIVITY
-    |--------------------------------------------------------------------------
-    */
-
-    if (
-      normalizedType.includes(
-        "user_account"
-      ) ||
-      normalizedType.includes(
-        "account"
-      )
-    ) {
-      return {
-        card:
-          "bg-cyan-50 border-cyan-200 dark:bg-cyan-500/10 dark:border-cyan-400/20",
-        icon:
-          "bg-cyan-100 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300",
-        badge:
-          "bg-cyan-100 text-cyan-700 dark:bg-cyan-500/15 dark:text-cyan-300",
-      };
-    }
-
-    /*
-    |--------------------------------------------------------------------------
-    | SECURITY / INCIDENT ACTIVITY
-    |--------------------------------------------------------------------------
-    */
-
-    if (
-      normalizedType.includes(
-        "incident"
-      ) ||
-      normalizedType.includes(
-        "warning"
-      ) ||
-      normalizedType.includes(
-        "failed"
-      ) ||
-      normalizedType.includes(
-        "flagged"
-      )
-    ) {
-      return {
-        card:
-          "bg-red-50 border-red-200 dark:bg-red-500/10 dark:border-red-400/20",
-        icon:
-          "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300",
-        badge:
-          "bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300",
-      };
-    }
-
-    return {
-      card:
-        "bg-slate-50 border-slate-200 dark:bg-slate-400/10 dark:border-slate-400/20",
-      icon:
-        "bg-slate-100 text-slate-600 dark:bg-slate-400/15 dark:text-slate-300",
-      badge:
-        "bg-slate-100 text-slate-600 dark:bg-slate-400/15 dark:text-slate-300",
-    };
+  function getNotificationStyle(type: string | null | undefined, title?: string | null) {
+    const tone = qrpassNotificationTone(qrpassNotificationAppearance(type,title).tone);
+    return { icon: tone, badge: tone };
   }
 
-  function getNotificationIcon(
-    type:
-      | string
-      | null
-      | undefined
-  ) {
-    const normalizedType =
-      String(type ?? "")
-        .toLowerCase();
-
-    if (normalizedType === "item_deleted") return <Trash2 size={14} />;
-
-    if (
-      normalizedType ===
-        "new_item_registration" ||
-      normalizedType.includes(
-        "admin_item_registration"
-      )
-    ) {
-      return <Clock size={14} />;
-    }
-
-    if (
-      normalizedType ===
-        "item_approved" ||
-      normalizedType.includes(
-        "admin_item_approved"
-      ) ||
-      normalizedType.includes(
-        "security_item_ready"
-      )
-    ) {
-      return (
-        <CheckCircle size={14} />
-      );
-    }
-
-    if (
-      normalizedType.includes(
-        "incident"
-      ) ||
-      normalizedType.includes(
-        "warning"
-      ) ||
-      normalizedType.includes(
-        "failed"
-      ) ||
-      normalizedType.includes(
-        "flagged"
-      )
-    ) {
-      return (
-        <AlertTriangle size={14} />
-      );
-    }
-
-    if (
-      normalizedType.includes(
-        "lost_found"
-      ) ||
-      normalizedType.includes(
-        "lost"
-      ) ||
-      normalizedType.includes(
-        "found"
-      )
-    ) {
-      return <BookOpen size={14} />;
-    }
-
-    if (
-      normalizedType.includes(
-        "user_account"
-      ) ||
-      normalizedType.includes(
-        "account"
-      )
-    ) {
-      return <User size={14} />;
-    }
-
-    if (
-      normalizedType ===
-      "item_submitted"
-    ) {
-      return <FileText size={14} />;
-    }
-
-    return <Bell size={14} />;
+  function getNotificationIcon(type: string | null | undefined, title?: string | null) {
+    return <QrpassNotificationIcon type={type} title={title} />;
   }
 
   function getNotificationTypeLabel(
@@ -29886,9 +29619,7 @@ const roleInfo =
                     filteredHeaderNotifications.slice(0, notificationPageSize).map(
                       (notification) => {
                         const style =
-                          getNotificationStyle(
-                            notification.type
-                          );
+                          getNotificationStyle(notification.type, notification.title);
 
                         return (
                           <div
@@ -29932,9 +29663,7 @@ const roleInfo =
                                     : style.icon
                                 }`}
                               >
-                                {getNotificationIcon(
-                                  notification.type
-                                )}
+                                {getNotificationIcon(notification.type, notification.title)}
                               </div>
 
 
