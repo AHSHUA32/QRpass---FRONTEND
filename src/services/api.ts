@@ -1033,6 +1033,18 @@ export async function claimLostFoundItem(id: number, details: {contact_number:st
 
 
 
+// QRPASS_NOTIFICATION_LIFECYCLE_V1
+export async function clearReadNotifications() {
+  const token = sessionStorage.getItem("token");
+  const response = await fetch(`${API_URL}/notifications/read`, {
+    method: "DELETE",
+    headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.message || "Failed to clear read notifications.");
+  return data;
+}
+
 export async function getNotifications() {
 
   const token = sessionStorage.getItem("token");

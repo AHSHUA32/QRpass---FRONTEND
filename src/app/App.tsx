@@ -161,6 +161,7 @@ import {
   getNotifications,
   markNotificationRead,
   markAllNotificationsRead,
+  clearReadNotifications,
 
   getDashboard,
   getSystemRecords,
@@ -20594,6 +20595,7 @@ function SysAdminAuditLogs() {
       setManageCount(null);
       setManageConfirmDelete(false);
       await loadAuditLogs();
+      window.dispatchEvent(new Event("qrpass-audit-changed"));
     } catch (e) {
       setManageMessage(e instanceof Error ? e.message : "Delete failed");
     } finally { setManageBusy(false); }
@@ -20689,6 +20691,7 @@ function SysAdminAuditLogs() {
 
   async function refreshAuditViews() {
     await Promise.all([loadAuditLogs(), loadManagedLogs(), manageListArchives()]);
+    window.dispatchEvent(new Event("qrpass-audit-changed"));
   }
 
   const [archiveBeforeCleanup, setArchiveBeforeCleanup] = useState(true);
@@ -21077,11 +21080,11 @@ function SysAdminAuditLogs() {
               {/* QRPASS_ARCHIVE_BATCH_ABOVE_TABLE_V1 */}
               {manageShowArchives && availableArchiveBatches.length > 1 && selectedArchiveBatch && (
                 <div data-qrpass-archive-arrow-v3="true" className="w-full min-w-0 sm:max-w-[215px]" style={{position:"relative"}}>{/* QRPASS_ARCHIVE_SCOPED_ARROW_V3 */}
-<select aria-label="Select archive batch" className="h-10 w-full min-w-0 rounded-lg border border-[#cbd5e1] bg-white px-2 text-xs sm:max-w-[215px]"
-                  disabled={manageBusy || manageArchiveDetailLoadingV14} value={selectedArchiveBatch.archive_id} onChange={event=>void manageViewArchiveRecordsV14(event.target.value)}>
-                  {availableArchiveBatches.map(archive=><option key={archive.archive_id} value={archive.archive_id}>
-                    {archive.count} logs · {archive.created_at?new Date(archive.created_at).toLocaleDateString("en-PH"):archive.archive_id.slice(0,8)}
-                  </option>)}
+<select aria-label="Select archive batch" className="h-10 w-full min-w-0 rounded-lg border border-[#cbd5e1] bg-white px-2 text-xs sm:max-w-[215px]"
+                  disabled={manageBusy || manageArchiveDetailLoadingV14} value={selectedArchiveBatch.archive_id} onChange={event=>void manageViewArchiveRecordsV14(event.target.value)}>
+                  {availableArchiveBatches.map(archive=><option key={archive.archive_id} value={archive.archive_id}>
+                    {archive.count} logs · {archive.created_at?new Date(archive.created_at).toLocaleDateString("en-PH"):archive.archive_id.slice(0,8)}
+                  </option>)}
                 </select>
 <svg aria-hidden="true" data-qrpass-archive-chevron-v3="true" width="16" height="16" viewBox="0 0 16 16" fill="none" style={{position:"absolute",right:11,top:"50%",marginTop:-8,pointerEvents:"none",display:"block",color:"#31539b"}}><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
 </div>
@@ -26458,6 +26461,10 @@ function Dashboard({
     setMarkingAllNotifications,
   ] = useState(false);
 
+  // QRPASS_NOTIFICATION_LIFECYCLE_V1
+  const [notificationPageSize, setNotificationPageSize] = useState(20);
+  const [clearingReadNotifications, setClearingReadNotifications] = useState(false);
+  const [clearReadError, setClearReadError] = useState("");
   const [notificationFilter, setNotificationFilter] =
   useState<"all" | "unread" | "read">("unread");
 
@@ -27599,6 +27606,7 @@ const roleInfo =
     loadHeaderNotifications(true);
     const accountCreatedRefresh = () => { if (role === "sysadmin") void loadHeaderNotifications(false); };
     window.addEventListener("qrpass-account-created", accountCreatedRefresh);
+    window.addEventListener("qrpass-audit-changed", accountCreatedRefresh);
 
     /*
     |--------------------------------------------------------------------------
@@ -27653,6 +27661,7 @@ const roleInfo =
 
     return () => {
       window.removeEventListener("qrpass-account-created", accountCreatedRefresh);
+      window.removeEventListener("qrpass-audit-changed", accountCreatedRefresh);
       window.clearInterval(
         notificationInterval
       );
@@ -27706,6 +27715,17 @@ const roleInfo =
   // MARK SINGLE NOTIFICATION READ
   // =========================================================
 
+  useEffect(() => { setNotificationPageSize(20); }, [notificationFilter, notificationOpen]);
+  async function handleClearReadNotifications() {
+    if (clearingReadNotifications || !window.confirm("Clear all read notifications? Unread alerts will remain.")) return;
+    setClearingReadNotifications(true); setClearReadError("");
+    try {
+      await clearReadNotifications();
+      setHeaderNotifications(previous => previous.filter(n => !n.is_read));
+      await loadHeaderNotifications(false);
+    } catch (error) { setClearReadError(error instanceof Error ? error.message : "Failed to clear read notifications."); }
+    finally { setClearingReadNotifications(false); }
+  }
   async function handleHeaderMarkRead(
   id: number
 ) {
@@ -29793,6 +29813,8 @@ const roleInfo =
                 </div>
 
 
+                {readNotificationCount > 0 && <div className="flex justify-end px-3 py-1"><button type="button" disabled={clearingReadNotifications || markingAllNotifications || notificationsLoading} onClick={handleClearReadNotifications} className="rounded-lg border border-[#fecaca] bg-white px-3 py-2 text-xs font-semibold !text-[#b91c1c] hover:!bg-[#fff1f2] disabled:opacity-50">{clearingReadNotifications ? "Clearing..." : "Clear Read"}</button></div>}
+                {clearReadError && <p role="alert" className="px-3 text-xs text-red-700">{clearReadError}</p>}
                 {/* NOTIFICATION LIST */}
                 <div className="max-h-[52vh] space-y-2 overflow-y-auto bg-[#f8fafc] p-2 sm:max-h-[470px] dark:bg-[#0b172a]">
 
@@ -29841,7 +29863,7 @@ const roleInfo =
                       </p>
                     </div>
                   ) : (
-                    filteredHeaderNotifications.map(
+                    filteredHeaderNotifications.slice(0, notificationPageSize).map(
                       (notification) => {
                         const style =
                           getNotificationStyle(
@@ -29995,13 +30017,14 @@ const roleInfo =
                 </div>
 
 
+                {filteredHeaderNotifications.length > notificationPageSize && <div className="px-3 py-2"><button type="button" onClick={() => setNotificationPageSize(n => n + 20)} className="w-full rounded-lg border border-[#c7d2e5] bg-white px-3 py-2 text-sm font-semibold !text-[#17336d] hover:!bg-[#eef2ff]">Load More</button></div>}
                 {/* NOTIFICATION FOOTER */}
                 <div data-qp-notification-footer-v2="true" className="flex items-center justify-between gap-3 border-t border-[#e5eaf2] bg-[#fbfcfe] px-4 py-2.5 dark:border-[#29415f] dark:bg-[#13243c]">
                   <span data-qp-notification-count-v2="true" className="text-[10px] text-[#64748b] dark:text-slate-400">
                     Showing{" "}
                     <span className="font-semibold text-[#111827] dark:text-slate-100">
                       {
-                        filteredHeaderNotifications.length
+                        Math.min(filteredHeaderNotifications.length, notificationPageSize)
                       }
                     </span>{" "}
                     of{" "}
