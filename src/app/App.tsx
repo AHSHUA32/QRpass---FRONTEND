@@ -26371,6 +26371,18 @@ function Dashboard({
   const [accountOpen, setAccountOpen] =
     useState(false);
 
+  useEffect(() => {
+    if (!notificationOpen && !accountOpen && !(isMobile && sidebarOpen)) return;
+    const closeHeaderMenus = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setNotificationOpen(false);
+      setAccountOpen(false);
+      if (isMobile) setSidebarOpen(false);
+    };
+    window.addEventListener("keydown", closeHeaderMenus);
+    return () => window.removeEventListener("keydown", closeHeaderMenus);
+  }, [notificationOpen, accountOpen, isMobile, sidebarOpen]);
+
   const [accountSettingsOpen, setAccountSettingsOpen] =
     useState(false);
 
@@ -28160,6 +28172,9 @@ const roleInfo =
   }
 
   async function handleHeaderNotificationOpen(notification: any) {
+    setNotificationOpen(false);
+    setAccountOpen(false);
+    if (isMobile) setSidebarOpen(false);
     const createdAccountNotice = role === "sysadmin" && String(notification?.type ?? "").startsWith("admin_audit_") && String(notification?.title ?? "").toLowerCase() === "created";
     if (createdAccountNotice) sessionStorage.setItem("qrpass-created-filter", "1");
     const targetIndex = createdAccountNotice ? navItems.findIndex(item => item?.label === "Audit Logs") : getNotificationTargetIndex(notification?.type, notification?.title);
@@ -28194,6 +28209,8 @@ const roleInfo =
   // =========================================================
 
   function handleNotificationToggle() {
+    // QRPASS_EXCLUSIVE_HEADER_MENUS_V1
+    if (isMobile) setSidebarOpen(false);
     const next =
       !notificationOpen;
 
@@ -28211,6 +28228,7 @@ const roleInfo =
   // =========================================================
 
   function handleAccountToggle() {
+    if (isMobile) setSidebarOpen(false);
     setAccountOpen(
       (current) => !current
     );
@@ -29328,11 +29346,11 @@ const roleInfo =
 
       <header className="bg-white text-foreground h-12 flex items-center px-2 sm:px-3 gap-1.5 sm:gap-2 z-50 shadow-sm border-b border-[#cfd8e6] flex-shrink-0 sticky top-0">
         <button
-          onClick={() =>
-            setSidebarOpen(
-              !sidebarOpen
-            )
-          }
+          onClick={() => {
+            setNotificationOpen(false);
+            setAccountOpen(false);
+            setSidebarOpen(current => !current);
+          }}
           className="text-[#1a3a7b] hover:text-[#2f5fd6] hover:bg-[#eef2fc] rounded-md transition-colors p-1"
           >
           {sidebarOpen ? (
