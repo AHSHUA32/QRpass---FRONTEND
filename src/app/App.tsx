@@ -19362,7 +19362,8 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
               Permanently revoke this account, block its ID and email, remove linked operational records and notify CSU/PCO? This action cannot be undone.
             </div>
             <label htmlFor="qrpass-revoke-reason-v91" className="mt-5 block text-left text-xs font-semibold text-[#17336d]">Reason for revocation (required)</label>
-            <textarea id="qrpass-revoke-reason-v91" rows={3} maxLength={500} value={revokeReasonV91}
+            <style>{"/* QRPASS_REVOKE_TEXTAREA_WHITE_V1 */\n#root textarea#qrpass-revoke-reason-v91{background:#fff !important;background-color:#fff !important;border:1px solid #cbd5e1 !important;min-height:96px;resize:vertical;transition:background-color 150ms ease,border-color 150ms ease;}\n@media (hover:hover) and (pointer:fine){#root textarea#qrpass-revoke-reason-v91:hover:not(:focus):not(:active):not(:disabled){background:#eff6ff !important;background-color:#eff6ff !important;}}\n#root textarea#qrpass-revoke-reason-v91:focus,#root textarea#qrpass-revoke-reason-v91:active{background:#fff !important;background-color:#fff !important;border-color:#5278e7 !important;}"}</style>
+            <textarea data-qrpass-keep-style="true" id="qrpass-revoke-reason-v91" rows={3} maxLength={500} value={revokeReasonV91}
               onChange={(e) => setRevokeReasonV91(e.target.value)}
               placeholder="e.g. Access terminated after leaving university"
               className="mt-2 w-full rounded-xl border border-[#cbd5e1] bg-white p-3 text-sm text-[#17336d] focus:border-[#5278e7]" />
