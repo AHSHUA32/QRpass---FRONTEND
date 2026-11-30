@@ -8913,8 +8913,8 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
                   Additional Resolution Details
                 </label>
 
-                <style>{"/* QRPASS_RESOLUTION_WHITE_V2 */\nhtml body textarea[data-qrpass-resolution-white=\"true\"][data-qrpass-resolution-white=\"true\"] { background: #ffffff !important; }\n@media (hover: hover) and (pointer: fine) {\n  html body textarea[data-qrpass-resolution-white=\"true\"][data-qrpass-resolution-white=\"true\"]:hover:not(:focus):not(:active):not(:disabled) { background: #eff6ff !important; }\n}\nhtml body textarea[data-qrpass-resolution-white=\"true\"][data-qrpass-resolution-white=\"true\"]:focus, html body textarea[data-qrpass-resolution-white=\"true\"][data-qrpass-resolution-white=\"true\"]:active { background: #ffffff !important; }\n"}</style>
-                <textarea data-qrpass-resolution-white="true"
+                <style>{"#root textarea[data-qrpass-resolution-v3=\"true\"]{background:#fff !important;background-color:#fff !important;border-color:#cfd8e6;box-shadow:none;}\n@media (hover:hover) and (pointer:fine){#root textarea[data-qrpass-resolution-v3=\"true\"]:hover:not(:focus):not(:active):not(:disabled){background:#eff6ff !important;background-color:#eff6ff !important;}}\n#root textarea[data-qrpass-resolution-v3=\"true\"]:focus,#root textarea[data-qrpass-resolution-v3=\"true\"]:active{background:#fff !important;background-color:#fff !important;border-color:#5278e7 !important;}"}</style>
+                <textarea data-qrpass-keep-style="true" data-qrpass-resolution-v3="true"
                   value={resolutionDetails}
                   onChange={(event) => {
                     setResolutionDetails(
@@ -9139,14 +9139,14 @@ function QRpassWriteReport(
 }
 /* QRPass CSU reports v149: page-scoped real PDF and Excel exports */
 function SecurityReports() {
-  type CSUReportKindV149 = "registration" | "scans" | "entryexit" | "incidents";
+  type CSUReportKindV149 = "scans" | "entryexit" | "incidents";
   const reportOptionsV149: { key: CSUReportKindV149; label: string }[] = [
-    {key: "registration", label: "Registered Items Report"},
+
     {key: "scans", label: "QR Scan Activity Report"},
     {key: "entryexit", label: "Entry & Exit Transactions Report"},
     {key: "incidents", label: "Security Incidents Report"},
   ];
-  const [reportTypeV149, setReportTypeV149] = useState<CSUReportKindV149>("registration");
+  const [reportTypeV149, setReportTypeV149] = useState<CSUReportKindV149>("scans");
   const [periodV149, setPeriodV149] = useState<CSUDatePeriod>("today");
   const [busyV149, setBusyV149] = useState(false);
   const [messageV149, setMessageV149] = useState("");
@@ -9166,20 +9166,7 @@ function SecurityReports() {
       let columns: string[];
       let rows: string[][];
       let dateOf: (record: any) => string | null | undefined;
-      if (reportTypeV149 === "registration") {
-        if (!Array.isArray(response?.registered_items)) {
-          throw new Error("CSU registered-item records are not available from the backend.");
-        }
-        list = response.registered_items;
-        dateOf = item => item.created_at ?? item.registered_at;
-        columns = ["Date", "Item", "Category", "Owner", "Owner ID", "Brand / Model", "Serial Number", "QR ID", "Status"];
-        rows = list.filter(item => csuMatchesPeriod(dateOf(item), periodV149)).map(item => [
-          String(dateOf(item) ?? ""), String(item.item_name ?? ""), String(item.item_type ?? ""),
-          String(item.user?.name ?? ""), String(item.user?.username ?? ""),
-          String(item.brand_model ?? ""), String(item.serial_number ?? ""),
-          String(item.qr_code ?? ""), String(item.status ?? "")
-        ]);
-      } else if (reportTypeV149 === "scans" || reportTypeV149 === "entryexit") {
+      if (reportTypeV149 === "scans" || reportTypeV149 === "entryexit") {
         if (!Array.isArray(response?.logs)) {
           throw new Error("CSU scan logs are not available from the backend.");
         }
@@ -22850,7 +22837,7 @@ function SecurityItemRegistry() {
         <div className="col-span-2 lg:col-span-1"><StatCard label="Expired QR" value={loading ? "..." : String(periodItems.filter(item => itemStatus(item) === "Expired").length)} icon={<Clock size={20}/>} color="#d97706"/></div>
       </div>
       </StatisticalCardsSection>
-      <Card title="Approved Item Registry" action={<CSUExportAction page={3} />}>
+      <Card title="Approved Item Registry">
         <div className="flex min-w-0 flex-col gap-2 border-b border-border p-4 lg:flex-row lg:items-center">
 
           {/* SEARCH BAR */}
@@ -31367,3 +31354,5 @@ export default function App() {
   );
 }
 // QRPASS_CLAIM_INSTALL_COMPLETE_V1
+
+// QRPASS_CSU_REPORT_RESOLUTION_V3
