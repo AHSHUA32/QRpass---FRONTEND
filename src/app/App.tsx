@@ -13233,6 +13233,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
 
 <button type="button" data-qp-registered-refresh-v1="true" title="Reload registered items" aria-label="Reload registered items" aria-busy={loading} onClick={loadItems} disabled={loading} className="inline-flex md:!hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#cbd5e1] bg-white text-[#17336d] hover:bg-[#eef2ff] disabled:opacity-50">
   <RefreshCw size={17} className={loading ? "animate-spin" : ""} />
+  <span data-qp-registered-refresh-label-v3="true">{loading ? "Refreshing..." : "Refresh"}</span>
 </button>
 {/* QRPASS_PCO_REGISTERED_INLINE_REFRESH_V1 */}
 
