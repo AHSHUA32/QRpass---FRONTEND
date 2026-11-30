@@ -735,7 +735,7 @@ const COMMON_ITEM_COLORS = [
 // QRPASS_INLINE_OTHER_V80 — same field for Others, preserved from v80/v81.
 // QRPASS_INLINE_OTHER_ONE_CLICK_V82 — open existing choices on first arrow click.
 function RegistrationChoice({
-  label, value, options, onChange, specifyPlaceholder, className, errorId,
+  label, value, options, onChange, specifyPlaceholder, className, errorId, disabled = false, disabledPlaceholder,
 }: {
   label: string;
   value: string;
@@ -744,6 +744,8 @@ function RegistrationChoice({
   specifyPlaceholder: string;
   className: string;
   errorId?: string;
+  disabled?: boolean;
+  disabledPlaceholder?: string;
 }) {
   const custom = value === "__OTHER__" || (value !== "" && !options.includes(value));
   const inputRef = useRef<HTMLInputElement>(null);
@@ -753,6 +755,7 @@ function RegistrationChoice({
     <div className="min-w-0">
       <QRPassChoiceSelect studentDownward
         label={label}
+        disabled={disabled}
         errorId={custom ? undefined : errorId}
         value={custom ? "__OTHER__" : value}
         options={[
@@ -763,7 +766,7 @@ function RegistrationChoice({
           focusCustom.current = next === "__OTHER__";
           onChange(next);
         }}
-        placeholder={`Select ${label}`}
+        placeholder={disabled ? disabledPlaceholder : `Select ${label}`}
         className={className}
         onCloseAutoFocus={event => {
           if (focusCustom.current && inputRef.current) {
@@ -773,7 +776,7 @@ function RegistrationChoice({
           focusCustom.current = false;
         }}
       />
-      {custom && (
+      {!disabled && custom && (
         <input
           ref={inputRef}
           type="text"
@@ -792,7 +795,7 @@ function RegistrationChoice({
 
 /* QRPASS_REGISTER_DROPDOWN_V133 */
 function RegistrationDropdown({
-  label, field, value, options, onChange, optional = false,
+  label, field, value, options, onChange, optional = false, disabled = false, disabledPlaceholder,
 }: {
   label: string;
   field: string;
@@ -800,6 +803,8 @@ function RegistrationDropdown({
   options: string[];
   onChange: (field: string, value: string) => void;
   optional?: boolean;
+  disabled?: boolean;
+  disabledPlaceholder?: string;
 }) {
   const errorId = React.useId();
   const invalid = React.useContext(RegistrationErrors).includes(label);
@@ -815,6 +820,8 @@ function RegistrationDropdown({
       <RegistrationChoice
         errorId={invalid ? errorId : undefined}
         label={label}
+        disabled={disabled}
+        disabledPlaceholder={disabledPlaceholder}
         value={value}
         options={options}
         onChange={next => onChange(field, next)}
@@ -2303,7 +2310,9 @@ options={["Basketball", "Volleyball", "Soccer Ball", "Badminton Racket", "Speak 
     )
   }
   optional
-options={qrpassSportsBrandsV1(form.equipment_type)}
+disabled={/* QRPASS_SPORTS_BRAND_DISABLED_V1 */ !form.equipment_type.trim() || form.equipment_type === "__OTHER__"}
+  disabledPlaceholder="Select Equipment Type first"
+  options={qrpassSportsBrandsV1(form.equipment_type)}
 />
 
                 <RegistrationQuantityField
@@ -9190,7 +9199,7 @@ type CSUChoiceGroup = { label?: string; options: CSUChoice[] };
 
 function QRPassChoiceSelect({ csuDownward = false, studentDownward = false,
   label, value, onChange, options = [], groups = [], placeholder, required,
-  onCloseAutoFocus, className = "", errorId,
+  onCloseAutoFocus, className = "", errorId, disabled = false,
 }: { csuDownward?: boolean; studentDownward?: boolean;
   label: string;
   value: string;
@@ -9202,6 +9211,7 @@ function QRPassChoiceSelect({ csuDownward = false, studentDownward = false,
   onCloseAutoFocus?: (event: Event) => void;
   className?: string;
   errorId?: string;
+  disabled?: boolean;
 }) {
   const hasChoice = options.some(option => option.value === value) ||
     groups.some(group => group.options.some(option => option.value === value));
@@ -9216,6 +9226,7 @@ function QRPassChoiceSelect({ csuDownward = false, studentDownward = false,
       value={value}
       onValueChange={onChange}
       required={required}
+      disabled={disabled}
     >
       <CSUSelect.Trigger
         aria-label={label}
@@ -9223,6 +9234,7 @@ function QRPassChoiceSelect({ csuDownward = false, studentDownward = false,
         aria-describedby={errorId}
         className={`csu-form-trigger qrpass-select-trigger ${className}`}
         data-qrpass-keep-style
+        style={disabled ? { opacity: 0.6, cursor: "not-allowed" } : undefined}
       >
         <CSUSelect.Value placeholder={placeholder}>{value && !hasChoice ? value : undefined}</CSUSelect.Value>
         <CSUSelect.Icon className="qrpass-select-chevron">
