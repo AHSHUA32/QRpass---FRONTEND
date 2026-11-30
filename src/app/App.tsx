@@ -125,7 +125,6 @@ import {
 
 import "./styles/qrpass-role-tabs-selected.css";
 import "./qrpass-sysadmin-uniform-controls-v10.css";
-import '../utils/qrpass-modal-close-uniform-fix';
 import {
   API_URL,
   qrpassSecureImageUrl,
