@@ -26147,19 +26147,19 @@ async function handleTwoFactorSubmit(
                 </button>
               </div>
 
-              {/* LOGIN ERROR */}
+              {/* LOGIN ERROR — QRPASS_COMPACT_LOGIN_ERROR_V1 */}
               {loginError && (
                 <div
                   role="alert"
-                  className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3"
+                  className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2"
                 >
                   <AlertCircle
                     size={16}
-                    className="mt-0.5 flex-shrink-0 text-red-600"
+                    className="flex-shrink-0 text-red-600"
                   />
 
-                  <p className="text-[13px] leading-relaxed text-red-700">
-                    {loginError}
+                  <p className="m-0 min-w-0 text-[12px] leading-snug text-red-700">
+                    {loginError.replace(/^Invalid username or password\.\s*(\d+) login attempts? remaining\.$/i, (_, count) => 'Invalid credentials. ' + count + (count === '1' ? ' attempt left.' : ' attempts left.'))}
                   </p>
                 </div>
               )}
