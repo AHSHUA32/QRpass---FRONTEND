@@ -3744,6 +3744,7 @@ function StudentPermitStatus() {
     return date.toLocaleString(
       "en-PH",
       {
+        timeZone: "Asia/Manila",
         year: "numeric",
         month: "short",
         day: "numeric",
@@ -4634,6 +4635,7 @@ function StudentLostAndFound() {
     return date.toLocaleString(
       "en-PH",
       {
+        timeZone: "Asia/Manila",
         year: "numeric",
         month: "short",
         day: "numeric",
@@ -10825,6 +10827,7 @@ function SecurityLostFound() {
     }
 
     return date.toLocaleString("en-PH", {
+        timeZone: "Asia/Manila",
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -28134,7 +28137,9 @@ const roleInfo =
     const incident = /incident|flagged|resolved|entry|exit|scan/.test(value);
     const approved = /item_approved|qr_issued|qr_permit_ready|item_ready/.test(value);
     const registration = /registration|item_submitted|approval|item_rejected|item_pending|permit/.test(value);
+    // QRPASS_TIME_ENTRY_EXIT_V1
     if (role === "student") {
+      if (t.startsWith("student_scan_")) return find("QR Verification Records", "Verification Records", "Permit Status");
       if (lost) return find("Lost & Found");
       if (approved) return find("QR Codes");
       if (registration || /expired|rejected/.test(value)) return find("Permit Status");
