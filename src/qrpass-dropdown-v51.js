@@ -131,7 +131,9 @@
     menu = popup;
     const opts = Array.from(el.options);
     opts.forEach(opt => {
-      if (opt.hidden) return;
+      // QRPASS_HIDE_SELECT_PLACEHOLDERS_V1: keep prompts on the closed select, not in its popup.
+      const prompt = opt.value === "" && opt.index === 0 && /^(select|choose|please select|please choose)(?:\s|$)/i.test(opt.textContent.trim());
+      if (opt.hidden || prompt) return;
       const row = document.createElement('div');
       row.setAttribute('tabindex', '-1');
       row.className = 'qrp-v51-option qrpass-select-option';
