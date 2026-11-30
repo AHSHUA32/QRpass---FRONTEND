@@ -1,3 +1,5 @@
+import "./qrpass-compact-records.css";
+// QRPASS_COMPACT_RECORDS_V1
 import "./qrpass-close-lightweight.css";
 // QRPASS_STABILITY_V1
 import "./qrpass-mobile-reports-user-toolbar.css";
@@ -3945,7 +3947,7 @@ function StudentPermitStatus() {
         }
       >
         {/* Phones: readable request cards, not a cropped desktop table. */}
-        <div className="min-w-0 divide-y divide-border lg:hidden">
+        <div data-qr-compact-cards="permit" className="min-w-0 divide-y divide-border lg:hidden">
           {loading ? (
             <p className="px-4 py-8 text-center text-sm text-muted-foreground">Loading permit requests...</p>
           ) : visibleItems.length === 0 ? (
@@ -4003,7 +4005,7 @@ function StudentPermitStatus() {
           )}
         </div>
         {/* Tablets and desktop retain the full data table. */}
-        <div className="hidden overflow-x-auto lg:block">
+        <div data-qr-compact-table="permit" className="hidden overflow-x-auto lg:block">
           <table className="w-full min-w-[900px]">
             <thead>
               <tr className="bg-[#fafbfc]">
@@ -12732,7 +12734,7 @@ function PCOPermitRequests() {
         }
       >
         {/* QRPASS_PCO_PENDING_UNIFORM_V106: responsive by available panel width, not browser width. */}
-        <div className="qrpass-pco-pending-wrap-v106">
+        <div data-qr-compact-pending="true" className="qrpass-pco-pending-wrap-v106">
         <div className="qrpass-pco-pending-cards-v106 min-w-0 divide-y divide-border">
           {loading ? (
             <p className="p-6 text-center text-sm text-muted-foreground">Loading pending requests...</p>
@@ -12979,7 +12981,7 @@ function PCOPermitRequests() {
                 )}
               </div>
 
-              <div className="mt-4 flex shrink-0 flex-col gap-2 border-t border-[#dbe4f0] pt-4 sm:flex-row sm:items-center sm:justify-end">
+              <div data-qr-compact-approve="true" className="mt-4 flex shrink-0 flex-col gap-2 border-t border-[#dbe4f0] pt-4 sm:flex-row sm:items-center sm:justify-end">
                 <button data-qrpass-close-style="true"
                   type="button"
                   onClick={() => setViewingItemV96(null)}
@@ -13278,7 +13280,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
         )}</>)}
 
         {/* Mobile: summary item cards keep owner, QR, status and details visible. */}
-        <div className="divide-y divide-border lg:hidden">
+        <div data-qr-compact-cards="registered" className="divide-y divide-border lg:hidden">
           {loading ? (
             <p className="p-6 text-center text-sm text-muted-foreground">Loading registered items...</p>
           ) : filteredItems.length === 0 ? (
@@ -13308,7 +13310,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
           ))}
         </div>
         {/* Desktop: retain the full sortable/searchable records table. */}
-        <div className="hidden overflow-x-auto lg:block">
+        <div data-qr-compact-table="registered" className="hidden overflow-x-auto lg:block">
           <table className="w-full">
             <thead>
               <tr className="bg-[#fafbfc]">
@@ -19028,7 +19030,7 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
         {/* QRPASS_SYSADMIN_COUNTER_LOADING_V3 */}
       {!loading && <p className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{filteredUsers.length} of {users.length} records</strong></p>}
       <Card title="User List">
-        <div data-qrpass-users-table-v57="true" data-qrpass-users-responsive-v95="true" className="w-full min-w-0 overflow-hidden">
+        <div data-qr-compact-users="true" data-qrpass-users-table-v57="true" data-qrpass-users-responsive-v95="true" className="w-full min-w-0 overflow-hidden">
           <table data-qrpass-user-accounts-fit-v95="true" data-qrpass-user-accounts-v94="true" className="w-full min-w-0 table-fixed">
             <colgroup>
               <col />
