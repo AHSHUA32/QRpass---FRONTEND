@@ -45,6 +45,21 @@ function qrpassNotificationTone(tone: string) {
   };
   return colors[tone] || colors.blue;
 }
+// QRPASS_ACTOR_ROLE_BADGE_V1
+function QrpassActorRoleBadge({notification}: {notification: any}) {
+  if (!String(notification.type ?? '').startsWith('admin_audit_')) return null;
+  const roles: Record<string, {label:string; bg:string; fg:string}> = {
+    student:{label:'Student',bg:'#dbeafe',fg:'#1d4ed8'},
+    security:{label:'CSU',bg:'#e0e7ff',fg:'#3730a3'},
+    csu:{label:'CSU',bg:'#e0e7ff',fg:'#3730a3'},
+    pco:{label:'PCO',bg:'#dcfce7',fg:'#166534'},
+    sysadmin:{label:'System Admin',bg:'#f3e8ff',fg:'#7e22ce'},
+    admin:{label:'System Admin',bg:'#f3e8ff',fg:'#7e22ce'},
+  };
+  const role = roles[String(notification.actor_role ?? '').toLowerCase()];
+  if (!role) return null;
+  return <span style={{backgroundColor:role.bg,color:role.fg,fontSize:10,lineHeight:'16px',padding:'1px 6px',borderRadius:5,display:'inline-block',whiteSpace:'nowrap',verticalAlign:'middle',marginInlineStart:6}}>{role.label}</span>;
+}
 function QrpassNotificationIcon({type,title,size=14}:{type:string|null|undefined;title?:string|null;size?:number}) {
   const Icon=qrpassNotificationAppearance(type,title).Icon;
   return <Icon size={size} />;
@@ -5894,7 +5909,7 @@ function StudentNotifications() {
                     <div className="flex-1">
                       <div className="flex items-center gap-2">
                         <h3 className="font-bold text-gray-900">
-                          {notification.title}
+                          {notification.title} <QrpassActorRoleBadge notification={notification} />
                         </h3>
 
                         {unread && (
@@ -13973,7 +13988,7 @@ function PCOReports() {
             <select id="pco-report-type-v160" aria-label="Report type"
               value={report}
               onChange={event => { setReport(event.target.value as PCOReportKey); setMessage(""); }}
-              className="h-14 w-full rounded-xl border border-[#cbd5e1] bg-white px-4 text-base font-medium text-[#17336d] outline-none transition hover:border-[#9fb8e4] hover:bg-[#eef2ff] focus:border-[#80a4df] focus:bg-white focus:ring-2 focus:ring-[#dbe7ff] !bg-white hover:!bg-[#eef2ff] focus:!bg-white"
+              className="h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-4 text-sm font-normal text-[#17336d] outline-none transition hover:border-[#9fb8e4] hover:bg-[#eef2ff] focus:border-[#80a4df] focus:bg-white focus:ring-2 focus:ring-[#dbe7ff] !bg-white hover:!bg-[#eef2ff] focus:!bg-white"
 
             >
               {reportOptions.map(option => <option key={option.key} value={option.key}>{option.name}</option>)}
@@ -13984,7 +13999,7 @@ function PCOReports() {
             <select id="pco-report-period-v160" aria-label="Filter reports by date"
               value={period}
               onChange={event => { setPeriod(event.target.value as PCOPeriod); setMessage(""); }}
-              className="h-14 w-full rounded-xl border border-[#cbd5e1] bg-white px-4 text-base font-medium text-[#17336d] outline-none transition hover:border-[#9fb8e4] hover:bg-[#eef2ff] focus:border-[#80a4df] focus:bg-white focus:ring-2 focus:ring-[#dbe7ff] !bg-white hover:!bg-[#eef2ff] focus:!bg-white"
+              className="h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-4 text-sm font-normal text-[#17336d] outline-none transition hover:border-[#9fb8e4] hover:bg-[#eef2ff] focus:border-[#80a4df] focus:bg-white focus:ring-2 focus:ring-[#dbe7ff] !bg-white hover:!bg-[#eef2ff] focus:!bg-white"
 
             >
               <option value="day">Today</option>
@@ -23170,7 +23185,7 @@ function SysAdminDownloadableReports() {
               aria-label="Report type"
               value={report}
               onChange={e => {setReport(e.target.value as ReportKey); setMessage("");}}
-              className="h-14 w-full rounded-xl border px-4 text-base font-medium text-[#17336d] outline-none transition border-[#cbd5e1] bg-white hover:border-[#9fb8e4] hover:bg-[#eef2ff] focus:border-[#80a4df] focus:bg-white focus:hover:bg-white focus:ring-2 focus:ring-[#dbe7ff] active:bg-white duration-150 ease-in-out"
+              className="h-12 w-full rounded-xl border px-4 text-sm font-normal text-[#17336d] outline-none transition border-[#cbd5e1] bg-white hover:border-[#9fb8e4] hover:bg-[#eef2ff] focus:border-[#80a4df] focus:bg-white focus:hover:bg-white focus:ring-2 focus:ring-[#dbe7ff] active:bg-white duration-150 ease-in-out"
             >
               {definitions.map(d => <option key={d.key} value={d.key}>{d.name}</option>)}
             </select>
@@ -23181,7 +23196,7 @@ function SysAdminDownloadableReports() {
               aria-label="Filter reports by date"
               value={period}
               onChange={e => {setPeriod(e.target.value as Period); setMessage("");}}
-              className="h-14 w-full rounded-xl border px-4 text-base font-medium text-[#17336d] outline-none transition border-[#cbd5e1] bg-white hover:border-[#9fb8e4] hover:bg-[#eef2ff] focus:border-[#80a4df] focus:bg-white focus:hover:bg-white focus:ring-2 focus:ring-[#dbe7ff] active:bg-white duration-150 ease-in-out"
+              className="h-12 w-full rounded-xl border px-4 text-sm font-normal text-[#17336d] outline-none transition border-[#cbd5e1] bg-white hover:border-[#9fb8e4] hover:bg-[#eef2ff] focus:border-[#80a4df] focus:bg-white focus:hover:bg-white focus:ring-2 focus:ring-[#dbe7ff] active:bg-white duration-150 ease-in-out"
             >
               <option value="day">Today</option>
               <option value="week">This Week</option>
@@ -29732,7 +29747,7 @@ const roleInfo =
                                 <div className="flex items-start gap-2">
                                   <p className="flex-1 text-xs font-semibold leading-5 text-slate-900 dark:text-slate-100">
                                     {notification.title ??
-                                      "QRPass Notification"}
+                                      "QRPass Notification"} <QrpassActorRoleBadge notification={notification} />
                                   </p>
 
                                   {!notification.is_read && (
