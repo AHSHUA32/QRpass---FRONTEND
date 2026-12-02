@@ -43,6 +43,26 @@ function update(){
       if(b.getAttribute('data-qp-lf-short')!==action[0])b.setAttribute('data-qp-lf-short',action[0]);
     }
   }
+  // QP_CLAIMED_COMPACT_V1
+  const claimedBars=new Set(), claimedViews=new Set();
+  for(const b of keep){
+    if(b.getAttribute(tag)!=='eye')continue;
+    let card=b.parentElement;
+    for(let i=0;card && i<7;i++,card=card.parentElement){
+      if(card.matches('main,.qrpass-main,[data-qrpass-role]'))break;
+      if(card.querySelectorAll('button['+tag+']').length!==1)break;
+      const leaves=[...card.querySelectorAll('span,div,p')].filter(e=>e.children.length===0);
+      const badge=leaves.find(e=>norm(e.textContent)==='claimed');
+      const bar=leaves.find(e=>norm(e.textContent)==='item claimed');
+      if(!badge||!bar||!card.querySelector('img'))continue;
+      if(bar.closest('button,[role="button"],[role="dialog"],form'))break;
+      claimedBars.add(bar); claimedViews.add(b);break;
+    }
+  }
+  for(const e of document.querySelectorAll('[data-qp-claimed-bar]'))if(!claimedBars.has(e))e.removeAttribute('data-qp-claimed-bar');
+  for(const e of document.querySelectorAll('[data-qp-claimed-view]'))if(!claimedViews.has(e)){e.removeAttribute('data-qp-claimed-view');e.setAttribute('data-qp-lf-short','View');}
+  for(const e of claimedBars)e.setAttribute('data-qp-claimed-bar','');
+  for(const e of claimedViews){e.setAttribute('data-qp-claimed-view','');e.setAttribute('data-qp-lf-short','View Details');}
   for(const b of document.querySelectorAll('['+tag+']'))if(!keep.has(b))restore(b);
   for(const b of keep){
     const p=b.parentElement;

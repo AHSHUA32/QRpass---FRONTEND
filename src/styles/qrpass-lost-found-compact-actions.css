@@ -13,3 +13,9 @@ html body #root button[data-qp-lf-compact][data-qp-lf-compact="delete"]{--qp-lf-
 html body #root button[data-qp-lf-compact][data-qp-lf-compact="recover"]{--qp-lf-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229%22%2F%3E%3Cpath%20d%3D%22m8%2012%203%203%205-6%22%2F%3E%3C%2Fsvg%3E");}
 html body #root button[data-qp-lf-compact][data-qp-lf-compact="claim"]{--qp-lf-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m5%2012%204%204L19%206%22%2F%3E%3C%2Fsvg%3E");}
 html body #root button[data-qp-lf-compact][data-qp-lf-compact="cancel"]{--qp-lf-icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22m6%206%2012%2012M18%206%206%2018%22%2F%3E%3C%2Fsvg%3E");}
+
+/* QP_CLAIMED_COMPACT_V1 */
+html body #root [data-qp-claimed-bar]{display:none!important;}
+html body #root button[data-qp-lf-compact][data-qp-claimed-view]{width:100%!important;max-width:none!important;flex:1 1 100%!important;flex-direction:row!important;gap:8px!important;height:40px!important;min-height:40px!important;}
+@media(max-width:767px){html body #root button[data-qp-lf-compact][data-qp-claimed-view]{height:44px!important;min-height:44px!important;}}
+html body #root button[data-qp-lf-compact][data-qp-claimed-view]::after{font-size:13px!important;}
