@@ -47,4 +47,6 @@ import "./styles/qrpass-search-effects-verified-v87.css";
 import "./qrpass-search-effects-verified-v87.js";
 import "./styles/qrpass-user-accounts-action-colors-v92.css";
 import "./styles/qrpass-responsive-webapp-v1.css";
+import "./qrpass-lost-found-compact-actions.js";
+import "./styles/qrpass-lost-found-compact-actions.css";
 createRoot(document.getElementById("root")!).render(<App />);
