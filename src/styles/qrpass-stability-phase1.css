@@ -15,3 +15,22 @@
 [data-qp-connection-v1]>strong,[data-qp-connection-v1]>span{display:block;}
 [data-qp-connection-v1]>span{font-size:12px;margin-top:3px;}
 [data-qp-connection-v1][data-state=online]{background:#ecfdf3;color:#166534;border-color:#bbf7d0;}
+
+/* QP_LAYOUT_SKELETON_V2 */
+.qp-skeleton-v2{display:block;width:100%;min-width:0;text-align:left;box-sizing:border-box;}
+.qp-sk-label{display:block;font-size:12px;color:#64748b;margin:0 0 10px;text-align:left;}
+.qp-sk-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
+.qp-sk-card{display:block;overflow:hidden;min-width:0;border:1px solid #dce3ee;border-radius:12px;background:var(--card,#fff);}
+.qp-sk-block{display:block;background:#e2e8f0;border-radius:5px;animation:qp-stability-pulse 1.5s ease-in-out infinite;}
+.qp-sk-body{display:flex;align-items:flex-start;gap:12px;padding:16px;min-width:0;}
+.qp-sk-lines{display:grid;flex:1;min-width:0;gap:9px;}.qp-sk-lines>.qp-sk-block{height:9px;}
+.qp-sk-avatar{width:36px;height:36px;flex:none;border-radius:50%;}.qp-sk-pill{width:48px;height:15px;flex:none;border-radius:99px;}
+.qp-sk-qr .qp-sk-avatar{width:76px;height:76px;border-radius:5px;}.qp-sk-qr .qp-sk-body{min-height:180px;}
+.qp-sk-photo{width:100%;height:176px;border-radius:0;}.qp-sk-footer{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #e2e8f0;}.qp-sk-footer>.qp-sk-block{flex:1;height:34px;}
+.qp-sk-qr .qp-sk-footer{justify-content:flex-end;}.qp-sk-qr .qp-sk-footer>.qp-sk-block{flex:0 1 100px;height:28px;}
+.qp-sk-table-row>td{padding:16px 12px;border-bottom:1px solid #e2e8f0;}.qp-sk-cell{height:11px;min-width:16px;max-width:160px;}
+.qp-sk-audit .qp-sk-card,.qp-sk-notification .qp-sk-card{border-radius:8px;}.qp-sk-mobile .qp-sk-body{min-height:100px;}
+@media(min-width:768px){.qp-sk-qr .qp-sk-grid,.qp-sk-lost-student .qp-sk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}}
+@media(min-width:1280px){.qp-sk-lost-student .qp-sk-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.qp-sk-lost-csu .qp-sk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}}
+.dark .qp-sk-block{background:#334155;}.dark .qp-sk-card,.dark .qp-sk-footer,.dark .qp-sk-table-row>td{border-color:#334155;}
+@media(prefers-reduced-motion:reduce){.qp-sk-block{animation:none;}}

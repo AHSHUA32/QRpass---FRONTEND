@@ -1,6 +1,22 @@
 // QRPASS_STABILITY_PHASE1_V1
-function QrpassLoadingSkeletonV1({label}: {label:string}) {
-  return <span className="qp-stability-loading" role="status" aria-live="polite"><span className="qp-stability-label">{label}</span><span className="qp-stability-rows" aria-hidden="true">{[0,1,2].map(i=><span className="qp-stability-row" key={i}><span className="qp-stability-avatar"/><span className="qp-stability-lines"><span/><span/></span><span className="qp-stability-pill"/></span>)}</span></span>;
+// QP_LAYOUT_SKELETON_V2
+function QrpassLoadingSkeletonV1({label,kind='list'}:{label:string;kind?:string}) {
+  const card=kind==='qr'||kind==='lost-student'||kind==='lost-csu';
+  return <span className={'qp-skeleton-v2 qp-sk-'+kind} role="status" aria-label={label}>
+    <span className="qp-sk-label">{label}</span>
+    <span className="qp-sk-grid" aria-hidden="true">{Array.from({length:kind==='qr'?2:kind==='lost-csu'?2:3},(_,i)=><span className="qp-sk-card" key={i}>
+      {kind.startsWith('lost-')&&<span className="qp-sk-photo qp-sk-block"/>}
+      <span className="qp-sk-body">
+        {(kind==='qr'||kind==='audit'||kind==='notification'||kind==='list')&&<span className="qp-sk-avatar qp-sk-block"/>}
+        <span className="qp-sk-lines">{Array.from({length:kind==='qr'?7:kind==='mobile'?5:kind==='audit'?3:kind==='notification'?3:card?3:2},(_,j)=><span key={j} className="qp-sk-block" style={{width:[65,45,82,58,72,48,62][j]+'%'}}/>)}</span>
+        {kind!=='qr'&&<span className="qp-sk-pill qp-sk-block"/>}
+      </span>
+      {(card||kind==='mobile')&&<span className="qp-sk-footer"><span className="qp-sk-block"/><span className="qp-sk-block"/></span>}
+    </span>)}</span>
+  </span>;
+}
+function QrpassTableSkeletonV2({label,columns}:{label:string;columns:number}) {
+  return <>{[0,1,2].map((r)=><tr key={r} aria-hidden={r!==0} className="qp-sk-table-row">{Array.from({length:columns},(_,c)=><td key={c}>{r===0&&c===0&&<span className="sr-only" role="status">{label}</span>}<span className="qp-sk-block qp-sk-cell" style={{width:c===columns-1?'55%':c===0?'80%':'70%'}}/></td>)}</tr>)}</>;
 }
 
 // QRPASS_NOTIFICATION_SEMANTICS_V1
@@ -3272,7 +3288,7 @@ function StudentMyQRCodes() {
         </div>
       )}
       {loading ? (
-        <div className="text-center py-10 text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading QR codes..." /></div>
+        <QrpassLoadingSkeletonV1 label="Loading QR codes..." kind="qr" />
       ) : (
         <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
           {visibleQrItems.map((item) => {
@@ -4033,7 +4049,7 @@ function StudentPermitStatus() {
         {/* Phones: readable request cards, not a cropped desktop table. */}
         <div data-qr-compact-cards="permit" className="min-w-0 divide-y divide-border lg:hidden">
           {loading ? (
-            <p className="px-4 py-8 text-center text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading permit requests..." /></p>
+            <p className="px-4 py-8 text-center text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading permit requests..." kind="mobile" /></p>
           ) : visibleItems.length === 0 ? (
             <div className="px-4 py-8 text-center">
               <FileText size={28} className="mx-auto mb-2 text-muted-foreground" />
@@ -4128,7 +4144,7 @@ function StudentPermitStatus() {
                       7
                     }
                     className="text-center py-8 text-sm text-muted-foreground"
-                  ><QrpassLoadingSkeletonV1 label="Loading permit requests..." /></td>
+                  ><QrpassLoadingSkeletonV1 label="Loading permit requests..." kind="mobile" /></td>
                 </tr>
               ) : visibleItems.length ===
                 0 ? (
@@ -5246,9 +5262,7 @@ function StudentLostAndFound() {
 
       {!loading && <p data-qrpass-record-counter="student" className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{visibleItems.length} of {items.length} records</strong></p>}
       {loading && (
-        <div className="rounded-xl border border-border bg-card p-10 text-center">
-          <p className="text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading Lost & Found records..." /></p>
-        </div>
+        <QrpassLoadingSkeletonV1 label="Loading Lost & Found records..." kind="lost-student" />
       )}
 
       {!loading &&
@@ -5886,7 +5900,7 @@ function StudentNotifications() {
         </div>
 
         {loading ? (
-          <div className="py-14 text-center text-gray-500"><QrpassLoadingSkeletonV1 label="Loading notifications..." /></div>
+          <div className="py-14 text-center text-gray-500"><QrpassLoadingSkeletonV1 label="Loading notifications..." kind="notification" /></div>
         ) : notifications.length === 0 ? (
           <div className="py-14 text-center">
             <p className="font-semibold text-gray-700">
@@ -7779,12 +7793,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
   ) {
     if (loading) {
       return (
-        <tr>
-          <td
-            colSpan={10}
-            className="py-10 text-center text-sm text-slate-500 dark:text-slate-400"
-          ><QrpassLoadingSkeletonV1 label="Loading security incidents..." /></td>
-        </tr>
+        <QrpassTableSkeletonV2 label="Loading security incidents..." columns={10} />
       );
     }
 
@@ -8080,7 +8089,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
           <div className="w-full overflow-x-auto"><table className="w-full min-w-[1150px]">
             <thead className="bg-muted/40"><tr>{["Date","Time","Owner","Item","QR Code","Gate","Direction","Result","Scanned / Reported By","Action"].map(h=><th key={h} className="px-3 py-3 text-left text-xs font-semibold text-muted-foreground">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-border">
-              {loading ? <tr><td colSpan={10} className="py-10 text-center text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading records..." /></td></tr> : unifiedRows.length === 0 ? <tr><td colSpan={10} className="py-10 text-center text-muted-foreground">No records found.</td></tr> : unifiedRows.map(({row,kind,date})=>{
+              {loading ? <QrpassTableSkeletonV2 label="Loading records..." columns={10} /> : unifiedRows.length === 0 ? <tr><td colSpan={10} className="py-10 text-center text-muted-foreground">No records found.</td></tr> : unifiedRows.map(({row,kind,date})=>{
                 const incident=kind!=="scan";
                 const status=incident ? String(row.status ?? "Flagged") : String(row.result ?? "Verified");
                 const resolved=kind==="resolved";
@@ -8141,12 +8150,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
 
             <tbody className="divide-y divide-gray-100">
               {loading ? (
-                <tr>
-                  <td
-                    colSpan={10}
-                    className="py-10 text-center text-gray-500"
-                  ><QrpassLoadingSkeletonV1 label="Loading entry / exit records..." /></td>
-                </tr>
+                <QrpassTableSkeletonV2 label="Loading entry / exit records..." columns={10} />
               ) : shownEntryLogs.length === 0 ? (
                 <tr>
                   <td
@@ -11186,7 +11190,7 @@ function SecurityLostFound() {
 
 
           {loading && (
-            <div className="rounded-lg border border-[#cfd8e6] bg-card p-10 text-center text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading Lost & Found records..." /></div>
+            <QrpassLoadingSkeletonV1 label="Loading Lost & Found records..." kind="lost-csu" />
           )}
 
           {!loading && filteredItems.length === 0 && (
@@ -12809,7 +12813,7 @@ function PCOPermitRequests() {
         <div data-qr-compact-pending="true" className="qrpass-pco-pending-wrap-v106">
         <div className="qrpass-pco-pending-cards-v106 min-w-0 divide-y divide-border">
           {loading ? (
-            <p className="p-6 text-center text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading pending requests..." /></p>
+            <p className="p-6 text-center text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading pending requests..." kind="mobile" /></p>
           ) : pendingResults.length === 0 ? (
             <p className="p-6 text-center text-sm text-muted-foreground">No matching pending requests.</p>
           ) : pendingResults.map((item) => (
@@ -12890,12 +12894,7 @@ function PCOPermitRequests() {
 
             <tbody>
               {loading ? (
-                <tr>
-                  <td
-                    colSpan={8}
-                    className="text-center py-8 text-sm text-muted-foreground"
-                  ><QrpassLoadingSkeletonV1 label="Loading pending requests..." /></td>
-                </tr>
+                <QrpassTableSkeletonV2 label="Loading pending requests..." columns={8} />
               ) : pendingResults.length === 0 ? (
                 <tr>
                   <td
@@ -13352,7 +13351,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
         {/* Mobile: summary item cards keep owner, QR, status and details visible. */}
         <div data-qr-compact-cards="registered" className="divide-y divide-border lg:hidden">
           {loading ? (
-            <p className="p-6 text-center text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading registered items..." /></p>
+            <p className="p-6 text-center text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading registered items..." kind="mobile" /></p>
           ) : filteredItems.length === 0 ? (
             <p className="p-6 text-center text-sm text-muted-foreground">No matching registered items.</p>
           ) : filteredItems.map((item) => (
@@ -13408,12 +13407,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
 
             <tbody>
               {loading ? (
-                <tr>
-                  <td
-                    colSpan={10}
-                    className="text-center py-8 text-sm text-muted-foreground"
-                  ><QrpassLoadingSkeletonV1 label="Loading registered items..." /></td>
-                </tr>
+                <QrpassTableSkeletonV2 label="Loading registered items..." columns={10} />
               ) : filteredItems.length === 0 ? (
                 <tr>
                   <td
@@ -14319,7 +14313,7 @@ function PCONotifications() {
         <div className="p-3">
           {loading ? (
             <div className="py-12 text-center">
-              <p className="text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading notifications..." /></p>
+              <p className="text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading notifications..." kind="notification" /></p>
             </div>
           ) : notifications.length === 0 ? (
             <div className="py-12 text-center">
@@ -14856,12 +14850,7 @@ function AdminRecords({ embedded = false, selectedType = "All", sharedPeriod = "
 
             <tbody className="divide-y divide-border">
               {loading ? (
-                <tr>
-                  <td
-                    colSpan={7}
-                    className="py-12 text-center text-sm text-muted-foreground"
-                  ><QrpassLoadingSkeletonV1 label="Loading system records..." /></td>
-                </tr>
+                <QrpassTableSkeletonV2 label="Loading system records..." columns={7} />
               ) : filteredRecords.length ===
                 0 ? (
                 <tr>
@@ -15363,7 +15352,7 @@ function SysAdminLostFound() {
               {(["Item / Category","Report Type","Reported By","Location","Status",tab==="recovered"?"Claimant":"Date","Details"]).map(h=><th key={h} className="text-left px-4 py-3 font-semibold">{h}</th>)}
             </tr></thead>
             <tbody className="divide-y divide-slate-100">
-              {loading ? <tr><td colSpan={7} className="py-12 text-center text-slate-500"><QrpassLoadingSkeletonV1 label="Loading records..." /></td></tr> : filtered.length===0 ? <tr><td colSpan={7} className="py-12 text-center text-slate-500"><div className="qrpass-empty-state-v3"><BookOpen size={26} aria-hidden="true" /><strong>{/* QRPASS_LOST_FOUND_EMPTY_V201 */}No Lost & Found Records Yet</strong></div></td></tr> : filtered.map(item => (
+              {loading ? <QrpassTableSkeletonV2 label="Loading records..." columns={7} /> : filtered.length===0 ? <tr><td colSpan={7} className="py-12 text-center text-slate-500"><div className="qrpass-empty-state-v3"><BookOpen size={26} aria-hidden="true" /><strong>{/* QRPASS_LOST_FOUND_EMPTY_V201 */}No Lost & Found Records Yet</strong></div></td></tr> : filtered.map(item => (
                 <tr key={item.id} className="hover:bg-blue-50/40">
                   <td className="px-4 py-3"><p className="font-semibold text-slate-800">{item.item_name ?? "Unnamed Item"}</p><p className="text-xs text-slate-500">{item.category ?? "Other"}</p></td>
                   <td className="px-4 py-3 capitalize">{item.report_type ?? "â€”"}</td>
@@ -15806,7 +15795,7 @@ function QRPassSysadminLiveReportsV216() {
               <tr>{["Record / Item","Source","Owner / Person","Status","Date","Actions"].map(h=><th key={h} className="px-4 py-3 font-semibold">{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-[#e5ebf4] dark:divide-[#304966]">
-              {loading&&!rows.length?<tr><td colSpan={6} className="p-10 text-center text-[#64748b] dark:text-[#b4c6e0]"><QrpassLoadingSkeletonV1 label="Loading records..." /></td></tr>:
+              {loading&&!rows.length?<QrpassTableSkeletonV2 label="Loading records..." columns={6} />:
               filtered.length===0?<tr><td colSpan={6} className="p-10 text-center font-semibold text-[#17336d] dark:text-white">No system records found.</td></tr>:
               filtered.map(r=><tr key={r.id} className="text-[#334155] hover:bg-[#f3f7ff] dark:text-[#e2ecfb] dark:hover:bg-[#213957]">
                 <td className="px-4 py-3 font-semibold">{r.name}</td><td className="px-4 py-3">{r.type}</td>
@@ -17347,7 +17336,7 @@ return (
               </tr></thead>
               <tbody className="divide-y divide-border">
                 {securityScansLoading ? (
-                  <tr><td colSpan={7} className="py-10 text-center text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading scan activity..." /></td></tr>
+                  <QrpassTableSkeletonV2 label="Loading scan activity..." columns={7} />
                 ) : securityScansError ? (
                   <tr><td colSpan={7} className="py-10 text-center text-sm text-red-600">{securityScansError}</td></tr>
                 ) : periodRecentSecurityScans.filter((log: any) => recentCategory !== "entryexit" || ["in", "out", "entry", "exit"].includes(String(log.direction ?? "").toLowerCase())).length === 0 ? (
@@ -17386,7 +17375,7 @@ return (
                   <th key={h} className="px-3 py-3 text-left text-xs font-semibold text-muted-foreground">{h}</th>)}
               </tr></thead>
               <tbody className="divide-y divide-border">
-                {loading ? <tr><td colSpan={6} className="py-10 text-center text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading inventory..." /></td></tr> :
+                {loading ? <QrpassTableSkeletonV2 label="Loading inventory..." columns={6} /> :
                   periodFilteredRecentRegistrations.length === 0 ? <tr><td colSpan={6} className="py-10 text-center text-sm text-muted-foreground">No inventory records match this filter.</td></tr> :
                   [...periodFilteredRecentRegistrations].sort((a: any, b: any) => String(a.item_type ?? "").localeCompare(String(b.item_type ?? ""))).map((item: any) =>
                     <tr key={item.id} className="hover:bg-[#f8fafc]">
@@ -17409,7 +17398,7 @@ return (
           <div className="overflow-x-auto"><table className="w-full min-w-[700px]">
             <thead className="bg-[#fafbfc]"><tr>{["Date", "Item / Incident", "Gate / Location", "Status", "Description"].map(h => <th key={h} className="px-3 py-3 text-left text-xs font-semibold text-muted-foreground">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-border">
-              {detailsLoading ? <tr><td colSpan={5} className="px-3 py-8 text-center text-sm"><QrpassLoadingSkeletonV1 label="Loading incidents..." /></td></tr> :
+              {detailsLoading ? <QrpassTableSkeletonV2 label="Loading incidents..." columns={5} /> :
               detailsError ? <tr><td colSpan={5} className="px-3 py-8 text-center text-sm text-red-600">{detailsError}</td></tr> :
               periodRecentSecurityIncidents.length === 0 ? <tr><td colSpan={5} className="px-3 py-8 text-center text-sm">No incidents found.</td></tr> :
               periodRecentSecurityIncidents.slice(0,30).map((incident: any, i: number) => <tr key={incident.id ?? i}>
@@ -17430,7 +17419,7 @@ return (
           <div className="overflow-x-auto"><table className="w-full min-w-[700px]">
             <thead className="bg-[#fafbfc]"><tr>{["Date", "Item", "Type", "Location", "Status"].map(h => <th key={h} className="px-3 py-3 text-left text-xs font-semibold text-muted-foreground">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-border">
-              {detailsLoading ? <tr><td colSpan={5} className="px-3 py-8 text-center text-sm"><QrpassLoadingSkeletonV1 label="Loading lost and found records..." /></td></tr> :
+              {detailsLoading ? <QrpassTableSkeletonV2 label="Loading lost and found records..." columns={5} /> :
               detailsError ? <tr><td colSpan={5} className="px-3 py-8 text-center text-sm text-red-600">{detailsError}</td></tr> :
               periodRecentLostFound.length === 0 ? <tr><td colSpan={5} className="px-3 py-8 text-center text-sm">No Lost & Found records found.</td></tr> :
               periodRecentLostFound.slice(0,30).map((item: any, i: number) => <tr key={item.id ?? i}>
@@ -17461,7 +17450,7 @@ return (
               </thead>
               <tbody className="divide-y divide-border">
                 {loading ? (
-                  <tr><td colSpan={6} className="py-10 text-center text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading registrations..." /></td></tr>
+                  <QrpassTableSkeletonV2 label="Loading registrations..." columns={6} />
                 ) : periodFilteredRecentRegistrations.length === 0 ? (
                   <tr><td colSpan={6} className="py-10 text-center text-sm text-muted-foreground">No registration records match the selected status.</td></tr>
                 ) : periodFilteredRecentRegistrations.map((item: any) => (
@@ -19087,13 +19076,7 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
 
             <tbody className="divide-y divide-border">
               {loading ? (
-                <tr>
-                  <td colSpan={7} className="py-12 !text-center text-sm text-muted-foreground">
-                    <div className="flex w-full flex-col items-center justify-center gap-2 !text-center" style={{ textAlign: "center" }}>
-                      <span className="block w-full !text-center" style={{ textAlign: "center" }}><QrpassLoadingSkeletonV1 label="Loading user accounts..." /></span>
-                    </div>
-                  </td>
-                </tr>
+                <QrpassTableSkeletonV2 label="Loading user accounts..." columns={7} />
               ) : filteredUsers.length ===
                 0 ? (
                 <tr>
@@ -21101,7 +21084,7 @@ function SysAdminAuditLogs() {
               {manageMessage && <div role="status" className="rounded-xl border border-[#cbd5e1] bg-[#f5f8ff] px-3 py-2 text-sm">{manageMessage}</div>}
               <ManageLogsTable>
                     {manageShowArchives && manageArchiveDetailLoadingV14 ? (
-                      <tr><td colSpan={4} className="p-6 text-center"><QrpassLoadingSkeletonV1 label="Loading archived records..." /></td></tr>
+                      <QrpassTableSkeletonV2 label="Loading archived records..." columns={4} />
                     ) : manageShowArchives && manageArchiveDetailErrorV14 ? (
                       <tr><td colSpan={4} role="alert" className="p-6 text-center text-red-700">{manageArchiveDetailErrorV14}</td></tr>
                     ) : (manageShowArchives ? manageArchiveFilteredV14.length : manageVisibleRecords.length) ? (
@@ -21285,7 +21268,7 @@ function SysAdminAuditLogs() {
       >
 
         {loading ? (
-          <div className="p-8 text-center text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading audit logs..." /></div>
+          <div className="p-8 text-center text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading audit logs..." kind="audit" /></div>
         ) : visibleAuditLogs.length === 0 ? (
           <div className="p-8 text-center">
             <ClipboardList
@@ -21806,7 +21789,7 @@ function SysAdminActiveSessions() {
             </thead>
             <tbody>
               {loading && sessions.length === 0 ? (
-                <tr><td colSpan={8} className="px-4 py-10 text-center text-[#64748b]"><QrpassLoadingSkeletonV1 label="Loading active sessions..." /></td></tr>
+                <QrpassTableSkeletonV2 label="Loading active sessions..." columns={8} />
               ) : visibleSessions.length === 0 ? (
                 <tr><td colSpan={8} className="px-4 py-10 text-center text-[#64748b]">No matching sessions found.</td></tr>
               ) : visibleSessions.map((session: any) => {
@@ -22929,7 +22912,7 @@ function SecurityItemRegistry() {
         <div className="w-full overflow-x-auto"><table className="w-full min-w-[900px] text-sm"><thead className="bg-muted/40 text-left text-xs text-muted-foreground"><tr>{["Item", "Owner", "Serial No.", "QR ID", "Expiration", "Status"].map(label => <th key={label} className="px-4 py-3">{label}</th>)}</tr></thead><tbody className="divide-y divide-border">
           {shownRegistryItems.map(item => <tr key={item.id} className="hover:bg-muted/30"><td className="px-4 py-3"><span className="font-semibold">{item.item_name ?? "â€”"}</span><p className="text-xs text-muted-foreground">{item.item_type ?? "â€”"}</p></td><td className="px-4 py-3">{item.user?.name ?? "â€”"}<p className="text-xs text-muted-foreground">{item.user?.username ?? ""}</p></td><td className="px-4 py-3 font-mono text-xs">{item.serial_number ?? "â€”"}</td><td className="px-4 py-3 font-mono text-xs">{item.qr_code ?? "â€”"}</td><td className="px-4 py-3 whitespace-nowrap">{item.qr_expires_at ? new Date(item.qr_expires_at).toLocaleDateString("en-PH") : "â€”"}</td><td className="px-4 py-3"><span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${itemStatus(item) === "Active" ? "border-green-200 bg-green-50 text-green-700" : "border-amber-200 bg-amber-50 text-amber-700"}`}>{itemStatus(item)}</span></td></tr>)}
           {!loading && visible.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-sm text-muted-foreground">No approved items match your search.</td></tr>}
-          {loading && <tr><td colSpan={6} className="p-8 text-center text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading approved item registry..." /></td></tr>}
+          {loading && <QrpassTableSkeletonV2 label="Loading approved item registry..." columns={6} />}
         </tbody></table></div>
       </Card>
     </div>
@@ -29638,7 +29621,7 @@ const roleInfo =
                   {notificationsLoading &&
                   headerNotifications.length ===
                     0 ? (
-                    <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400"><QrpassLoadingSkeletonV1 label="Loading notifications..." /></div>
+                    <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400"><QrpassLoadingSkeletonV1 label="Loading notifications..." kind="notification" /></div>
                   ) : headerNotifications.length ===
                     0 ? (
                     <div className="px-4 py-10 text-center">
