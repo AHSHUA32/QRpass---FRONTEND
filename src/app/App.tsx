@@ -46,6 +46,16 @@ function qrpassNotificationTone(tone: string) {
   return colors[tone] || colors.blue;
 }
 // QRPASS_ACTOR_ROLE_BADGE_V1
+
+/* QRPASS_AUDIT_ACTOR_ROLE_V1 */
+function qrpassAuditActorRole(log: any): string {
+  const value = String(log?.metadata?.role ?? '').trim().toLowerCase();
+  if (value === 'security' || value === 'csu') return 'CSU';
+  if (value === 'student') return 'Student';
+  if (value === 'pco') return 'PCO';
+  if (value === 'sysadmin' || value === 'admin') return 'System Admin';
+  return '';
+}
 function QrpassActorRoleBadge({notification}: {notification: any}) {
   if (!String(notification.type ?? '').startsWith('admin_audit_')) return null;
   const roles: Record<string, {label:string; bg:string; fg:string}> = {
@@ -20741,7 +20751,7 @@ function SysAdminAuditLogs() {
         setError("");
       }
 
-      const data = await qrpassReadAllAuditV1({ view: "activity", search: customSearch || undefined, status: customStatus || undefined, date: customDate || undefined });
+      const data = await qrpassReadAllAuditV1({ view: "activity", search: undefined, status: customStatus || undefined, date: customDate || undefined });
 
       if (request !== auditRequest.current) return;
       setLogs(
@@ -20937,7 +20947,7 @@ function SysAdminAuditLogs() {
     if (actionFilter === "errors" && !["error","failed","warning"].includes(status)) return false;
     const query = search.trim().toLowerCase();
     if (!query) return true;
-    return [log.actor_name, log.actor_username, log.user?.name, log.user?.username, log.event_type, log.action, log.module, log.description, log.status, log.ip_address]
+    return [log.actor_name, log.actor_username, log.user?.name, log.user?.username, log.event_type, log.action, log.module, log.description, log.status, log.ip_address, qrpassAuditActorRole(log), qrpassAuditActorRole(log) === "CSU" ? "Civil Security Unit security" : qrpassAuditActorRole(log) === "System Admin" ? "System Administrator sysadmin" : ""]
       .some(value => String(value ?? "").toLowerCase().includes(query));
   }).sort((a:any,b:any) => {
     const aTime = new Date(a.created_at ?? a.date ?? 0).getTime() || 0;
@@ -21203,7 +21213,7 @@ function SysAdminAuditLogs() {
             aria-label="Search system logs"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search user, action, module, description..."
+            placeholder="Search user, role, action, module..."
             className="h-12 w-full min-w-0 rounded-xl border border-[#c7d2fe] !bg-white hover:!bg-[#eef2ff] focus:!bg-white pl-11 pr-4 text-sm text-[#17336d] outline-none transition-colors focus:border-[#5278e7] focus:ring-2 focus:ring-[#5278e7]/20"          />
         </form>
         <div data-qrpass-audit-dropdown-v28="activity" className="qrpass-audit-dropdown-v28 relative inline-flex max-w-full shrink-0">
@@ -21350,6 +21360,7 @@ function SysAdminAuditLogs() {
                             </span>
                           )}
 
+                          <QrpassActorRoleBadge notification={{type:'admin_audit_role',actor_role:qrpassAuditActorRole(log) === 'System Admin' ? 'sysadmin' : qrpassAuditActorRole(log).toLowerCase()}} />
                           <span
                             className={`text-[10px] px-2 py-0.5 rounded-full font-semibold ${getStatusClasses(
                               log.status
