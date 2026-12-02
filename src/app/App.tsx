@@ -4596,6 +4596,10 @@ dialog[data-qrpass-lf-photo-v1][open] { position:fixed !important; inset:0 !impo
 dialog[data-qrpass-lf-photo-v1][open] > div:first-of-type {flex:0 0 auto !important; min-width:0 !important;}
 dialog[data-qrpass-lf-photo-v1][open] > div:last-of-type {flex:0 1 auto !important; min-height:0 !important; height:auto !important; display:flex !important; align-items:center !important; justify-content:center !important; overflow:auto !important; padding:8px !important;}
 dialog[data-qrpass-lf-photo-v1][open] img {display:block !important; width:auto !important; height:auto !important; min-height:0 !important; min-width:0 !important; max-width:min(982px,calc(100vw - 42px)) !important; max-height:calc(100dvh - 120px) !important; object-fit:contain !important; margin:auto !important;}
+dialog[data-qrpass-lf-photo-v1] button[data-qp-photo-close-svg] { transition: background-color .15s ease, border-color .15s ease !important; }
+dialog[data-qrpass-lf-photo-v1] button[data-qp-photo-close-svg]:hover { background:#eef2ff !important; border-color:#a8bde4 !important; }
+dialog[data-qrpass-lf-photo-v1] button[data-qp-photo-close-svg]:focus-visible { outline:2px solid #5278e7 !important; outline-offset:2px !important; }
+@media (prefers-reduced-motion:reduce) { dialog[data-qrpass-lf-photo-v1] button[data-qp-photo-close-svg] { transition:none !important; } }
 [data-qrpass-lf-photo-v1]::backdrop {background:rgba(0,0,0,.60);}
 `;
   const header = document.createElement('div');
@@ -4606,7 +4610,20 @@ dialog[data-qrpass-lf-photo-v1][open] img {display:block !important; width:auto 
   const name = document.createElement('div'); name.textContent = source.alt || 'Lost and Found item';
   Object.assign(name.style, { fontSize: '15px', fontWeight: '600', overflowWrap: 'anywhere' });
   title.append(caption, name);
-  const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Ã—'; close.setAttribute('aria-label', 'Close photo');
+  const close = document.createElement('button'); close.type = 'button'; /* QRPASS_PHOTO_CLOSE_SVG_V1 */ close.setAttribute('aria-label', 'Close photo');
+  const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  closeIcon.setAttribute('viewBox', '0 0 24 24');
+  closeIcon.setAttribute('width', '20');
+  closeIcon.setAttribute('height', '20');
+  closeIcon.setAttribute('fill', 'none');
+  closeIcon.setAttribute('stroke', 'currentColor');
+  closeIcon.setAttribute('stroke-width', '2');
+  closeIcon.setAttribute('stroke-linecap', 'round');
+  closeIcon.setAttribute('aria-hidden', 'true');
+  const cross = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  cross.setAttribute('d', 'M18 6L6 18M6 6l12 12');
+  closeIcon.append(cross); close.append(closeIcon);
+  close.setAttribute('data-qp-photo-close-svg', 'true');
   Object.assign(close.style, { width: '40px', height: '40px', flexShrink: '0', borderRadius: '12px', border: '1px solid #cbd5e1', background: '#fff', color: '#17336d', fontSize: '26px', display: 'grid', placeItems: 'center', cursor: 'pointer' });
   header.append(title, close);
   const body = document.createElement('div');
