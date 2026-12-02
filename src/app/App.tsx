@@ -5289,7 +5289,7 @@ function StudentLostAndFound() {
                     {/* PHOTO */}
                     <div className="relative flex h-36 items-center justify-center overflow-hidden bg-muted sm:h-44">
                       {item.photo_url ? (
-                        <img onClickCapture={qrpassMobileLostFoundPhotoV1}
+                        <img data-qp-lf-card-photo="true" onClickCapture={qrpassMobileLostFoundPhotoV1}
                           src={qrpassSecureImageUrl(item.photo_url)}
                           alt={
                             displayName
@@ -11219,7 +11219,7 @@ function SecurityLostFound() {
                     <div className="flex min-w-0 flex-col gap-3">
                       <div data-qrpass-csu-photo-details="true" className="min-w-0 space-y-3">
                         <div className="flex h-44 w-full items-center justify-center overflow-hidden rounded-xl border border-border bg-muted/40 sm:h-48">
-                          {item.photo_url ? <img onClickCapture={qrpassMobileLostFoundPhotoV1} src={qrpassSecureImageUrl(item.photo_url)} alt={item.item_name || "Item photo"} className="h-full w-full object-contain" /> : <span className="text-sm text-muted-foreground">[Item photo]</span>}
+                          {item.photo_url ? <img data-qp-lf-card-photo="true" onClickCapture={qrpassMobileLostFoundPhotoV1} src={qrpassSecureImageUrl(item.photo_url)} alt={item.item_name || "Item photo"} className="h-full w-full object-cover" /> : <span className="text-sm text-muted-foreground">[Item photo]</span>}
                         </div>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <h3 className="text-base font-semibold text-foreground">{item.item_name}</h3>

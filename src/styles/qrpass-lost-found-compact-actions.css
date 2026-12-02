@@ -86,3 +86,11 @@ html body #root button:is([data-qp-lf-compact="recover"], [class~="bg-green-600"
 html body #root button:is([data-qp-lf-compact="recover"], [class~="bg-green-600"], [class~="bg-green-700"], [class~="bg-emerald-600"], [class~="bg-emerald-700"]):not([role="combobox"]):not([role="tab"]):not([data-qrpass-keep-style]):is(button):is(button):not(:disabled):not([aria-disabled="true"]):is([data-qp-lf-compact="recover"], [class~="bg-green-600"], [class~="bg-green-700"], [class~="bg-emerald-600"], [class~="bg-emerald-700"])[data-qp-lf-compact="recover"]::before { background-color:#166534!important; color:#166534!important; }
 html body #root button:is([data-qp-lf-compact="recover"], [class~="bg-green-600"], [class~="bg-green-700"], [class~="bg-emerald-600"], [class~="bg-emerald-700"]):not([role="combobox"]):not([role="tab"]):not([data-qrpass-keep-style]):is(button):is(button):not(:disabled):not([aria-disabled="true"]):is([data-qp-lf-compact="recover"], [class~="bg-green-600"], [class~="bg-green-700"], [class~="bg-emerald-600"], [class~="bg-emerald-700"])[data-qp-lf-compact="recover"]:hover::before, html body #root button:is([data-qp-lf-compact="recover"], [class~="bg-green-600"], [class~="bg-green-700"], [class~="bg-emerald-600"], [class~="bg-emerald-700"]):not([role="combobox"]):not([role="tab"]):not([data-qrpass-keep-style]):is(button):is(button):not(:disabled):not([aria-disabled="true"]):is([data-qp-lf-compact="recover"], [class~="bg-green-600"], [class~="bg-green-700"], [class~="bg-emerald-600"], [class~="bg-emerald-700"])[data-qp-lf-compact="recover"]:hover::after { color:#166534!important; }
 /* QP_GREEN_CONTRAST_V2_END */
+
+/* QP_LF_FULL_WIDTH_PHOTO_V1 */
+html body #root [data-qrpass-role] img[data-qp-lf-card-photo="true"][data-qp-lf-card-photo="true"] {
+  display:block!important; width:100%!important; height:100%!important;
+  max-width:100%!important; max-height:none!important; min-width:0!important;
+  object-fit:cover!important; object-position:center!important;
+  cursor:zoom-in;
+}
