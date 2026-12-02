@@ -19,3 +19,10 @@ html body #root [data-qp-claimed-bar]{display:none!important;}
 html body #root button[data-qp-lf-compact][data-qp-claimed-view]{width:100%!important;max-width:none!important;flex:1 1 100%!important;flex-direction:row!important;gap:8px!important;height:40px!important;min-height:40px!important;}
 @media(max-width:767px){html body #root button[data-qp-lf-compact][data-qp-claimed-view]{height:44px!important;min-height:44px!important;}}
 html body #root button[data-qp-lf-compact][data-qp-claimed-view]::after{font-size:13px!important;}
+
+/* QP_LF_SOFT_GREEN_V1 */
+html body #root button[data-qp-lf-compact="recover"]:not(:disabled){background:#ecfdf3!important;background-color:#ecfdf3!important;border:1px solid #86efac!important;color:#00852d!important;box-shadow:none!important;}
+html body #root button[data-qp-lf-compact="recover"]:not(:disabled):hover{background:#dcfce7!important;background-color:#dcfce7!important;border-color:#4ade80!important;color:#166534!important;}
+html body #root button[data-qp-lf-compact="recover"]:not(:disabled):active{background:#ecfdf3!important;background-color:#ecfdf3!important;}
+html body #root button[data-qp-lf-compact][data-qp-claimed-view]{width:60%!important;max-width:60%!important;min-width:0!important;flex:0 0 60%!important;justify-self:center!important;align-self:center!important;margin-inline:auto!important;}
+html body #root :is(div,section):has(> button[data-qp-lf-compact][data-qp-claimed-view]:only-child){display:flex!important;flex-direction:row!important;justify-content:center!important;align-items:center!important;width:100%!important;}
