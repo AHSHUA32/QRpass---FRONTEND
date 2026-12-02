@@ -25622,7 +25622,7 @@ async function handleTwoFactorSubmit(
                 }
                 className="text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
-                â† Change email
+                <span className="inline-flex items-center gap-1 hover:underline"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>Change email</span>
               </button>
             </div>
           </form>
