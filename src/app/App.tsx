@@ -598,8 +598,8 @@ function PageHeader({
 // Ã¢â€â‚¬Ã¢â€â‚¬ Sample item data Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
 const sampleItems = [
   { id: "ITEM-001", name: "Laptop Dell XPS 15", serial: "SN-92841", type: "Laptop", owner: "Adrian N. Badon", ownerID: "22-1234", status: "Registered", date: "Jun 10, 2026", expires: "Dec 10, 2026", qr: "QRPASS-001-SN92841" },
-  { id: "ITEM-002", name: "iPad Pro 12.9 (2024)", serial: "SN-77210", type: "Tablet", owner: "Adrian N. Badon", ownerID: "22-1234", status: "Pending", date: "Jun 14, 2026", expires: "â€”", qr: "QRPASS-002-SN77210" },
-  { id: "ITEM-003", name: "DJI Mini 4 Pro Drone", serial: "SN-30412", type: "Equipment", owner: "Adrian N. Badon", ownerID: "22-1234", status: "Pending", date: "Jun 8, 2026", expires: "â€”", qr: "" },
+  { id: "ITEM-002", name: "iPad Pro 12.9 (2024)", serial: "SN-77210", type: "Tablet", owner: "Adrian N. Badon", ownerID: "22-1234", status: "Pending", date: "Jun 14, 2026", expires: "—", qr: "QRPASS-002-SN77210" },
+  { id: "ITEM-003", name: "DJI Mini 4 Pro Drone", serial: "SN-30412", type: "Equipment", owner: "Adrian N. Badon", ownerID: "22-1234", status: "Pending", date: "Jun 8, 2026", expires: "—", qr: "" },
   { id: "ITEM-004", name: "Samsung Galaxy S24 Ultra", serial: "SN-54321", type: "Mobile Phone", owner: "Adrian N. Badon", ownerID: "22-1234", status: "Registered", date: "May 20, 2026", expires: "Nov 20, 2026", qr: "QRPASS-004-SN54321" },
 ];
 
@@ -836,8 +836,8 @@ const COMMON_ITEM_COLORS = [
 ];
 
 // QRPASS_INLINE_OTHER_V80: one field for choosing or typing Others (Specify).
-// QRPASS_INLINE_OTHER_V80 â€” same field for Others, preserved from v80/v81.
-// QRPASS_INLINE_OTHER_ONE_CLICK_V82 â€” open existing choices on first arrow click.
+// QRPASS_INLINE_OTHER_V80 — same field for Others, preserved from v80/v81.
+// QRPASS_INLINE_OTHER_ONE_CLICK_V82 — open existing choices on first arrow click.
 function RegistrationChoice({
   label, value, options, onChange, specifyPlaceholder, className, errorId, disabled = false, disabledPlaceholder,
 }: {
@@ -2829,7 +2829,7 @@ function StudentPageManagerV141({
                     <input type="checkbox" checked={selected} onChange={()=>toggleOne(id)} aria-label={`Select ${item.item_name || id}`}/>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold">{item.item_name || `Record #${id}`}</p>
-                      <p className="truncate text-xs text-[#64748b]">{String(item.status ?? 'â€”')} Â· {String(item.serial_number ?? 'No serial number')}</p>
+                      <p className="truncate text-xs text-[#64748b]">{String(item.status ?? '—')} · {String(item.serial_number ?? 'No serial number')}</p>
                     </div>
                     <button type="button" onClick={()=>onView(item)} className="shrink-0 rounded-lg border border-[#c7d2fe] bg-white px-3 py-2 text-sm font-medium hover:bg-[#eef2ff]"
           >View</button>
@@ -2840,7 +2840,7 @@ function StudentPageManagerV141({
           )}
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="mr-auto text-xs text-[#64748b]">{selectedIds.length} selected Â· {filtered.length} shown</span>
+          <span className="mr-auto text-xs text-[#64748b]">{selectedIds.length} selected · {filtered.length} shown</span>
           <button type="button" disabled={!visibleIds.length} onClick={()=>setSelectedIds(current=>allSelected?current.filter(id=>!visibleIds.includes(id)):Array.from(new Set([...current,...visibleIds])))} className="rounded-xl border border-[#c7d2fe] bg-white px-3 py-2 text-sm hover:bg-[#eef2ff] disabled:opacity-50"
           >{allSelected?'Deselect All':'Select All'}</button>
           <button type="button" disabled={!filtered.length} onClick={download} className="rounded-xl border border-[#c7d2fe] bg-white px-3 py-2 text-sm font-medium hover:bg-[#eef2ff] disabled:opacity-50"
@@ -3277,7 +3277,7 @@ function StudentMyQRCodes() {
                 <div key={String(item.id)} className="flex items-center justify-between gap-3 rounded-xl border border-[#dce3ee] bg-white p-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[#17336d]">{item.item_name || "Unnamed Item"}</p>
-                    <p className="text-xs text-[#64748b]">#{item.id} Â· {item.serial_number || "No serial number"}</p>
+                    <p className="text-xs text-[#64748b]">#{item.id} · {item.serial_number || "No serial number"}</p>
                   </div>
                   <button type="button" onClick={() => { setQrManageOpenV139(false); setQrModalItem(item); }} className="shrink-0 rounded-lg border border-[#c7d2fe] bg-white px-3 py-2 text-sm font-medium text-[#17336d] hover:bg-[#eef2ff]"
           >View</button>
@@ -3324,7 +3324,7 @@ function StudentMyQRCodes() {
                         </span>
 
                         <span className="break-all font-mono text-foreground">
-                          {item.serial_number || "â€”"}
+                          {item.serial_number || "—"}
                         </span>
                       </div>
 
@@ -3550,7 +3550,7 @@ function studentPermitCategory(item: any): string {
   if (["laptop", "computer", "computer equipment"].includes(key)) return "Computer Equipment";
   if (["desktop computer", "smart tv", "projector", "digital camera", "drone", "professional video camera", "3d printer", "graphics tablet", "monitor", "camera (dslr)", "printer", "high-value electronics"].includes(key)) return "High-Value Electronics";
   if (["mobile phone", "tablet", "audio equipment", "mobile / personal electronics"].includes(key)) return "Mobile / Personal Electronics";
-  return type || "â€”";
+  return type || "—";
 }
 
 function StudentPermitStatus() {
@@ -3798,7 +3798,7 @@ function StudentPermitStatus() {
     value: string | null | undefined
   ) {
     if (!value) {
-      return "â€”";
+      return "—";
     }
 
     const date =
@@ -3809,7 +3809,7 @@ function StudentPermitStatus() {
         date.getTime()
       )
     ) {
-      return "â€”";
+      return "—";
     }
 
     return date.toLocaleDateString(
@@ -3826,7 +3826,7 @@ function StudentPermitStatus() {
     value: string | null | undefined
   ) {
     if (!value) {
-      return "â€”";
+      return "—";
     }
 
     const date =
@@ -3837,7 +3837,7 @@ function StudentPermitStatus() {
         date.getTime()
       )
     ) {
-      return "â€”";
+      return "—";
     }
 
     return date.toLocaleString(
@@ -3983,7 +3983,7 @@ function StudentPermitStatus() {
         </button>
       </div>
 
-      {/* FILTERS â€” four equal-width buttons on mobile; natural width on desktop */}
+      {/* FILTERS — four equal-width buttons on mobile; natural width on desktop */}
 
 
       {permitManageOpenV139 && (
@@ -4016,7 +4016,7 @@ function StudentPermitStatus() {
                 <div key={String(item.id)} className="flex items-center justify-between gap-3 rounded-xl border border-[#dce3ee] bg-white p-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[#17336d]">{item.item_name || "Unnamed Item"}</p>
-                    <p className="text-xs text-[#64748b]">#{item.id} Â· {permitDisplayStatus(item)}</p>
+                    <p className="text-xs text-[#64748b]">#{item.id} · {permitDisplayStatus(item)}</p>
                   </div>
                   <button type="button" onClick={() => { setPermitManageOpenV139(false); setSelectedItem(item); }} className="shrink-0 rounded-lg border border-[#c7d2fe] bg-white px-3 py-2 text-sm font-medium text-[#17336d] hover:bg-[#eef2ff]"
           >View</button>
@@ -4080,11 +4080,11 @@ function StudentPermitStatus() {
                     </div>
                     <div className="min-w-0">
                       <dt className="text-muted-foreground">QR ID</dt>
-                      <dd className="mt-1 break-all font-mono font-medium text-primary">{!pending && item.qr_code ? item.qr_code : "â€”"}</dd>
+                      <dd className="mt-1 break-all font-mono font-medium text-primary">{!pending && item.qr_code ? item.qr_code : "—"}</dd>
                     </div>
                     <div className="min-w-0">
                       <dt className="text-muted-foreground">Permit expiration</dt>
-                      <dd className="mt-1 break-words font-medium text-foreground">{!pending ? formatDateTime(item.qr_expires_at) : "â€”"}</dd>
+                      <dd className="mt-1 break-words font-medium text-foreground">{!pending ? formatDateTime(item.qr_expires_at) : "—"}</dd>
                     </div>
                   </dl>
                   <div className="flex min-w-0 flex-wrap gap-2 border-t border-border pt-3">
@@ -4245,7 +4245,7 @@ function StudentPermitStatus() {
                             </span>
                           ) : (
                             <span className="text-muted-foreground">
-                              â€”
+                              —
                             </span>
                           )}
                         </td>
@@ -4255,7 +4255,7 @@ function StudentPermitStatus() {
                             ? formatDateTime(
                                 item.qr_expires_at
                               )
-                            : "â€”"}
+                            : "—"}
                         </td>
 
                         <td className="py-3 px-3">
@@ -4418,17 +4418,17 @@ function StudentPermitStatus() {
                   [
                     "Brand / Model",
                     selectedItem.brand_model ||
-                      "â€”",
+                      "—",
                   ],
                   [
                     "Serial Number",
                     selectedItem.serial_number ||
-                      "â€”",
+                      "—",
                   ],
                   [
                     "Purpose / Reason",
                     selectedItem.purpose ||
-                      "â€”",
+                      "—",
                   ],
                   [
                     "Date Submitted",
@@ -4441,7 +4441,7 @@ function StudentPermitStatus() {
                     selectedItem.status ===
                       "approved"
                       ? selectedItem.qr_code ||
-                        "â€”"
+                        "—"
                       : "Not issued yet",
                   ],
                   [
@@ -4722,7 +4722,7 @@ function StudentLostAndFound() {
     value?: string | null
   ) {
     if (!value) {
-      return "â€”";
+      return "—";
     }
 
     const date = new Date(value);
@@ -5241,7 +5241,7 @@ function StudentLostAndFound() {
                 <div key={String(entry.id)} className="flex items-center justify-between gap-3 rounded-xl border border-[#dce3ee] bg-white p-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[#17336d]">{entry.item_name || "Unnamed Item"}</p>
-                    <p className="text-xs text-[#64748b]">#{entry.id} Â· {getReportType(entry)} Â· {getStatus(entry)}</p>
+                    <p className="text-xs text-[#64748b]">#{entry.id} · {getReportType(entry)} · {getStatus(entry)}</p>
                   </div>
                   <button
                     type="button"
@@ -5315,7 +5315,7 @@ function StudentLostAndFound() {
                   item.category,
                 ]
                   .filter(Boolean)
-                  .join(" Â· ");
+                  .join(" · ");
 
                 return (
                   <div
@@ -5364,7 +5364,7 @@ function StudentLostAndFound() {
                         {getLocation(
                           item
                         )}{" "}
-                        Â·{" "}
+                        ·{" "}
                         {formatDate(
                           getEventDate(
                             item
@@ -5517,7 +5517,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                 </p>
                 <p className="mt-1 font-medium text-foreground">
                   {selectedItem.category ||
-                    "â€”"}
+                    "—"}
                 </p>
               </div>
 
@@ -5527,7 +5527,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                 </p>
                 <p className="mt-1 font-medium text-foreground">
                   {selectedItem.brand_model ||
-                    "â€”"}
+                    "—"}
                 </p>
               </div>
 
@@ -5537,7 +5537,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                 </p>
                 <p className="mt-1 font-medium text-foreground">
                   {selectedItem.color ||
-                    "â€”"}
+                    "—"}
                 </p>
               </div>
 
@@ -5571,7 +5571,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                 </p>
                 <p className="mt-1 font-medium text-foreground">
                   {selectedItem.processor?.name ||
-                    "â€”"}
+                    "—"}
                 </p>
               </div>
 
@@ -5779,12 +5779,12 @@ function StudentNotifications() {
   }
 
   function formatDate(dateString: string) {
-    if (!dateString) return "â€”";
+    if (!dateString) return "—";
 
     const date = new Date(dateString);
 
     if (Number.isNaN(date.getTime())) {
-      return "â€”";
+      return "—";
     }
 
     return date.toLocaleDateString();
@@ -6779,7 +6779,7 @@ function SecurityScanVerify() {
 
                 <div>
                   <p className="text-sm font-bold text-red-700">
-                    SECURITY ALERT â€” FLAGGED
+                    SECURITY ALERT — FLAGGED
                   </p>
 
                   <p className="text-xs text-red-700 mt-1">
@@ -6848,7 +6848,7 @@ function SecurityScanVerify() {
 
                   <span className="font-medium">
                     {scanResult.brand_model ||
-                      "â€”"}
+                      "—"}
                   </span>
                 </div>
 
@@ -6858,7 +6858,7 @@ function SecurityScanVerify() {
                   </span>
 
                   <span className="font-medium">
-                    {scanResult.color || "â€”"}
+                    {scanResult.color || "—"}
                   </span>
                 </div>
 
@@ -6900,7 +6900,7 @@ function SecurityScanVerify() {
 
                   <span className="font-mono font-medium">
                     {scanResult.user?.username ??
-                      "â€”"}
+                      "—"}
                   </span>
                 </div>
 
@@ -7177,7 +7177,7 @@ function CSUExportDialog({ page, onClose }: { page: CSUExportPage; onClose: () =
                   <input type="checkbox" checked={checked} onChange={()=>setSelected(a=>a.includes(id)?a.filter(x=>x!==id):[...a,id])}/>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold">{label(row)}</p>
-                    <p className="truncate text-xs text-[#64748b]">{String(row.__qrpassKind??row.report_type??row.direction??row.status??row.result??"Record")} Â· {String(row.scanned_at??row.created_at??"â€”")}</p>
+                    <p className="truncate text-xs text-[#64748b]">{String(row.__qrpassKind??row.report_type??row.direction??row.status??row.result??"Record")} · {String(row.scanned_at??row.created_at??"—")}</p>
                   </div>
                 </label>;
               })}
@@ -7185,7 +7185,7 @@ function CSUExportDialog({ page, onClose }: { page: CSUExportPage; onClose: () =
           }
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="mr-auto text-xs text-[#64748b]">{selected.length} selected Â· {filtered.length} shown</span>
+          <span className="mr-auto text-xs text-[#64748b]">{selected.length} selected · {filtered.length} shown</span>
           <button type="button" disabled={loading||!ids.length} onClick={()=>setSelected(v=>allSelected?v.filter(id=>!ids.includes(id)):Array.from(new Set([...v,...ids])))} className="rounded-xl border border-[#c7d2fe] bg-white px-3 py-2 text-sm hover:bg-[#eef2ff] disabled:opacity-50"
           >{allSelected?"Deselect All":"Select All"}</button>
           <button type="button" onClick={download} disabled={loading||!filtered.length} className="rounded-xl border border-[#c7d2fe] bg-white px-3 py-2 text-sm hover:bg-[#eef2ff] disabled:opacity-50"
@@ -7262,7 +7262,7 @@ function QRpassDirectionBadge({
     <span
       className={`inline-flex min-w-10 items-center justify-center rounded-full border px-2.5 py-1 text-[11px] font-bold leading-4 transition-colors duration-150 ${colors}`}
     >
-      {value || "â€”"}
+      {value || "—"}
     </span>
   );
 }
@@ -7524,7 +7524,7 @@ function SecurityEntryExitLog() {
     dateString?: string | null
   ) {
     if (!dateString) {
-      return "â€”";
+      return "—";
     }
 
     const date = new Date(dateString);
@@ -7547,13 +7547,13 @@ function SecurityEntryExitLog() {
     dateString?: string | null
   ) {
     if (!dateString) {
-      return "â€”";
+      return "—";
     }
 
     const date = new Date(dateString);
 
     if (Number.isNaN(date.getTime())) {
-      return "â€”";
+      return "—";
     }
 
     return date.toLocaleTimeString(
@@ -7822,7 +7822,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
         const ownerId =
           incident.owner_id_number ??
           incident.item?.user?.username ??
-          "â€”";
+          "—";
 
         const carrierName =
           incident.carrier_name ??
@@ -7830,7 +7830,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
 
         const carrierId =
           incident.carrier_id_number ??
-          "â€”";
+          "—";
 
         const itemName =
           incident.item?.item_name ??
@@ -7840,7 +7840,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
         const serialNumber =
           incident.item?.serial_number ??
           incident.serial_number ??
-          "â€”";
+          "—";
 
         return (
           <tr
@@ -7870,7 +7870,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
             <td className="px-3 py-3">
               <div className="font-mono text-xs text-slate-700 dark:text-slate-200">
                 {incident.scanned_code ??
-                  "â€”"}
+                  "—"}
               </div>
 
               <div
@@ -7924,14 +7924,14 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
                 <QRpassDirectionBadge direction={incident.direction} />
               ) : (
                 <span className="text-slate-400 dark:text-slate-500">
-                  â€”
+                  —
                 </span>
               )}
             </td>
 
             {/* GATE */}
             <td className="px-3 py-3 text-sm text-slate-700 dark:text-slate-200 whitespace-nowrap">
-              {incident.gate ?? "â€”"}
+              {incident.gate ?? "—"}
             </td>
 
             {/* REPORTED BY */}
@@ -8098,11 +8098,11 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
                   <td className="px-3 py-3 text-sm whitespace-nowrap">{formatTime(date)}</td>
                   <td className="px-3 py-3"><div className="text-sm font-semibold">{(incident ? row.owner_name : undefined) ?? row.item?.user?.name ?? "Unknown"}</div><div className="text-xs text-muted-foreground">{(incident ? row.owner_id_number : undefined) ?? row.item?.user?.username ?? ""}</div></td>
                   <td className="px-3 py-3"><div className="text-sm font-semibold">{row.item?.item_name ?? row.item_name ?? "Unknown Item"}</div><div className="text-xs text-muted-foreground">{row.item?.serial_number ?? row.serial_number ?? ""}</div></td>
-                  <td className="px-3 py-3 font-mono text-xs">{row.qr_code ?? row.scanned_code ?? "â€”"}</td>
-                  <td className="px-3 py-3 text-sm">{row.gate ?? "â€”"}</td>
-                  <td className="px-3 py-3">{row.direction ? <QRpassDirectionBadge direction={row.direction}/> : "â€”"}</td>
+                  <td className="px-3 py-3 font-mono text-xs">{row.qr_code ?? row.scanned_code ?? "—"}</td>
+                  <td className="px-3 py-3 text-sm">{row.gate ?? "—"}</td>
+                  <td className="px-3 py-3">{row.direction ? <QRpassDirectionBadge direction={row.direction}/> : "—"}</td>
                   <td className="px-3 py-3"><span className={"inline-flex rounded-full px-2.5 py-1 text-xs font-semibold "+(kind==="flagged"?"bg-red-100 text-red-700":resolved?"bg-blue-100 text-blue-700":"bg-green-100 text-green-700")}>{status}</span></td>
-                  <td className="px-3 py-3 text-sm">{(incident ? row.reporter?.name : row.scanner?.name) ?? "â€”"}</td>
+                  <td className="px-3 py-3 text-sm">{(incident ? row.reporter?.name : row.scanner?.name) ?? "—"}</td>
                   <td className="px-3 py-3"><div className="flex gap-2">{incident ? <><button type="button" onClick={()=>setSelectedIncident(row)} className="inline-flex h-9 items-center gap-1 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-primary hover:bg-muted"><Eye size={13}/>View</button>{!resolved && <button type="button" onClick={()=>openResolveIncident(row)} className="h-9 rounded-xl bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700">Resolve</button>}</> : <button type="button" onClick={()=>setSelectedVerifiedLog(row)} className="inline-flex h-9 items-center gap-1 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-primary hover:bg-muted"><Eye size={13}/>View</button>}</div></td>
                 </tr>;
               })}
@@ -8204,12 +8204,12 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
 
                     <td className="py-3 px-3 text-sm font-mono text-gray-700">
                       {log.qr_code ??
-                        "â€”"}
+                        "—"}
                     </td>
 
                     <td className="py-3 px-3 text-sm text-gray-700">
                       {log.gate ??
-                        "â€”"}
+                        "—"}
                     </td>
 
                     <td className="py-3 px-3">
@@ -8225,7 +8225,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
 
                     <td className="py-3 px-3 text-sm text-gray-700">
                       {log.scanner?.name ??
-                        "â€”"}
+                        "—"}
                     </td>
                     <td className="py-3 px-3"><button type="button" onClick={()=>setSelectedVerifiedLog(log)} className="inline-flex h-9 items-center gap-1 rounded-xl border border-border bg-card px-3 text-xs font-semibold text-primary hover:bg-muted"><Eye size={13}/>View</button></td>
                   </tr>
@@ -8380,7 +8380,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
               ["Scan Time",formatTime(selectedVerifiedLog.scanned_at)],
               ["Scanned By",selectedVerifiedLog.scanner?.name],
               ["Description",selectedVerifiedLog.item?.description]
-            ].map(([label,value])=><div key={label} className="min-w-0"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 break-words text-sm font-medium text-foreground">{value == null || value === "" ? "â€”" : String(value)}</p></div>)}</div>
+            ].map(([label,value])=><div key={label} className="min-w-0"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 break-words text-sm font-medium text-foreground">{value == null || value === "" ? "—" : String(value)}</p></div>)}</div>
           </div>
         </div>,document.body)}
       {selectedIncident && (
@@ -8497,7 +8497,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
                       <p className="mt-1 text-sm font-mono font-semibold text-slate-900 dark:text-slate-100">
                         {selectedIncident.item?.serial_number ??
                           selectedIncident.serial_number ??
-                          "â€”"}
+                          "—"}
                       </p>
                     </div>
 
@@ -8508,7 +8508,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
 
                       <p className="mt-1 text-sm font-mono font-semibold text-blue-700 dark:text-blue-200">
                         {selectedIncident.scanned_code ??
-                          "â€”"}
+                          "—"}
                       </p>
                     </div>
                   </div>
@@ -8542,7 +8542,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
                       <p className="mt-1 text-sm font-mono font-semibold text-slate-900 dark:text-slate-100">
                         {selectedIncident.owner_id_number ??
                           selectedIncident.item?.user?.username ??
-                          "â€”"}
+                          "—"}
                       </p>
                     </div>
                   </div>
@@ -8574,7 +8574,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
 
                       <p className="mt-1 text-sm font-mono font-semibold text-slate-900 dark:text-slate-100">
                         {selectedIncident.carrier_id_number ??
-                          "â€”"}
+                          "—"}
                       </p>
                     </div>
                   </div>
@@ -8603,7 +8603,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
 
                       <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
                         {selectedIncident.gate ??
-                          "â€”"}
+                          "—"}
                       </p>
                     </div>
 
@@ -8853,7 +8853,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
 
                   <p className="mt-1 font-mono text-sm font-semibold">
                     {resolvingIncident.scanned_code ??
-                      "â€”"}
+                      "—"}
                   </p>
                 </div>
 
@@ -9119,7 +9119,7 @@ function QRpassWriteReport(
       startY: 40,
       head: [columns],
       body: rows.map(row =>
-        columns.map(key => String(row[key] ?? "â€”"))
+        columns.map(key => String(row[key] ?? "—"))
       ),
       styles: { fontSize: 7, cellPadding: 2 },
       headStyles: {
@@ -9138,7 +9138,7 @@ function QRpassWriteReport(
   const safeRows = rows.map(row =>
     Object.fromEntries(
       Object.entries(row).map(([key, value]) => {
-        const text = String(value ?? "â€”");
+        const text = String(value ?? "—");
         return [
           key,
           /^[=+\-@]/.test(text) ? "'" + text : text,
@@ -9585,7 +9585,7 @@ function SecurityLostFound() {
       const removed = [...old.keys()].filter(id => !next.has(id));
       const notices: string[] = [];
       for (const row of added) notices.push("New report: " + (row.item_name || "Item"));
-      for (const row of changed) notices.push((row.item_name || "Item") + " â€” " + (String(row.status || "").toLowerCase() === "pending" ? "Pending verification (claim request or report update)." : "Report updated: " + (row.status || "Updated")));
+      for (const row of changed) notices.push((row.item_name || "Item") + " — " + (String(row.status || "").toLowerCase() === "pending" ? "Pending verification (claim request or report update)." : "Report updated: " + (row.status || "Updated")));
       if (removed.length) notices.push(removed.length + " report(s) removed from the registry.");
       if (notices.length) setLfLiveNotice(previous => [previous, ...notices].filter(Boolean).join("\n"));
     }
@@ -10895,7 +10895,7 @@ function SecurityLostFound() {
 
   function formatDate(value?: string | null) {
     if (!value) {
-      return "â€”";
+      return "—";
     }
 
     const date = new Date(value);
@@ -10949,7 +10949,7 @@ function SecurityLostFound() {
             <h3 className="text-lg font-bold mb-3">Verify Claim Request</h3>
             {qrpassClaimConfirm.claim_details ? <>
               <div className="rounded-xl border border-[#dbe3ef] bg-slate-50 p-3 space-y-3 mb-4"><h4 className="font-semibold">Claimant Information</h4>
-                {[["Full Name",qrpassClaimConfirm.claim_details.name],["ID Number",qrpassClaimConfirm.claim_details.username],["Contact Number",qrpassClaimConfirm.claim_details.contact_number],["Item",qrpassClaimConfirm.item_name],["Item Description",qrpassClaimConfirm.claim_details.item_description],["Identifying Features / Proof",qrpassClaimConfirm.claim_details.identifying_features],["Date Lost",qrpassClaimConfirm.claim_details.date_lost],["Location Lost",qrpassClaimConfirm.claim_details.location_lost]].map(([label,value])=><div key={label}><div className="text-xs text-slate-500">{label}</div><div className="text-sm break-words whitespace-pre-wrap">{value||"â€”"}</div></div>)}
+                {[["Full Name",qrpassClaimConfirm.claim_details.name],["ID Number",qrpassClaimConfirm.claim_details.username],["Contact Number",qrpassClaimConfirm.claim_details.contact_number],["Item",qrpassClaimConfirm.item_name],["Item Description",qrpassClaimConfirm.claim_details.item_description],["Identifying Features / Proof",qrpassClaimConfirm.claim_details.identifying_features],["Date Lost",qrpassClaimConfirm.claim_details.date_lost],["Location Lost",qrpassClaimConfirm.claim_details.location_lost]].map(([label,value])=><div key={label}><div className="text-xs text-slate-500">{label}</div><div className="text-sm break-words whitespace-pre-wrap">{value||"—"}</div></div>)}
               </div>
               <h4 className="font-semibold mb-2">Verification Checklist</h4>
               {([['id_verified','School ID matches claimant information.'],['description_verified','Item description matches the actual item.'],['proof_verified','Proof of ownership has been verified.']] as const).map(([key,label])=><label key={key} className="flex items-start gap-2 mb-3 text-sm"><input type="checkbox" checked={claimChecks[key]} onChange={e=>setClaimChecks(v=>({...v,[key]:e.target.checked}))}/><span>{label}</span></label>)}
@@ -11245,8 +11245,8 @@ function SecurityLostFound() {
                           <h3 className="text-base font-semibold text-foreground">{item.item_name}</h3>
                           <span className={`rounded-full px-2 py-1 text-xs font-medium ${getStatusClass(status)}`}>{status}</span>
                         </div>
-                        <p className="text-sm text-muted-foreground break-words">{[item.brand_model,item.color,item.category].filter(Boolean).join(" Â· ")}</p>
-                        <p className="text-sm text-muted-foreground break-words">{[isLostReport ? item.location_lost : item.location_found,formatDate(isLostReport ? item.date_lost : item.date_found)].filter(Boolean).join(" Â· ")}</p>
+                        <p className="text-sm text-muted-foreground break-words">{[item.brand_model,item.color,item.category].filter(Boolean).join(" · ")}</p>
+                        <p className="text-sm text-muted-foreground break-words">{[isLostReport ? item.location_lost : item.location_found,formatDate(isLostReport ? item.date_lost : item.date_found)].filter(Boolean).join(" · ")}</p>
                         {csuViewDetailsId === String(item.id) && (
                           <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4" onClick={() => setCsuViewDetailsId(null)}>
                             <style>{`/* QRPASS_LF_SINGLE_SCROLL_V1 */
@@ -11299,7 +11299,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                               Category
                             </p>
                             <p className="font-medium text-foreground">
-                              {item.category || "â€”"}
+                              {item.category || "—"}
                             </p>
                           </div>
 
@@ -11308,7 +11308,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                               Brand / Model
                             </p>
                             <p className="font-medium text-foreground">
-                              {item.brand_model || "â€”"}
+                              {item.brand_model || "—"}
                             </p>
                           </div>
 
@@ -11317,7 +11317,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                               Color
                             </p>
                             <p className="font-medium text-foreground">
-                              {item.color || "â€”"}
+                              {item.color || "—"}
                             </p>
                           </div>
 
@@ -11330,7 +11330,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                             <p className="font-medium text-foreground">
                               {(isLostReport
                                 ? item.location_lost
-                                : item.location_found) || "â€”"}
+                                : item.location_found) || "—"}
                             </p>
                           </div>
 
@@ -11430,7 +11430,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                                   </p>
                                 )}
                                 <p className="mt-2 text-xs text-green-700 dark:text-emerald-300">
-                                  Turnover location: {item.location_found || "â€”"}
+                                  Turnover location: {item.location_found || "—"}
                                 </p>
                                 <p className="text-xs text-green-700 dark:text-emerald-300">
                                   Turned over: {formatDate(item.date_found)}
@@ -11447,7 +11447,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                           <p className="mt-0.5 text-sm font-medium text-foreground">
                             {item.processor?.name ||
                               item.reporter?.name ||
-                              "â€”"}
+                              "—"}
                           </p>
                         </div>
 
@@ -12587,7 +12587,7 @@ function qrpassPCOHasFieldV113(value: unknown): boolean {
   if (value === null || value === undefined) return false;
   const text = String(value).trim();
   if (!text) return false;
-  return !["n/a", "na", "not provided", "null", "undefined", "â€”", "-"].includes(text.toLowerCase());
+  return !["n/a", "na", "not provided", "null", "undefined", "—", "-"].includes(text.toLowerCase());
 }
 
 function qrpassPCOSpecRowsV113(item: any): Array<{ label: string; value: string }> {
@@ -12744,8 +12744,8 @@ function PCOPermitRequests() {
     });
   const pendingResults = sortRequests(pending);
 
-  // QRPASS_PCO_STUDENT_INFO_TIME_V102 â€” keep the main list compact; show full student contact in the popup.
-  // QRPASS_PCO_ACADEMIC_COLUMNS_V103 â€” show missing academic details explicitly instead of hiding the row.
+  // QRPASS_PCO_STUDENT_INFO_TIME_V102 — keep the main list compact; show full student contact in the popup.
+  // QRPASS_PCO_ACADEMIC_COLUMNS_V103 — show missing academic details explicitly instead of hiding the row.
   const collegeV103 = (user: any) => {
     const level = String(user?.year_level ?? "").trim();
     if (level.toLowerCase() === "senior high school") return "N/A (Senior High)";
@@ -12753,9 +12753,9 @@ function PCOPermitRequests() {
   };
   const yearV103 = (user: any) => String(user?.year_level ?? "").trim() || "Not provided";
   const filedAtV102 = (value: any, part: "date" | "time") => {
-    if (!value) return "â€”";
+    if (!value) return "—";
     const dt = new Date(value);
-    if (Number.isNaN(dt.getTime())) return "â€”";
+    if (Number.isNaN(dt.getTime())) return "—";
     if (part === "date") return dt.toLocaleDateString("en-PH", {
       timeZone: "Asia/Manila", year: "numeric", month: "short", day: "numeric",
     });
@@ -12828,7 +12828,7 @@ function PCOPermitRequests() {
                   <dt className="text-muted-foreground">Student</dt>
                   <dd className="mt-1 break-words font-semibold text-foreground">{item.user?.name || "Unknown"}</dd>
                 </div>
-                <div className="min-w-0"><dt className="text-muted-foreground">User ID</dt><dd className="mt-1 break-words font-medium">{item.user?.username || "â€”"}</dd></div>
+                <div className="min-w-0"><dt className="text-muted-foreground">User ID</dt><dd className="mt-1 break-words font-medium">{item.user?.username || "—"}</dd></div>
                 <div className="min-w-0">
                   <dt className="text-muted-foreground">Department</dt>
                   <dd className="mt-1 break-words font-medium">{collegeV103(item.user)}</dd>
@@ -12919,7 +12919,7 @@ function PCOPermitRequests() {
                     </td>
 
                     <td className="py-3 px-3 text-center text-xs font-mono text-muted-foreground">
-                      {item.user?.username ?? "â€”"}
+                      {item.user?.username ?? "—"}
                     </td>
 
                     <td className="py-3 px-3 text-center text-xs text-muted-foreground break-words">
@@ -13365,10 +13365,10 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
               </div>
               <dl className="grid min-w-0 grid-cols-2 gap-3 text-xs">
                 <div className="min-w-0"><dt className="text-muted-foreground">Owner</dt><dd className="mt-1 break-words font-medium">{item.user?.name || "Unknown"}</dd></div>
-                <div className="min-w-0"><dt className="text-muted-foreground">Owner ID</dt><dd className="mt-1 break-all font-mono">{item.user?.username || "â€”"}</dd></div>
-                <div className="min-w-0"><dt className="text-muted-foreground">Category</dt><dd className="mt-1 break-words">{item.item_type || "â€”"}</dd></div>
-                <div className="min-w-0"><dt className="text-muted-foreground">Registered</dt><dd className="mt-1">{item.created_at ? new Date(item.created_at).toLocaleDateString("en-PH", {month:"short",day:"numeric",year:"numeric"}) : "â€”"}</dd></div>
-                <div className="min-w-0"><dt className="text-muted-foreground">Serial number</dt><dd className="mt-1 break-all font-mono">{item.serial_number || "â€”"}</dd></div>
+                <div className="min-w-0"><dt className="text-muted-foreground">Owner ID</dt><dd className="mt-1 break-all font-mono">{item.user?.username || "—"}</dd></div>
+                <div className="min-w-0"><dt className="text-muted-foreground">Category</dt><dd className="mt-1 break-words">{item.item_type || "—"}</dd></div>
+                <div className="min-w-0"><dt className="text-muted-foreground">Registered</dt><dd className="mt-1">{item.created_at ? new Date(item.created_at).toLocaleDateString("en-PH", {month:"short",day:"numeric",year:"numeric"}) : "—"}</dd></div>
+                <div className="min-w-0"><dt className="text-muted-foreground">Serial number</dt><dd className="mt-1 break-all font-mono">{item.serial_number || "—"}</dd></div>
                 <div className="min-w-0"><dt className="text-muted-foreground">QR ID</dt><dd className="mt-1 break-all font-mono text-primary">{item.qr_code || "Not issued"}</dd></div>
               </dl>
               <button type="button" onClick={() => setSelectedItem(item)}
@@ -13432,7 +13432,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
 
                     {/* OWNER ID */}
                     <td className="py-3 px-3 text-xs font-mono text-muted-foreground whitespace-nowrap">
-                      {item.user?.username ?? "â€”"}
+                      {item.user?.username ?? "—"}
                     </td>
 
                     {/* ITEM */}
@@ -13447,7 +13447,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
 
                     {/* BRAND / MODEL */}
                     <td className="py-3 px-3 text-xs text-muted-foreground whitespace-nowrap">
-                      {item.brand_model || "â€”"}
+                      {item.brand_model || "—"}
                     </td>
 
                     {/* SERIAL NUMBER */}
@@ -13551,7 +13551,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
                                           Owner ID
                                         </p>
                                         <p className="mt-1 font-mono text-sm text-foreground">
-                                          {selectedItem.user?.username ?? "â€”"}
+                                          {selectedItem.user?.username ?? "—"}
                                         </p>
                                       </div>
 
@@ -13560,7 +13560,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
                                           Item Name
                                         </p>
                                         <p className="mt-1 text-sm font-normal text-foreground">
-                                          {selectedItem.item_name || "â€”"}
+                                          {selectedItem.item_name || "—"}
                                         </p>
                                       </div>
 
@@ -13569,7 +13569,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
                                           Item Type
                                         </p>
                                         <p className="mt-1 text-sm text-foreground">
-                                          {selectedItem.item_type || "â€”"}
+                                          {selectedItem.item_type || "—"}
                                         </p>
                                       </div>
 
@@ -13679,7 +13679,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
                                           Purpose / Reason for Bringing
                                         </p>
                                         <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">
-                                          {selectedItem.purpose || "â€”"}
+                                          {selectedItem.purpose || "—"}
                                         </p>
                                       </div>
 
@@ -13803,7 +13803,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
                                                 hour: "numeric",
                                                 minute: "2-digit",
                                               })
-                                            : "â€”"}
+                                            : "—"}
                                         </p>
                                       </div>
 
@@ -14202,13 +14202,13 @@ function PCONotifications() {
     dateString: string
   ) {
     if (!dateString) {
-      return "â€”";
+      return "—";
     }
 
     const date = new Date(dateString);
 
     if (Number.isNaN(date.getTime())) {
-      return "â€”";
+      return "—";
     }
 
     return date.toLocaleString([], {
@@ -14520,24 +14520,24 @@ function AdminRecords({ embedded = false, selectedType = "All", sharedPeriod = "
   }, []);
 
   function formatDate(dateString: string) {
-    if (!dateString) return "â€”";
+    if (!dateString) return "—";
 
     const date = new Date(dateString);
 
     if (Number.isNaN(date.getTime())) {
-      return "â€”";
+      return "—";
     }
 
     return date.toLocaleDateString();
   }
 
   function formatTime(dateString: string) {
-    if (!dateString) return "â€”";
+    if (!dateString) return "—";
 
     const date = new Date(dateString);
 
     if (Number.isNaN(date.getTime())) {
-      return "â€”";
+      return "—";
     }
 
     return date.toLocaleTimeString([], {
@@ -14743,7 +14743,7 @@ function AdminRecords({ embedded = false, selectedType = "All", sharedPeriod = "
 
       {/* SUMMARY */}
 
-      {/* System transaction types â€” same compact filter tabs as audit activity. */}
+      {/* System transaction types — same compact filter tabs as audit activity. */}
       <div className="rounded-xl border border-[#cfd8e6] bg-white px-4 py-3 flex flex-wrap items-center gap-2">
         {recordTypes.map(type => (
           <button
@@ -14898,7 +14898,7 @@ function AdminRecords({ embedded = false, selectedType = "All", sharedPeriod = "
                       <td className="py-3 px-3">
                         <p className="text-xs font-semibold text-foreground">
                           {record.title ??
-                            "â€”"}
+                            "—"}
                         </p>
 
                         {record.user_id && (
@@ -14913,13 +14913,13 @@ function AdminRecords({ embedded = false, selectedType = "All", sharedPeriod = "
                       <td className="py-3 px-3">
                         <p className="text-xs text-foreground max-w-[330px]">
                           {record.description ??
-                            "â€”"}
+                            "—"}
                         </p>
                       </td>
 
                       <td className="py-3 px-3 text-xs text-foreground">
                         {record.user_name ??
-                          "â€”"}
+                          "—"}
                       </td>
 
                       <td className="py-3 px-3">
@@ -15029,7 +15029,7 @@ async function downloadQrScanActivityExcel() {
             ).toLocaleDateString(
               "en-PH"
             )
-          : "â€”",
+          : "—",
 
         Time: log.scanned_at
           ? new Date(
@@ -15041,10 +15041,10 @@ async function downloadQrScanActivityExcel() {
                 minute: "2-digit",
               }
             )
-          : "â€”",
+          : "—",
 
         "QR ID":
-          log.qr_code ?? "â€”",
+          log.qr_code ?? "—",
 
         Item:
           log.item?.item_name ??
@@ -15052,11 +15052,11 @@ async function downloadQrScanActivityExcel() {
 
         Type:
           log.item?.item_type ??
-          "â€”",
+          "—",
 
         "Serial Number":
           log.item?.serial_number ??
-          "â€”",
+          "—",
 
         Owner:
           log.item?.user?.name ??
@@ -15064,24 +15064,24 @@ async function downloadQrScanActivityExcel() {
 
         "Owner ID":
           log.item?.user?.username ??
-          "â€”",
+          "—",
 
         Gate:
-          log.gate ?? "â€”",
+          log.gate ?? "—",
 
         Direction:
-          log.direction ?? "â€”",
+          log.direction ?? "—",
 
         Result:
-          log.result ?? "â€”",
+          log.result ?? "—",
 
         "Scanned By":
           log.scanner?.name ??
-          "â€”",
+          "—",
 
         "Scanner ID":
           log.scanner?.username ??
-          "â€”",
+          "—",
       })
     );
 
@@ -15223,9 +15223,9 @@ function SysAdminLostFound() {
   }, []);
 
   function formattedDate(value: string | null | undefined) {
-    if (!value) return "â€”";
+    if (!value) return "—";
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? "â€”" : date.toLocaleString("en-PH", {dateStyle:"medium", timeStyle:"short"});
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("en-PH", {dateStyle:"medium", timeStyle:"short"});
   }
   function csvCell(value: unknown) {
     return `"${String(value ?? "").replace(/"/g, '""')}"`;
@@ -15355,11 +15355,11 @@ function SysAdminLostFound() {
               {loading ? <QrpassTableSkeletonV2 label="Loading records..." columns={7} /> : filtered.length===0 ? <tr><td colSpan={7} className="py-12 text-center text-slate-500"><div className="qrpass-empty-state-v3"><BookOpen size={26} aria-hidden="true" /><strong>{/* QRPASS_LOST_FOUND_EMPTY_V201 */}No Lost & Found Records Yet</strong></div></td></tr> : filtered.map(item => (
                 <tr key={item.id} className="hover:bg-blue-50/40">
                   <td className="px-4 py-3"><p className="font-semibold text-slate-800">{item.item_name ?? "Unnamed Item"}</p><p className="text-xs text-slate-500">{item.category ?? "Other"}</p></td>
-                  <td className="px-4 py-3 capitalize">{item.report_type ?? "â€”"}</td>
-                  <td className="px-4 py-3">{item.reporter?.name ?? "â€”"}</td>
-                  <td className="px-4 py-3">{item.location_found ?? item.location_lost ?? "â€”"}</td>
+                  <td className="px-4 py-3 capitalize">{item.report_type ?? "—"}</td>
+                  <td className="px-4 py-3">{item.reporter?.name ?? "—"}</td>
+                  <td className="px-4 py-3">{item.location_found ?? item.location_lost ?? "—"}</td>
                   <td className="px-4 py-3"><span className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold ${statusClass(String(item.status ?? ""))}`}>{item.status ?? "Unknown"}</span></td>
-                  <td className="px-4 py-3">{tab === "recovered" ? (item.claimant?.name ?? "â€”") : formattedDate(item.created_at ?? item.reported_at)}</td>
+                  <td className="px-4 py-3">{tab === "recovered" ? (item.claimant?.name ?? "—") : formattedDate(item.created_at ?? item.reported_at)}</td>
                   <td className="px-4 py-3"><button type="button" onClick={()=>setSelectedItem(item)} className="text-blue-800 font-semibold hover:underline">View</button></td>
                 </tr>
               ))}
@@ -15379,7 +15379,7 @@ function SysAdminLostFound() {
               ["Found at",selectedItem.location_found],["Last seen at",selectedItem.location_lost],
               ["Reported at",formattedDate(selectedItem.created_at ?? selectedItem.reported_at)],
               ["Claimed at",formattedDate(selectedItem.claimed_at)],
-            ] as [string, any][]).map(([label,value]) => <div key={label}><p className="text-xs text-slate-500">{label}</p><p className="font-medium break-words">{value ?? "â€”"}</p></div>)}
+            ] as [string, any][]).map(([label,value]) => <div key={label}><p className="text-xs text-slate-500">{label}</p><p className="font-medium break-words">{value ?? "—"}</p></div>)}
           </div>
           {selectedItem.description && <div><p className="text-xs font-semibold text-slate-600">Description</p><p className="whitespace-pre-wrap text-sm mt-1">{selectedItem.description}</p></div>}
           {selectedItem.photo_url && <img src={qrpassSecureImageUrl(selectedItem.photo_url)} alt="Reported item" className="max-h-52 rounded-lg border object-contain" />}
@@ -15391,8 +15391,8 @@ function SysAdminLostFound() {
   );
 }
 
-// QRPASS_ROLE_REPORT_MANAGER_V17 â€” consistent Manage Users layout, selected role/report context.
-// QRPASS_SYSADMIN_MANAGERS_V19 â€” shared report manager toolbar and logs alignment.
+// QRPASS_ROLE_REPORT_MANAGER_V17 — consistent Manage Users layout, selected role/report context.
+// QRPASS_SYSADMIN_MANAGERS_V19 — shared report manager toolbar and logs alignment.
 type QrpassReportRoleV16 = "student" | "security" | "pco" | "sysadmin";
 type QrpassReportCategoryV16 = "registration" | "scan" | "entryexit" | "incidents" | "lostfound";
 function QrpassRoleReportManagerV16({ role, category, onClose }: { role: QrpassReportRoleV16; category: QrpassReportCategoryV16; onClose: () => void }) {
@@ -15463,7 +15463,7 @@ function QrpassRoleReportManagerV16({ role, category, onClose }: { role: QrpassR
   const selectedVisible = filtered.filter((r: any, i: number) => chosen.includes(String(r.id ?? `${kind}-${i}`)));
   const allSelected = filtered.length > 0 && selectedVisible.length === filtered.length;
   function label(r: any) { return String(r.item_name ?? r.item?.item_name ?? r.title ?? r.description ?? r.qr_code ?? r.action ?? `Record #${r.id}`); }
-  function date(r: any) { return String(r.scanned_at ?? r.reported_at ?? r.registered_at ?? r.created_at ?? "â€”"); }
+  function date(r: any) { return String(r.scanned_at ?? r.reported_at ?? r.registered_at ?? r.created_at ?? "—"); }
   function exportExcel() {
     const selected = selectedVisible.length ? selectedVisible : filtered;
     const records = selected.map((r: any) => ({
@@ -15475,7 +15475,7 @@ function QrpassRoleReportManagerV16({ role, category, onClose }: { role: QrpassR
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(records), "Records");
     XLSX.writeFile(book, `QRPass-${role}-${kind}-${view}.xlsx`);
   }
-  // QRPASS_MANAGE_DELETE_UNIFORM_V191 â€” confirmation before destructive backend action.
+  // QRPASS_MANAGE_DELETE_UNIFORM_V191 — confirmation before destructive backend action.
   const deleteChosenV191 = async () => {
     if(!canArchive || !module || !chosen.length || busy)return;
     if (!deleteReportsOpenV194) { setDeleteReportsOpenV194(true); return; }
@@ -15566,11 +15566,11 @@ function QrpassRoleReportManagerV16({ role, category, onClose }: { role: QrpassR
         {busy && !rows.length ? <p className="p-6 text-center"><QrpassLoadingSkeletonV1 label="Loading records..." /></p> : !filtered.length ? <p className="p-6 text-center font-semibold">No matching records.</p> : <table className="w-full text-left text-sm"><thead><tr className="bg-slate-50 dark:bg-[#182945]"><th className="p-3">Select</th><th className="p-3">Record</th><th className="p-3">Status</th><th className="p-3">Date</th></tr></thead><tbody>{filtered.map((r: any, i: number) => {
           const key = String(r.id ?? `${kind}-${i}`); const checked = chosen.includes(key);
           return <tr key={key} tabIndex={0} aria-selected={checked} onClick={() => setChosen(prev => checked ? prev.filter(id => id !== key) : [...prev,key])} onKeyDown={e => {if(e.key === "Enter" || e.key === " "){e.preventDefault();setChosen(prev => checked ? prev.filter(id => id !== key) : [...prev,key]);}}} className={`cursor-pointer border-t transition hover:bg-[#eef2ff] hover:text-[#17336d] ${checked ? "bg-[#eef2ff] dark:text-[#17336d]" : ""}`}>
-            <td className="p-3"><input type="checkbox" checked={checked} readOnly aria-label={`Select ${label(r)}`} /></td><td className="p-3">{label(r)}</td><td className="p-3">{String(r.status ?? r.result ?? "â€”")}</td><td className="p-3">{date(r)}</td>
+            <td className="p-3"><input type="checkbox" checked={checked} readOnly aria-label={`Select ${label(r)}`} /></td><td className="p-3">{label(r)}</td><td className="p-3">{String(r.status ?? r.result ?? "—")}</td><td className="p-3">{date(r)}</td>
           </tr>;
         })}</tbody></table>}
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-2"><span className="mr-auto text-xs text-slate-500 dark:text-slate-300">{chosen.length} selected Â· {filtered.length} shown</span><button type="button" onClick={() => setChosen(allSelected ? [] : filtered.map((r:any,i:number)=>String(r.id ?? `${kind}-${i}`)))} className="rounded-xl border px-3 py-2 hover:bg-[#eef2ff] dark:hover:text-[#17336d]"
+      <div className="mt-4 flex flex-wrap items-center gap-2"><span className="mr-auto text-xs text-slate-500 dark:text-slate-300">{chosen.length} selected · {filtered.length} shown</span><button type="button" onClick={() => setChosen(allSelected ? [] : filtered.map((r:any,i:number)=>String(r.id ?? `${kind}-${i}`)))} className="rounded-xl border px-3 py-2 hover:bg-[#eef2ff] dark:hover:text-[#17336d]"
           >{allSelected ? "Deselect All" : "Select All"}</button><button type="button" onClick={exportExcel} disabled={!filtered.length} className="rounded-xl border px-3 py-2 hover:bg-[#eef2ff] dark:hover:text-[#17336d]"
           >Download</button>{canArchive && <button type="button" disabled={busy || !chosen.length} onClick={() => void change(view === "active" ? "archive" : "restore")} className="inline-flex h-11 min-w-[96px] items-center justify-center rounded-xl border border-[#cbd5e1] bg-white px-4 text-sm font-medium text-[#17336d] hover:bg-[#eef2ff] disabled:opacity-50">{view === "active" ? "Archive" : "Restore"}</button>}
       <button type="button" disabled={!canArchive || busy || !chosen.length}
@@ -15608,7 +15608,7 @@ function QRPassSysadminLiveReportsV216() {
   const aliveRef = React.useRef(true);
   const busyRef = React.useRef(false);
   const rowsRef = React.useRef<QRPassLiveRowV216[]>([]);
-  const str = (x:any) => x == null || x === "" ? "â€”" : String(x);
+  const str = (x:any) => x == null || x === "" ? "—" : String(x);
   const arrays = (response:any, keys:string[]) => {
     if(Array.isArray(response)) return response;
     for(const key of keys) if(Array.isArray(response?.[key])) return response[key];
@@ -15735,7 +15735,7 @@ function QRPassSysadminLiveReportsV216() {
         <PageHeader title="Reports & Analytics" subtitle="Campus-wide system monitoring and reports."/>
         <span className="inline-flex items-center gap-2 rounded-full border border-[#c9d8ef] bg-white px-3 py-2 text-xs text-[#17336d] dark:border-[#3b587c] dark:bg-[#152743] dark:text-[#deebff]">
           <span className="h-2 w-2 rounded-full bg-green-500"/>
-          Auto-sync Â· 5 sec{syncing?" Â· Syncingâ€¦":""}
+          Auto-sync · 5 sec{syncing?" · Syncingâ€¦":""}
         </span>
       </div>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -15753,8 +15753,8 @@ function QRPassSysadminLiveReportsV216() {
       <section className="min-w-0 rounded-2xl border border-[#dce3ee] bg-white p-4 shadow-sm dark:border-[#365172] dark:bg-[#101e34]">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div><h3 className="text-sm font-bold text-[#17336d] dark:text-white">System Activity Overview</h3>
-          <p className="mt-1 text-xs text-[#64748b] dark:text-[#b4c6e0]">Registered items and QR scans Â· last 7 days</p></div>
-          <div className="flex gap-3 text-xs text-[#64748b] dark:text-[#b4c6e0]"><span>Ã¢â€”Â Registrations</span><span>Ã¢â€”Â QR Scans</span></div>
+          <p className="mt-1 text-xs text-[#64748b] dark:text-[#b4c6e0]">Registered items and QR scans · last 7 days</p></div>
+          <div className="flex gap-3 text-xs text-[#64748b] dark:text-[#b4c6e0]"><span>Ã¢—Â Registrations</span><span>Ã¢—Â QR Scans</span></div>
         </div>
         <div className="mt-4 w-full overflow-x-auto">
           <svg viewBox="0 0 510 165" className="h-auto min-w-[330px] w-full" role="img" aria-label="Seven-day item registrations and QR scan trends">
@@ -15800,7 +15800,7 @@ function QRPassSysadminLiveReportsV216() {
               filtered.map(r=><tr key={r.id} className="text-[#334155] hover:bg-[#f3f7ff] dark:text-[#e2ecfb] dark:hover:bg-[#213957]">
                 <td className="px-4 py-3 font-semibold">{r.name}</td><td className="px-4 py-3">{r.type}</td>
                 <td className="px-4 py-3">{r.owner}</td><td className="px-4 py-3">{r.status}</td>
-                <td className="px-4 py-3 whitespace-nowrap">{r.date==="â€”"?"â€”":new Date(r.date).toLocaleString("en-PH")}</td>
+                <td className="px-4 py-3 whitespace-nowrap">{r.date==="—"?"—":new Date(r.date).toLocaleString("en-PH")}</td>
                 <td className="px-4 py-3"><button type="button" onClick={()=>setSelected(r)} className="rounded-lg border border-[#d1def4] bg-white px-3 py-1.5 text-xs font-semibold text-[#17336d] hover:bg-[#eef2ff] dark:border-[#52729b] dark:bg-[#1a3254] dark:text-white">View</button></td>
               </tr>)}
             </tbody>
@@ -15808,13 +15808,13 @@ function QRPassSysadminLiveReportsV216() {
         </div>
         <div className="border-t border-[#e5ebf4] px-4 py-3 text-xs text-[#64748b] dark:border-[#304966] dark:text-[#b4c6e0]">
           Showing {filtered.length} of {rows.length} records
-          {lastSynced?" Â· Last checked "+lastSynced.toLocaleTimeString("en-PH"):""}
+          {lastSynced?" · Last checked "+lastSynced.toLocaleTimeString("en-PH"):""}
         </div>
       </section>
       {selected&&<div className="fixed inset-0 z-[300] flex items-center justify-center bg-black/60 p-3" onClick={()=>setSelected(null)}>
         <div role="dialog" aria-modal="true" aria-label="Record details" className="w-full max-w-xl max-h-[85dvh] overflow-y-auto rounded-2xl border border-[#c9d8ec] bg-white p-5 text-[#17336d] shadow-2xl dark:border-[#415f83] dark:bg-[#101e34] dark:text-white" onClick={e=>e.stopPropagation()}>
           <div className="flex items-center justify-between gap-3"><h3 className="font-bold">Record Details</h3><button type="button" aria-label="Close" onClick={()=>setSelected(null)}><X size={20}/></button></div>
-          <p className="mt-3 text-sm font-medium">{selected.name} Â· {selected.type}</p>
+          <p className="mt-3 text-sm font-medium">{selected.name} · {selected.type}</p>
           <pre className="mt-3 whitespace-pre-wrap break-words rounded-xl bg-[#f3f6fc] p-3 text-xs text-[#334155] dark:bg-[#1a2b46] dark:text-[#dce6f5]">{selected.details}</pre>
           <button data-qrpass-close-style="true" type="button" onClick={()=>setSelected(null)} className="mt-3 rounded-xl border px-4 py-2 text-sm font-semibold">Close</button>
         </div>
@@ -15967,24 +15967,24 @@ function AdminAnalyticsLegacyV216() {
     reportData?.recent_incidents ?? [];
 
   function formatDate(dateString: string) {
-    if (!dateString) return "â€”";
+    if (!dateString) return "—";
 
     const date = new Date(dateString);
 
     if (Number.isNaN(date.getTime())) {
-      return "â€”";
+      return "—";
     }
 
     return date.toLocaleDateString();
   }
 
   function formatTime(dateString: string) {
-    if (!dateString) return "â€”";
+    if (!dateString) return "—";
 
     const date = new Date(dateString);
 
     if (Number.isNaN(date.getTime())) {
-      return "â€”";
+      return "—";
     }
 
     return date.toLocaleTimeString([], {
@@ -16159,23 +16159,23 @@ function AdminAnalyticsLegacyV216() {
               "Unknown",
 
             log.item?.user?.username ??
-              "â€”",
+              "—",
 
             log.item?.item_name ??
               "Unknown Item",
 
             log.item?.serial_number ??
-              "â€”",
+              "—",
 
-            log.qr_code ?? "â€”",
+            log.qr_code ?? "—",
 
-            log.gate ?? "â€”",
+            log.gate ?? "—",
 
-            log.direction ?? "â€”",
+            log.direction ?? "—",
 
-            log.result ?? "â€”",
+            log.result ?? "—",
 
-            log.scanner?.name ?? "â€”",
+            log.scanner?.name ?? "—",
           ];
         });
 
@@ -16360,28 +16360,28 @@ function AdminAnalyticsLegacyV216() {
                 "Unknown",
 
               item.user?.username ??
-                "â€”",
+                "—",
 
               item.item_name ??
-                "â€”",
+                "—",
 
               item.item_type ??
-                "â€”",
+                "—",
 
               item.brand_model ??
-                "â€”",
+                "—",
 
               item.serial_number ??
-                "â€”",
+                "—",
 
               item.color ??
-                "â€”",
+                "—",
 
               item.qr_code ??
                 "Not issued",
 
               item.status ??
-                "â€”",
+                "—",
             ];
           }
         );
@@ -16757,7 +16757,7 @@ async function downloadGateEntryExitPDF() {
             ? scanDate.toLocaleDateString(
                 "en-PH"
               )
-            : "â€”",
+            : "—",
 
           scanDate &&
           !Number.isNaN(
@@ -16770,31 +16770,31 @@ async function downloadGateEntryExitPDF() {
                   minute: "2-digit",
                 }
               )
-            : "â€”",
+            : "—",
 
-          log.qr_code ?? "â€”",
+          log.qr_code ?? "—",
 
           log.item?.item_name ??
             "Unknown Item",
 
-          log.item?.item_type ?? "â€”",
+          log.item?.item_type ?? "—",
 
           log.item?.serial_number ??
-            "â€”",
+            "—",
 
           log.item?.user?.name ??
             "Unknown",
 
           log.item?.user?.username ??
-            "â€”",
+            "—",
 
-          log.gate ?? "â€”",
+          log.gate ?? "—",
 
-          log.direction ?? "â€”",
+          log.direction ?? "—",
 
-          log.result ?? "â€”",
+          log.result ?? "—",
 
-          log.scanner?.name ?? "â€”",
+          log.scanner?.name ?? "—",
         ];
       }
     );
@@ -16881,18 +16881,18 @@ async function downloadGateEntryExitPDF() {
       doc.setFontSize(17);
       doc.text(`QRPass ${period.toUpperCase()} ${source === "scan" ? "QR Scan Report" : "Item Registration Report"}`, 14, 18);
       doc.setFontSize(10);
-      doc.text("University of Cebu â€” Main Campus",14,25);
+      doc.text("University of Cebu — Main Campus",14,25);
       doc.text(`Period: ${from.toLocaleDateString("en-PH")} to ${new Date(to.getTime()-1).toLocaleDateString("en-PH")} | Records: ${rows.length}`,14,32);
       const head = source === "scan" ?
         ["Date/Time","Item","Owner","QR Code","Gate","Direction","Result","Scanned By"] :
         ["Date Registered","Item","Owner","Type","Brand / Model","Serial No.","Status"];
       const body = rows.map((r:any) => source === "scan" ? [
-        new Date(r.scanned_at).toLocaleString("en-PH"), r.item?.item_name ?? "â€”",
-        r.item?.user?.name ?? "â€”", r.qr_code ?? "â€”", r.gate ?? "â€”",
-        r.direction ?? "â€”", r.result ?? "â€”", r.scanner?.name ?? "â€”",
+        new Date(r.scanned_at).toLocaleString("en-PH"), r.item?.item_name ?? "—",
+        r.item?.user?.name ?? "—", r.qr_code ?? "—", r.gate ?? "—",
+        r.direction ?? "—", r.result ?? "—", r.scanner?.name ?? "—",
       ] : [
-        new Date(r.created_at).toLocaleString("en-PH"),r.item_name ?? "â€”",
-        r.user?.name ?? "â€”",r.item_type ?? "â€”",r.brand_model ?? "â€”",r.serial_number ?? "â€”",r.status ?? "â€”",
+        new Date(r.created_at).toLocaleString("en-PH"),r.item_name ?? "—",
+        r.user?.name ?? "—",r.item_type ?? "—",r.brand_model ?? "—",r.serial_number ?? "—",r.status ?? "—",
       ]);
       autoTable(doc,{startY:40,head:[head],body,styles:{fontSize:8,cellPadding:2},headStyles:{fillColor:[26,58,123]},alternateRowStyles:{fillColor:[245,247,250]}});
       const name=`QRPass-${source}-${period}-${from.toISOString().slice(0,10)}.pdf`;
@@ -16975,8 +16975,8 @@ async function downloadGateEntryExitPDF() {
         alert(`No matching records for ${range.label}.`);
         return;
       }
-      const str = (v: any) => v === null || v === undefined || v === "" ? "â€”" : String(v);
-      const dt = (v: any) => v ? new Date(v).toLocaleString("en-PH") : "â€”";
+      const str = (v: any) => v === null || v === undefined || v === "" ? "—" : String(v);
+      const dt = (v: any) => v ? new Date(v).toLocaleString("en-PH") : "—";
       let headers: string[] = [];
       let rows: string[][] = [];
       if (kind === "registration") {
@@ -17262,7 +17262,7 @@ return (
         </div>
       )}
 
-      {/* QRPASS_ROLE_REPORT_LAUNCH_V16 â€” inside selected role only */}
+      {/* QRPASS_ROLE_REPORT_LAUNCH_V16 — inside selected role only */}
 
       {roleReportManagerOpenV16 && reportRole && (
         <QrpassRoleReportManagerV16 key={`${reportRole}-${recentCategory}`} role={reportRole} category={recentCategory} onClose={() => {setRoleReportManagerOpenV16(false); void loadReports();}} />
@@ -17343,13 +17343,13 @@ return (
                   <tr><td colSpan={7} className="py-10 text-center text-sm text-muted-foreground">No scan records available.</td></tr>
                 ) : periodRecentSecurityScans.filter((log: any) => recentCategory !== "entryexit" || ["in", "out", "entry", "exit"].includes(String(log.direction ?? "").toLowerCase())).map((log: any, index: number) => (
                   <tr key={log.id ?? `scan-${index}`} className="hover:bg-[#f8fafc]">
-                    <td className="px-3 py-3 text-xs">{log.scanned_at ? new Date(log.scanned_at).toLocaleString('en-PH') : 'â€”'}</td>
-                    <td className="px-3 py-3 text-xs font-semibold">{log.item?.item_name ?? log.item_name ?? 'â€”'}</td>
-                    <td className="px-3 py-3 text-xs">{log.item?.user?.name ?? log.owner?.name ?? 'â€”'}</td>
-                    <td className="px-3 py-3 text-xs">{log.gate ?? 'â€”'}</td>
+                    <td className="px-3 py-3 text-xs">{log.scanned_at ? new Date(log.scanned_at).toLocaleString('en-PH') : '—'}</td>
+                    <td className="px-3 py-3 text-xs font-semibold">{log.item?.item_name ?? log.item_name ?? '—'}</td>
+                    <td className="px-3 py-3 text-xs">{log.item?.user?.name ?? log.owner?.name ?? '—'}</td>
+                    <td className="px-3 py-3 text-xs">{log.gate ?? '—'}</td>
                     <td className="px-3 py-3 text-xs"><QRpassDirectionBadge direction={log.direction} /></td>
-                    <td className="px-3 py-3 text-xs">{log.result ?? 'â€”'}</td>
-                    <td className="px-3 py-3 text-xs">{log.scanner?.name ?? 'â€”'}</td>
+                    <td className="px-3 py-3 text-xs">{log.result ?? '—'}</td>
+                    <td className="px-3 py-3 text-xs">{log.scanner?.name ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>
@@ -17379,10 +17379,10 @@ return (
                   periodFilteredRecentRegistrations.length === 0 ? <tr><td colSpan={6} className="py-10 text-center text-sm text-muted-foreground">No inventory records match this filter.</td></tr> :
                   [...periodFilteredRecentRegistrations].sort((a: any, b: any) => String(a.item_type ?? "").localeCompare(String(b.item_type ?? ""))).map((item: any) =>
                     <tr key={item.id} className="hover:bg-[#f8fafc]">
-                      <td className="px-3 py-3 text-xs">{item.item_type ?? "â€”"}</td>
-                      <td className="px-3 py-3 text-xs font-semibold">{item.item_name ?? "â€”"}</td>
-                      <td className="px-3 py-3 text-xs">{item.brand_model || "â€”"}</td>
-                      <td className="px-3 py-3 text-xs">{item.serial_number || "â€”"}</td>
+                      <td className="px-3 py-3 text-xs">{item.item_type ?? "—"}</td>
+                      <td className="px-3 py-3 text-xs font-semibold">{item.item_name ?? "—"}</td>
+                      <td className="px-3 py-3 text-xs">{item.brand_model || "—"}</td>
+                      <td className="px-3 py-3 text-xs">{item.serial_number || "—"}</td>
                       <td className="px-3 py-3 text-xs">{item.user?.name ?? "Unknown"}</td>
                       <td className="px-3 py-3 text-xs capitalize">{item.status ?? "Unknown"}</td>
                     </tr>)}
@@ -17403,10 +17403,10 @@ return (
               periodRecentSecurityIncidents.length === 0 ? <tr><td colSpan={5} className="px-3 py-8 text-center text-sm">No incidents found.</td></tr> :
               periodRecentSecurityIncidents.slice(0,30).map((incident: any, i: number) => <tr key={incident.id ?? i}>
                 <td className="px-3 py-3 text-xs">{formatDate(incident.reported_at ?? incident.created_at)}</td>
-                <td className="px-3 py-3 text-xs font-semibold">{incident.item?.item_name ?? incident.item_name ?? incident.incident_type ?? "â€”"}</td>
-                <td className="px-3 py-3 text-xs">{incident.gate ?? incident.location ?? "â€”"}</td>
-                <td className="px-3 py-3 text-xs capitalize">{incident.status ?? "â€”"}</td>
-                <td className="px-3 py-3 text-xs">{incident.description ?? incident.reason ?? "â€”"}</td>
+                <td className="px-3 py-3 text-xs font-semibold">{incident.item?.item_name ?? incident.item_name ?? incident.incident_type ?? "—"}</td>
+                <td className="px-3 py-3 text-xs">{incident.gate ?? incident.location ?? "—"}</td>
+                <td className="px-3 py-3 text-xs capitalize">{incident.status ?? "—"}</td>
+                <td className="px-3 py-3 text-xs">{incident.description ?? incident.reason ?? "—"}</td>
               </tr>)}
             </tbody>
           </table></div>
@@ -17424,10 +17424,10 @@ return (
               periodRecentLostFound.length === 0 ? <tr><td colSpan={5} className="px-3 py-8 text-center text-sm">No Lost & Found records found.</td></tr> :
               periodRecentLostFound.slice(0,30).map((item: any, i: number) => <tr key={item.id ?? i}>
                 <td className="px-3 py-3 text-xs">{formatDate(item.reported_at ?? item.created_at)}</td>
-                <td className="px-3 py-3 text-xs font-semibold">{item.item_name ?? item.name ?? "â€”"}</td>
-                <td className="px-3 py-3 text-xs capitalize">{item.report_type ?? item.type ?? "â€”"}</td>
-                <td className="px-3 py-3 text-xs">{item.location_found ?? item.location_lost ?? "â€”"}</td>
-                <td className="px-3 py-3 text-xs capitalize">{item.status ?? "â€”"}</td>
+                <td className="px-3 py-3 text-xs font-semibold">{item.item_name ?? item.name ?? "—"}</td>
+                <td className="px-3 py-3 text-xs capitalize">{item.report_type ?? item.type ?? "—"}</td>
+                <td className="px-3 py-3 text-xs">{item.location_found ?? item.location_lost ?? "—"}</td>
+                <td className="px-3 py-3 text-xs capitalize">{item.status ?? "—"}</td>
               </tr>)}
             </tbody>
           </table></div>
@@ -17460,9 +17460,9 @@ return (
                       <p className="font-semibold">{item.user?.name ?? "Unknown"}</p>
                       <p className="text-muted-foreground">{item.user?.username ?? ""}</p>
                     </td>
-                    <td className="px-3 py-3 text-xs font-semibold">{item.item_name ?? "â€”"}</td>
-                    <td className="px-3 py-3 text-xs">{item.item_type ?? "â€”"}</td>
-                    <td className="px-3 py-3 text-xs">{item.serial_number || "â€”"}</td>
+                    <td className="px-3 py-3 text-xs font-semibold">{item.item_name ?? "—"}</td>
+                    <td className="px-3 py-3 text-xs">{item.item_type ?? "—"}</td>
+                    <td className="px-3 py-3 text-xs">{item.serial_number || "—"}</td>
                     <td className="px-3 py-3">
                       <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${String(item.status ?? "").toLowerCase() === "approved" ? "bg-green-100 text-green-700" : String(item.status ?? "").toLowerCase() === "pending" ? "bg-yellow-100 text-yellow-700" : "bg-slate-100 text-slate-700"}`}>
                         {item.status ?? "Unknown"}
@@ -17784,14 +17784,14 @@ function SysAdminUserAccounts() {
 
   function formatDate(dateString: string) {
     if (!dateString) {
-      return "â€”";
+      return "—";
     }
 
     const date =
       new Date(dateString);
 
     if (Number.isNaN(date.getTime())) {
-      return "â€”";
+      return "—";
     }
 
     return date.toLocaleDateString(
@@ -19119,13 +19119,13 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
 
                         {/* USER ID */}
                         <td className="py-3 px-3 text-xs font-mono text-muted-foreground">
-                          {String(user.username ?? "").trim() || "â€”"}
+                          {String(user.username ?? "").trim() || "—"}
                         </td>
 
                         {/* EMAIL */}
                         <td className="py-3 px-3 text-xs text-muted-foreground">
                           {user.email ??
-                            "â€”"}
+                            "—"}
                         </td>
 
                         {/* ROLE */}
@@ -20782,13 +20782,13 @@ function SysAdminAuditLogs() {
     value: string | null | undefined
   ) {
     if (!value) {
-      return "â€”";
+      return "—";
     }
 
     const date = new Date(value);
 
     if (Number.isNaN(date.getTime())) {
-      return "â€”";
+      return "—";
     }
 
     return date.toLocaleDateString(
@@ -20805,13 +20805,13 @@ function SysAdminAuditLogs() {
     value: string | null | undefined
   ) {
     if (!value) {
-      return "â€”";
+      return "—";
     }
 
     const date = new Date(value);
 
     if (Number.isNaN(date.getTime())) {
-      return "â€”";
+      return "—";
     }
 
     return date.toLocaleTimeString(
@@ -21075,7 +21075,7 @@ function SysAdminAuditLogs() {
 <select aria-label="Select archive batch" className="h-10 w-full min-w-0 rounded-lg border border-[#cbd5e1] bg-white px-2 text-xs sm:max-w-[215px]"
                   disabled={manageBusy || manageArchiveDetailLoadingV14} value={selectedArchiveBatch.archive_id} onChange={event=>void manageViewArchiveRecordsV14(event.target.value)}>
                   {availableArchiveBatches.map(archive=><option key={archive.archive_id} value={archive.archive_id}>
-                    {archive.count} logs Â· {archive.created_at?new Date(archive.created_at).toLocaleDateString("en-PH"):archive.archive_id.slice(0,8)}
+                    {archive.count} logs · {archive.created_at?new Date(archive.created_at).toLocaleDateString("en-PH"):archive.archive_id.slice(0,8)}
                   </option>)}
                 </select>
 <svg aria-hidden="true" data-qrpass-archive-chevron-v3="true" width="16" height="16" viewBox="0 0 16 16" fill="none" style={{position:"absolute",right:11,top:"50%",marginTop:-8,pointerEvents:"none",display:"block",color:"#31539b"}}><path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg>
@@ -21115,7 +21115,7 @@ function SysAdminAuditLogs() {
                             <span className="block max-w-[380px] truncate text-xs text-[#64748b]" title={String(log.description??"")}>{String(log.description??log.action??"")}</span>
                           </td>
                           <td className="break-words px-3 py-3 capitalize">{String(log.status??"recorded")}</td>
-                          <td className="whitespace-nowrap px-3 py-3 text-xs">{log.created_at?new Date(log.created_at).toLocaleDateString(manageShowArchives ? "en-PH" : undefined):"â€”"}</td>
+                          <td className="whitespace-nowrap px-3 py-3 text-xs">{log.created_at?new Date(log.created_at).toLocaleDateString(manageShowArchives ? "en-PH" : undefined):"—"}</td>
                         </tr>
                       })
                     ) : (
@@ -21128,8 +21128,8 @@ function SysAdminAuditLogs() {
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-xs text-[#64748b]">
                   {manageShowArchives
-                    ? <>{manageArchiveSelectedV20.length} selected Â· {manageArchiveFilteredV14.length} of {manageArchiveDetailV14?.records.length ?? 0} archived records Â· Actions apply to the entire batch</>
-                    : <>{manageSelectedIds.length} selected Â· {manageVisibleRecords.length} shown</>}
+                    ? <>{manageArchiveSelectedV20.length} selected · {manageArchiveFilteredV14.length} of {manageArchiveDetailV14?.records.length ?? 0} archived records · Actions apply to the entire batch</>
+                    : <>{manageSelectedIds.length} selected · {manageVisibleRecords.length} shown</>}
                 </p>
                 <div data-qp-stable-manage-actions="true" className="flex flex-wrap items-center justify-end gap-2 sm:shrink-0">
                   <button type="button" disabled={manageBusy || !(manageShowArchives ? visibleArchiveKeys.size : manageVisibleRecords.length)}
@@ -21615,7 +21615,7 @@ function SysAdminActiveSessions() {
         date.getTime()
       )
     ) {
-      return "â€”";
+      return "—";
     }
 
     return date.toLocaleString(
@@ -21699,7 +21699,7 @@ function SysAdminActiveSessions() {
   |--------------------------------------------------------------------------
   */
 
-  // QRPASS_SESSIONS_TABLE_V1 â€” match User Accounts toolbar and layout.
+  // QRPASS_SESSIONS_TABLE_V1 — match User Accounts toolbar and layout.
   const visibleSessions = sessions.filter((session: any) => {
     const account = linkedAccount(session);
     const term = sessionSearch.trim().toLowerCase();
@@ -21803,8 +21803,8 @@ function SysAdminActiveSessions() {
                       {sessionDisplayName(session)}
                       {session.is_current && <span className="ml-2 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] text-blue-700">Current</span>}
                     </td>
-                    <td className="px-4 py-3 text-xs">{userId ?? 'â€”'}</td>
-                    <td className="px-4 py-3 text-xs text-[#64748b]">{account?.email || session.email || session.user?.email || 'â€”'}</td>
+                    <td className="px-4 py-3 text-xs">{userId ?? '—'}</td>
+                    <td className="px-4 py-3 text-xs text-[#64748b]">{account?.email || session.email || session.user?.email || '—'}</td>
                     <td className="px-4 py-3"><span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">{roleLabel(account?.role || session.role)}</span></td>
                     <td className="px-4 py-3 text-xs text-[#64748b]">#{session.id}</td>
                     <td className="whitespace-nowrap px-4 py-3 text-xs text-[#64748b]">{formatDateTime(session.last_activity)}</td>
@@ -21960,7 +21960,7 @@ function SysAdminPerformance() {
       seconds === null ||
       seconds === undefined
     ) {
-      return "â€”";
+      return "—";
     }
 
     const totalSeconds =
@@ -21969,7 +21969,7 @@ function SysAdminPerformance() {
     if (
       Number.isNaN(totalSeconds)
     ) {
-      return "â€”";
+      return "—";
     }
 
     const days =
@@ -22013,7 +22013,7 @@ function SysAdminPerformance() {
       value === null ||
       value === undefined
     ) {
-      return "â€”";
+      return "—";
     }
 
     const numberValue =
@@ -22022,7 +22022,7 @@ function SysAdminPerformance() {
     if (
       Number.isNaN(numberValue)
     ) {
-      return "â€”";
+      return "—";
     }
 
     return `${numberValue.toFixed(
@@ -22040,7 +22040,7 @@ function SysAdminPerformance() {
     value?: string | null
   ) {
     if (!value) {
-      return "â€”";
+      return "—";
     }
 
     const date =
@@ -22910,7 +22910,7 @@ function SecurityItemRegistry() {
 
         {error && <p role="alert" className="m-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">{error}</p>}
         <div className="w-full overflow-x-auto"><table className="w-full min-w-[900px] text-sm"><thead className="bg-muted/40 text-left text-xs text-muted-foreground"><tr>{["Item", "Owner", "Serial No.", "QR ID", "Expiration", "Status"].map(label => <th key={label} className="px-4 py-3">{label}</th>)}</tr></thead><tbody className="divide-y divide-border">
-          {shownRegistryItems.map(item => <tr key={item.id} className="hover:bg-muted/30"><td className="px-4 py-3"><span className="font-semibold">{item.item_name ?? "â€”"}</span><p className="text-xs text-muted-foreground">{item.item_type ?? "â€”"}</p></td><td className="px-4 py-3">{item.user?.name ?? "â€”"}<p className="text-xs text-muted-foreground">{item.user?.username ?? ""}</p></td><td className="px-4 py-3 font-mono text-xs">{item.serial_number ?? "â€”"}</td><td className="px-4 py-3 font-mono text-xs">{item.qr_code ?? "â€”"}</td><td className="px-4 py-3 whitespace-nowrap">{item.qr_expires_at ? new Date(item.qr_expires_at).toLocaleDateString("en-PH") : "â€”"}</td><td className="px-4 py-3"><span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${itemStatus(item) === "Active" ? "border-green-200 bg-green-50 text-green-700" : "border-amber-200 bg-amber-50 text-amber-700"}`}>{itemStatus(item)}</span></td></tr>)}
+          {shownRegistryItems.map(item => <tr key={item.id} className="hover:bg-muted/30"><td className="px-4 py-3"><span className="font-semibold">{item.item_name ?? "—"}</span><p className="text-xs text-muted-foreground">{item.item_type ?? "—"}</p></td><td className="px-4 py-3">{item.user?.name ?? "—"}<p className="text-xs text-muted-foreground">{item.user?.username ?? ""}</p></td><td className="px-4 py-3 font-mono text-xs">{item.serial_number ?? "—"}</td><td className="px-4 py-3 font-mono text-xs">{item.qr_code ?? "—"}</td><td className="px-4 py-3 whitespace-nowrap">{item.qr_expires_at ? new Date(item.qr_expires_at).toLocaleDateString("en-PH") : "—"}</td><td className="px-4 py-3"><span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${itemStatus(item) === "Active" ? "border-green-200 bg-green-50 text-green-700" : "border-amber-200 bg-amber-50 text-amber-700"}`}>{itemStatus(item)}</span></td></tr>)}
           {!loading && visible.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-sm text-muted-foreground">No approved items match your search.</td></tr>}
           {loading && <QrpassTableSkeletonV2 label="Loading approved item registry..." columns={6} />}
         </tbody></table></div>
@@ -23244,7 +23244,7 @@ function QrpassPageManager({ module, onClose }: { module: 'items' | 'lost-found'
         ? "Disabled"
         : normalized
           ? normalized.charAt(0).toUpperCase() + normalized.slice(1)
-          : "â€”";
+          : "—";
     const badge = active
       ? "bg-green-100 text-green-700"
       : disabled
@@ -23374,13 +23374,13 @@ function QrpassPageManager({ module, onClose }: { module: 'items' | 'lost-found'
                 onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggleRow(); } }}
                 className={`border-t cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-500 ${selected ? 'bg-[#eaf0ff] dark:bg-[#1d355e]' : 'hover:bg-[#f2f6ff] dark:hover:bg-[#172b4b]'}`}>
                 <td className="p-3"><input type="checkbox" aria-label={`Select ${label(r)}`} disabled={busy} checked={selected} onClick={e => e.stopPropagation()} onChange={e => {setChosen(ids => e.target.checked ? Array.from(new Set([...ids, id])) : ids.filter(n => n !== id));}} /></td>
-                <td className="p-3">{label(r)}</td><td className="p-3">{module === "users" ? renderManageUserStatusV50(r.status) : String(r.status ?? 'â€”')}</td><td className="p-3">{String(r.created_at ?? 'â€”')}</td>
+                <td className="p-3">{label(r)}</td><td className="p-3">{module === "users" ? renderManageUserStatusV50(r.status) : String(r.status ?? '—')}</td><td className="p-3">{String(r.created_at ?? '—')}</td>
               </tr>;
             })}</tbody></table>
           )}
         </div>
         <div className="mt-4 flex flex-wrap gap-2 items-center">
-          <span className="text-sm opacity-75 mr-auto">{chosen.length} selected Â· {filtered.length} shown (maximum 1000 loaded)</span>
+          <span className="text-sm opacity-75 mr-auto">{chosen.length} selected · {filtered.length} shown (maximum 1000 loaded)</span>
           {/* qrpass-manageusers-selectall-v2: visible search-filtered rows only */}
           <button type="button"
             disabled={busy || filtered.length === 0}
@@ -23639,7 +23639,7 @@ function qrpassRegistrationFieldBackgroundV129(
   );
 }
 
-// QRPass rounded student registration dropdowns â€” UI only
+// QRPass rounded student registration dropdowns — UI only
 function QRPassRegistrationSelect({
   label,
   value,
@@ -24789,7 +24789,7 @@ async function handleTwoFactorSubmit(
         }}
       >
         {AuthThemeStyles}
-        {/* QRPASS_REGISTER_MATCH_SEARCH_HOVER_V134 â€” scoped to Create Account only, no external CSS */}
+        {/* QRPASS_REGISTER_MATCH_SEARCH_HOVER_V134 — scoped to Create Account only, no external CSS */}
         <style>{`
           /* Same white/default and pale-blue/hover as the search field reference. */
           #root .qrpass-auth-page .qrpass-auth-register-card input:not([type="checkbox"]):not([type="radio"]),
@@ -24822,7 +24822,7 @@ async function handleTwoFactorSubmit(
           /* Selected dropdown list options retain their readable active state. */
         `}</style>
 
-        {/* QRPASS_REGISTRATION_OUTLINE_REFERENCE_V133 â€” scoped to Create Account only, no new CSS files */}
+        {/* QRPASS_REGISTRATION_OUTLINE_REFERENCE_V133 — scoped to Create Account only, no new CSS files */}
         <style>{`
           #root .qrpass-auth-register-card input,
           #root .qrpass-auth-register-card button[role="combobox"] {
@@ -24998,7 +24998,7 @@ async function handleTwoFactorSubmit(
                         data-qrpass-hover-uniform-v141="true" onMouseEnter={(e) => e.currentTarget.style.setProperty("background-color", "#eef2ff", "important")} onMouseLeave={(e) => e.currentTarget.style.setProperty("background-color", "#ffffff", "important")}
             className="text-xs px-4 py-2 border border-[#cfd8e6] rounded-md text-muted-foreground transition-colors !bg-white !text-[#17336d] !border-[#cbd5e1] transition-colors hover:!bg-[#eef2ff] hover:!border-[#a8bde4] hover:!text-[#17336d] focus-visible:!ring-0 focus-visible:!shadow-none focus-visible:!outline-none"
                        data-qrpass-neutral-v169="true">
-                        â† Back to Login
+                        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{display:"inline-block",verticalAlign:"-2px",marginRight:6}}><path d="m12 19-7-7 7-7"/><path d="M5 12h14"/></svg>Back to Login
                       </button>
 
                       <button data-qrpass-blue-v173="register-submit"
@@ -25087,7 +25087,7 @@ async function handleTwoFactorSubmit(
             }}
 
            data-qrpass-neutral-v169="true">
-                  â† Back to Login
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{display:"inline-block",verticalAlign:"-2px",marginRight:6}}><path d="m12 19-7-7 7-7"/><path d="M5 12h14"/></svg>Back to Login
                 </button>
               </div>
             )}
@@ -25256,7 +25256,7 @@ async function handleTwoFactorSubmit(
             }}
 
            data-qrpass-neutral-v169="true">
-              â† Back to Login
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{display:"inline-block",verticalAlign:"-2px",marginRight:6}}><path d="m12 19-7-7 7-7"/><path d="M5 12h14"/></svg>Back to Login
             </button>
           </form>
         </div>
@@ -25688,7 +25688,7 @@ async function handleTwoFactorSubmit(
             }}
 
            data-qrpass-neutral-v169="true">
-            Back to Login
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{display:"inline-block",verticalAlign:"-2px",marginRight:6}}><path d="m12 19-7-7 7-7"/><path d="M5 12h14"/></svg>Back to Login
           </button>
         </div>
       </PageShell>
@@ -25879,7 +25879,7 @@ async function handleTwoFactorSubmit(
           }
           .qrpass-login-form { gap: 13px !important; }
         }
-        /* MOBILE LOGIN REFINEMENT â€” keeps desktop layout and all auth logic unchanged. */
+        /* MOBILE LOGIN REFINEMENT — keeps desktop layout and all auth logic unchanged. */
         @media (max-width: 767px) {
           .qrpass-login-viewport {
             min-height: 100svh;
@@ -26149,12 +26149,12 @@ async function handleTwoFactorSubmit(
                   }
                   disabled={isLoggingIn}
                   className="text-[13px] font-semibold text-[#2f5fd6] transition-colors hover:text-[#173b7a] hover:underline disabled:opacity-50"
-                >
+                 data-qp-auth-text-link="true">
                   Forgot Password?
                 </button>
               </div>
 
-              {/* LOGIN ERROR â€” QRPASS_COMPACT_LOGIN_ERROR_V2 */}
+              {/* LOGIN ERROR — QRPASS_COMPACT_LOGIN_ERROR_V2 */}
               {loginError && (
                 <div
                   role="alert"
@@ -26212,7 +26212,7 @@ async function handleTwoFactorSubmit(
                     )
                   }
                   className="font-bold text-[#2f5fd6] transition-colors hover:text-[#173b7a] hover:underline"
-                >
+                 data-qp-auth-text-link="true">
                   Register here
                 </button>
               </p>
@@ -28942,7 +28942,7 @@ const roleInfo =
 
 
         /* ==========================================================
-           QRPASS LIGHTS OUT â€” X-inspired black surfaces + QRPass blue
+           QRPASS LIGHTS OUT — X-inspired black surfaces + QRPass blue
            Dark mode only; keeps existing light mode and app logic.
            ========================================================== */
         html.dark {
@@ -29962,7 +29962,7 @@ const roleInfo =
                     </p>
 
                     <p className="text-xs font-medium text-[#111827] mt-0.5 dark:text-slate-100">
-                      {currentUser?.username ?? "â€”"}
+                      {currentUser?.username ?? "—"}
                     </p>
                   </div>
 
@@ -30144,7 +30144,7 @@ const roleInfo =
             MAIN CONTENT
         ==================================================== */}
 
-        {/* QRPASS_STUDENT_WHITE_CONTROLS_V130 â€” Student only, style-only */}
+        {/* QRPASS_STUDENT_WHITE_CONTROLS_V130 — Student only, style-only */}
         <style>{`
           .qrpass-dashboard-root[data-qrpass-role="student"] .qrpass-main :is(
             input[type="search"], input[aria-label^="Search" i], input[placeholder^="Search" i],
@@ -30581,7 +30581,7 @@ const roleInfo =
           "0 24px 70px rgba(16, 26, 51, 0.25)",
       }}
     >
-      {/* QRPASS_SHARED_CHANGE_PASSWORD_V170 â€” shared across logged-in accounts; login recovery untouched */}
+      {/* QRPASS_SHARED_CHANGE_PASSWORD_V170 — shared across logged-in accounts; login recovery untouched */}
       {/* CHANGE PASSWORD HEADER */}
       <div className="flex items-center justify-between border-b border-[#e5eaf2] bg-[#fbfcfe] px-5 py-4">
         <div>

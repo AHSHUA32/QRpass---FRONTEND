@@ -227,3 +227,17 @@
 #root .qrpass-login-card .qrpass-login-form:has(> .qrpass-compact-login-error) { row-gap: 12px !important; }
 #root .qrpass-login-card .qrpass-login-form > .qrpass-compact-login-error { margin-block: 0 !important; align-items: center !important; }
 #root .qrpass-login-card .qrpass-login-form:has(> .qrpass-compact-login-error) > :is(.qrpass-before-login-error,button[type="submit"]) { margin-block: 0 !important; }
+
+/* QRPASS_AUTH_LINK_POLISH_V1 */
+#root .qrpass-login-card button[data-qp-auth-text-link="true"] {
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ color:#2f5fd6!important;text-decoration:none!important;transform:none!important;
+ transition:color 150ms ease!important;text-underline-offset:3px;
+}
+#root .qrpass-login-card button[data-qp-auth-text-link="true"]:hover:not(:disabled) {
+ color:#17336d!important;text-decoration:underline!important;background:transparent!important;
+ box-shadow:none!important;border:0!important;transform:none!important;
+}
+#root .qrpass-login-card button[data-qp-auth-text-link="true"]:not(:focus-visible) {outline:none!important;box-shadow:none!important;}
+#root .qrpass-login-card button[data-qp-auth-text-link="true"]:focus-visible {outline:2px solid #3563c8!important;outline-offset:3px!important;border-radius:3px!important;}
+@media(prefers-reduced-motion:reduce){#root .qrpass-login-card button[data-qp-auth-text-link="true"]{transition:none!important;}}
