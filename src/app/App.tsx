@@ -1,3 +1,4 @@
+// QRPASS_LAZY_REPORT_LIBRARIES_V1
 // QRPASS_STABILITY_PHASE1_V1
 // QP_LAYOUT_SKELETON_V2
 function QrpassLoadingSkeletonV1({label,kind='list'}:{label:string;kind?:string}) {
@@ -163,9 +164,9 @@ import "./qrpass-white-toolbar-login-v128.css";
 // THIRD-PARTY LIBRARIES
 // =========================================================
 
-import * as XLSX from "xlsx";
-import { jsPDF } from "jspdf";
-import { autoTable } from "jspdf-autotable";
+
+
+
 
 import { QRCodeSVG } from "qrcode.react";
 import { Html5Qrcode } from "html5-qrcode";
@@ -9087,12 +9088,16 @@ function QRpassReportDownloadButtons({
   );
 }
 
-function QRpassWriteReport(
+async function QRpassWriteReport(
   name: string,
   rows: Array<Record<string, unknown>>,
   format: "PDF" | "Excel",
   period: string
 ) {
+    try {
+    const XLSX = await import("xlsx");
+    const [{jsPDF}, {autoTable}] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
+
   if (!rows.length) {
     alert("No records available for this report.");
     return;
@@ -9159,6 +9164,11 @@ function QRpassWriteReport(
   );
 
   XLSX.writeFile(workbook, `${filename}.xlsx`);
+
+    } catch (qrpassReportLoadError) {
+      console.error("QRPass report export failed:", qrpassReportLoadError);
+      alert("Unable to generate the report. Please try again.");
+    }
 }
 /* QRPass CSU reports v149: page-scoped real PDF and Excel exports */
 function SecurityReports() {
@@ -9182,6 +9192,10 @@ function SecurityReports() {
     }
   };
   async function generateV149(format: "pdf" | "xlsx") {
+    try {
+    const XLSX = await import("xlsx");
+    const [{jsPDF}, {autoTable}] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
+
     if (busyV149) return;
     setBusyV149(true); setMessageV149(""); setErrorV149(false);
     try {
@@ -9269,7 +9283,12 @@ function SecurityReports() {
     } finally {
       setBusyV149(false);
     }
-  }
+  
+    } catch (qrpassReportLoadError) {
+      console.error("QRPass report export failed:", qrpassReportLoadError);
+      alert("Unable to generate the report. Please try again.");
+    }
+}
   return (
     <div className="space-y-4">
       <PageHeader title="Generate Reports" subtitle="Generate CSU reports using authorized records."/>
@@ -13895,6 +13914,10 @@ function PCOReports() {
   };
 
   async function generate(format: PCOFormat) {
+    try {
+    const XLSX = await import("xlsx");
+    const [{jsPDF}, {autoTable}] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
+
     if (busy) return;
     setBusy(true);
     setMessage("");
@@ -13964,7 +13987,12 @@ function PCOReports() {
     } finally {
       setBusy(false);
     }
-  }
+  
+    } catch (qrpassReportLoadError) {
+      console.error("QRPass report export failed:", qrpassReportLoadError);
+      alert("Unable to generate the report. Please try again.");
+    }
+}
 
   return (
     <div id="qrpass-pco-reports-v160" className="w-full min-w-0 space-y-4 overflow-x-hidden">
@@ -14948,6 +14976,9 @@ function AdminRecords({ embedded = false, selectedType = "All", sharedPeriod = "
 // =========================================================
 
 async function downloadQrScanActivityExcel() {
+    try {
+    const XLSX = await import("xlsx");
+
   try {
     const data = await getScanLogs();
 
@@ -15155,6 +15186,11 @@ async function downloadQrScanActivityExcel() {
         : "Failed to generate QR Scan Activity Excel report."
     );
   }
+
+    } catch (qrpassReportLoadError) {
+      console.error("QRPass report export failed:", qrpassReportLoadError);
+      alert("Unable to generate the report. Please try again.");
+    }
 }
 // =========================================================
 // SYSTEM ADMIN - LOST REPORTS / CLAIM MANAGEMENT
@@ -15464,7 +15500,10 @@ function QrpassRoleReportManagerV16({ role, category, onClose }: { role: QrpassR
   const allSelected = filtered.length > 0 && selectedVisible.length === filtered.length;
   function label(r: any) { return String(r.item_name ?? r.item?.item_name ?? r.title ?? r.description ?? r.qr_code ?? r.action ?? `Record #${r.id}`); }
   function date(r: any) { return String(r.scanned_at ?? r.reported_at ?? r.registered_at ?? r.created_at ?? "—"); }
-  function exportExcel() {
+  async function exportExcel() {
+    try {
+    const XLSX = await import("xlsx");
+
     const selected = selectedVisible.length ? selectedVisible : filtered;
     const records = selected.map((r: any) => ({
       ID: r.id ?? "", Record: label(r), Status: r.status ?? r.result ?? "", Direction: r.direction ?? "",
@@ -15474,7 +15513,12 @@ function QrpassRoleReportManagerV16({ role, category, onClose }: { role: QrpassR
     const book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, XLSX.utils.json_to_sheet(records), "Records");
     XLSX.writeFile(book, `QRPass-${role}-${kind}-${view}.xlsx`);
-  }
+  
+    } catch (qrpassReportLoadError) {
+      console.error("QRPass report export failed:", qrpassReportLoadError);
+      alert("Unable to generate the report. Please try again.");
+    }
+}
   // QRPASS_MANAGE_DELETE_UNIFORM_V191 — confirmation before destructive backend action.
   const deleteChosenV191 = async () => {
     if(!canArchive || !module || !chosen.length || busy)return;
@@ -15719,7 +15763,10 @@ function QRPassSysadminLiveReportsV216() {
   const maxValue=Math.max(1,...days.flatMap(d=>[d.registrations,d.scans]));
   const line=(kind:"registrations"|"scans")=>days.map((d,i)=>
     `${35+i*73},${125-104*d[kind]/maxValue}`).join(" ");
-  function downloadExcel(){
+  async function downloadExcel(){
+    try {
+    const XLSX = await import("xlsx");
+
     if(!filtered.length)return;
     const wb=XLSX.utils.book_new();
     const sheet=XLSX.utils.json_to_sheet(filtered.map(r=>({
@@ -15728,7 +15775,12 @@ function QRPassSysadminLiveReportsV216() {
     })));
     XLSX.utils.book_append_sheet(wb,sheet,"System Records");
     XLSX.writeFile(wb,`QRPass-System-Records-${new Date().toISOString().slice(0,10)}.xlsx`);
-  }
+  
+    } catch (qrpassReportLoadError) {
+      console.error("QRPass report export failed:", qrpassReportLoadError);
+      alert("Unable to generate the report. Please try again.");
+    }
+}
   return (
     <div className="w-full min-w-0 max-w-full space-y-5" data-qrpass-sysadmin-live-v216="true">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -16035,6 +16087,9 @@ function AdminAnalyticsLegacyV216() {
 
   async function downloadDailyQrScanPDF() {
     try {
+    const [{jsPDF}, {autoTable}] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
+
+    try {
       const data = await getScanLogs();
 
       const allLogs = data.logs ?? [];
@@ -16234,13 +16289,21 @@ function AdminAnalyticsLegacyV216() {
           : "Failed to generate Daily QR Scan PDF."
       );
     }
-  }
+  
+    } catch (qrpassReportLoadError) {
+      console.error("QRPass report export failed:", qrpassReportLoadError);
+      alert("Unable to generate the report. Please try again.");
+    }
+}
 
   // =========================================================
   // MONTHLY ITEM REGISTRATION PDF
   // =========================================================
 
   async function downloadMonthlyRegistrationPDF() {
+    try {
+    const [{jsPDF}, {autoTable}] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
+
     try {
       const data = await getAllItems();
 
@@ -16441,7 +16504,12 @@ function AdminAnalyticsLegacyV216() {
           : "Failed to generate Monthly Registration PDF."
       );
     }
-  }
+  
+    } catch (qrpassReportLoadError) {
+      console.error("QRPass report export failed:", qrpassReportLoadError);
+      alert("Unable to generate the report. Please try again.");
+    }
+}
 
   // =========================================================
   // SECURITY INCIDENT EXCEL
@@ -16452,6 +16520,9 @@ function AdminAnalyticsLegacyV216() {
 // =========================================================
 
 async function downloadFlaggedIncidentsExcel() {
+    try {
+    const XLSX = await import("xlsx");
+
   try {
     const data = await getSecurityIncidents();
 
@@ -16619,6 +16690,11 @@ async function downloadFlaggedIncidentsExcel() {
         : "Failed to generate Security Incident Excel report."
     );
   }
+
+    } catch (qrpassReportLoadError) {
+      console.error("QRPass report export failed:", qrpassReportLoadError);
+      alert("Unable to generate the report. Please try again.");
+    }
 }
 
 // =========================================================
@@ -16626,6 +16702,9 @@ async function downloadFlaggedIncidentsExcel() {
 // =========================================================
 
 async function downloadGateEntryExitPDF() {
+    try {
+    const [{jsPDF}, {autoTable}] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
+
   try {
     const data = await getScanLogs();
 
@@ -16855,10 +16934,18 @@ async function downloadGateEntryExitPDF() {
         : "Failed to generate Gate Entry/Exit Log PDF."
     );
   }
+
+    } catch (qrpassReportLoadError) {
+      console.error("QRPass report export failed:", qrpassReportLoadError);
+      alert("Unable to generate the report. Please try again.");
+    }
 }
 
   // Custom period reports: scans and registrations for the current day, week or month.
   async function downloadPeriodPDF(period: "day" | "week" | "month", source: "scan" | "registration") {
+    try {
+    const [{jsPDF}, {autoTable}] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
+
     try {
       const now = new Date();
       const from = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -16901,7 +16988,12 @@ async function downloadGateEntryExitPDF() {
       console.error("Admin report export failed",err);
       alert(err instanceof Error ? err.message : "Could not generate report.");
     }
-  }
+  
+    } catch (qrpassReportLoadError) {
+      console.error("QRPass report export failed:", qrpassReportLoadError);
+      alert("Unable to generate the report. Please try again.");
+    }
+}
 
   // The selected report period is applied to the actual exported rows (not just the label).
   function selectedExportRange() {
@@ -16949,6 +17041,9 @@ async function downloadGateEntryExitPDF() {
     ] : [];
 
   async function exportRoleReport(kind: AdminReportKind, format: "pdf" | "csv") {
+    try {
+    const [{jsPDF}, {autoTable}] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
+
     try {
       if (!reportRole) return;
       const range = selectedExportRange();
@@ -17024,7 +17119,12 @@ async function downloadGateEntryExitPDF() {
     } finally {
       setExportingReport(false);
     }
-  }
+  
+    } catch (qrpassReportLoadError) {
+      console.error("QRPass report export failed:", qrpassReportLoadError);
+      alert("Unable to generate the report. Please try again.");
+    }
+}
 
   // Recent Activity uses actual event timestamps. The same period also controls report exports.
   const recentPeriodName: CSUDatePeriod = exportPeriod === "day" ? "today" : exportPeriod;
@@ -20619,7 +20719,10 @@ function SysAdminAuditLogs() {
   };
   const manageActionsDisabled = manageBusy || (manageShowArchives ? !selectedArchiveBatch || manageArchiveDetailLoadingV14 || manageArchiveDetailV14?.archive_id !== selectedArchiveBatch.archive_id : !manageSelectedIds.length);
   const manageActionButtonClass = "inline-flex h-11 min-w-[96px] items-center justify-center rounded-xl border border-[#cbd5e1] bg-white px-4 text-sm font-medium text-[#17336d] hover:bg-[#eef2ff]";
-  const manageDownloadSelected = () => {
+  const manageDownloadSelected = async () => {
+    try {
+    const XLSX = await import("xlsx");
+
     const selected=managedLogs.filter((log:any)=>manageSelectedIds.includes(Number(log.id)));
     if(!selected.length)return;
     const sheet=XLSX.utils.json_to_sheet(selected.map((log:any)=>({
@@ -20627,7 +20730,12 @@ function SysAdminAuditLogs() {
     })));
     const workbook=XLSX.utils.book_new();XLSX.utils.book_append_sheet(workbook,sheet,"System Logs");
     XLSX.writeFile(workbook,"QRPass-Selected-System-Logs-"+new Date().toISOString().slice(0,10)+".xlsx");
-  };
+  
+    } catch (qrpassReportLoadError) {
+      console.error("QRPass report export failed:", qrpassReportLoadError);
+      alert("Unable to generate the report. Please try again.");
+    }
+};
   // QRPASS_MANAGE_DELETE_UNIFORM_V191: delete checked log IDs, not an unrelated date range.
   const manageDeleteSelectedV191 = async () => {
     if(manageBusy || !manageSelectedIds.length) return;
@@ -20921,7 +21029,10 @@ function SysAdminAuditLogs() {
     return sortOrder === "newest" ? bTime - aTime : aTime - bTime;
   });
 
-  function exportAuditLogsExcel() {
+  async function exportAuditLogsExcel() {
+    try {
+    const XLSX = await import("xlsx");
+
     if (visibleAuditLogs.length === 0) {
       alert(
         "There are no audit logs to export."
@@ -21006,7 +21117,12 @@ function SysAdminAuditLogs() {
       workbook,
       `QRPass-Audit-Logs-${today}.xlsx`
     );
-  }
+  
+    } catch (qrpassReportLoadError) {
+      console.error("QRPass report export failed:", qrpassReportLoadError);
+      alert("Unable to generate the report. Please try again.");
+    }
+}
 
   return (
     <div className="space-y-5">
@@ -23018,6 +23134,10 @@ function SysAdminDownloadableReports() {
   };
 
   async function generate(format: ReportFormat) {
+    try {
+    const XLSX = await import("xlsx");
+    const [{jsPDF}, {autoTable}] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
+
     if (busy) return;
     setBusy(true); setMessage("");
     try {
@@ -23103,7 +23223,12 @@ function SysAdminDownloadableReports() {
     } finally {
       setBusy(false);
     }
-  }
+  
+    } catch (qrpassReportLoadError) {
+      console.error("QRPass report export failed:", qrpassReportLoadError);
+      alert("Unable to generate the report. Please try again.");
+    }
+}
 
   return (
     <div id="qrpass-sysadmin-reports-v4" className="space-y-4">
