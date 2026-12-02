@@ -204,12 +204,12 @@ main[data-qrpass-hide-page-subtitles="true"]
 .qrpass-admin-page input::placeholder, .qrpass-page-manager-v4 input::placeholder {color:#8291ab !important;}
 /* Keep Sysadmin page title horizontally in line with header actions on desktop. */
 @media (min-width: 768px) {
-  .qrpass-admin-page:has(.qrpass-sysadmin-add-user-v4) > .space-y-5 > .md\\:flex-row:first-child {
+  .qrpass-admin-page:has(.qrpass-sysadmin-add-user-v4) > .space-y-5 > [class~="md:flex-row"]:first-child {
     min-height: 40px !important;
     align-items: center !important;
   }
-  .qrpass-admin-page:has(.qrpass-sysadmin-add-user-v4) > .space-y-5 > .md\\:flex-row:first-child h1,
-  .qrpass-admin-page:has(.qrpass-sysadmin-add-user-v4) > .space-y-5 > .md\\:flex-row:first-child h2 {
+  .qrpass-admin-page:has(.qrpass-sysadmin-add-user-v4) > .space-y-5 > [class~="md:flex-row"]:first-child h1,
+  .qrpass-admin-page:has(.qrpass-sysadmin-add-user-v4) > .space-y-5 > [class~="md:flex-row"]:first-child h2 {
     margin-top: 0 !important;
     margin-bottom: 0 !important;
     line-height: 40px !important;
