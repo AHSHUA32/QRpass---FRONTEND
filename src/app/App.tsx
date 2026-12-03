@@ -25641,13 +25641,6 @@ async function handleTwoFactorSubmit(
   if (mode === "reset") {
     return (
       <PageShell>
-        <div className="flex flex-col items-center mb-6 qrpass-auth-logo">
-          <QRpassLogo
-            size={72}
-            showText
-          />
-        </div>
-
         <div className="w-full max-w-sm bg-white rounded-xl border border-[#cfd8e6] shadow-md overflow-hidden qrpass-auth-card">
           <div className="bg-primary px-6 py-4">
             <h2
