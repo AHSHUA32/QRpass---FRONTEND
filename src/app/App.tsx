@@ -23342,9 +23342,16 @@ function SysAdminDownloadableReports() {
               <option value="day">Today</option>
               <option value="week">This Week</option>
               <option value="month">This Month</option>
+              <option value="all">All Time</option>
+              <option value="custom">Custom Date Range</option>
             </select>
           </div>
         </div>
+        {/* QRPASS_SYSADMIN_REPORT_DATE_FIX_V1 */}
+        {period === "custom" && <div className="grid gap-3 px-5 pb-4 sm:grid-cols-2 sm:px-6">
+          <label className="text-sm text-[#17336d]">Start Date<input type="date" aria-label="Start date" value={fromDate} onChange={e=>{setFromDate(e.target.value);setMessage("");}} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label>
+          <label className="text-sm text-[#17336d]">End Date<input type="date" aria-label="End date" min={fromDate} value={toDate} onChange={e=>{setToDate(e.target.value);setMessage("");}} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label>
+        </div>}
         <div className="border-t border-[#e6ebf2] px-5 py-4 sm:px-6">
           <div className="qrpass-csu-mobile-download-pair flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
             {([
