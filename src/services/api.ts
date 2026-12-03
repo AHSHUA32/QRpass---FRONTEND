@@ -5,7 +5,12 @@ export const API_URL = (import.meta.env.VITE_API_URL || "http://localhost:8000/a
 // QRPASS_STABILITY_V1: share concurrent authenticated read requests, never retry writes.
 const qrReadInFlight = new Map<string, Promise<Response>>();
 const qrReadBackoff = new Map<string, {until: number; failures: number}>();
+// QRPASS_TAB_IDENTITY_GUARD_V1
 async function qrStableRead(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const bearer = new Headers(init?.headers).get('authorization');
+  if (typeof input === 'string' && input.startsWith(API_URL + '/') && bearer?.startsWith('Bearer ')) {
+    init = { ...init, credentials: 'omit', cache: 'no-store' };
+  }
   const method = (init?.method || 'GET').toUpperCase();
   if (method !== 'GET') {
     qrReadInFlight.clear();
@@ -3350,15 +3355,14 @@ if (typeof window !== 'undefined') {
         const data = qrpassNormalizeAccountPhoto(await response.json());
         if (sessionStorage.getItem('token') !== token || sessionStorage.getItem('user') !== before) return;
         const previous = JSON.parse(before || 'null');
-        if (!previous || !data?.user || String(previous.id) !== String(data.user.id)) return;
-        // Merge account fields; keep unrelated session metadata intact.
-        const updated = { ...previous, ...data.user };
-        if (updated.role !== previous.role) {
-          sessionStorage.setItem('user', JSON.stringify(updated));
-          sessionStorage.setItem('role', updated.role);
+        if (!previous?.id || !data?.user?.id || String(previous.id) !== String(data.user.id) || previous.role !== data.user.role || sessionStorage.getItem('role') !== data.user.role) {
+          for (const key of ['token','user','role','qrpass-active-page-v1']) sessionStorage.removeItem(key);
+          window.alert('Your account session no longer matches this tab. Please sign in again.');
           window.location.reload();
           return;
         }
+        // Merge account fields; keep unrelated session metadata intact.
+        const updated = { ...previous, ...data.user };
         const serialized = JSON.stringify(updated);
         if (serialized !== before) {
           sessionStorage.setItem('user', serialized);

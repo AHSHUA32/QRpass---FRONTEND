@@ -26397,6 +26397,14 @@ async function handleTwoFactorSubmit(
 
 
 // Ã¢â€â‚¬Ã¢â€â‚¬ Dashboard layout Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬Ã¢â€â‚¬
+// QRPASS_TAB_IDENTITY_GUARD_V1
+function qrpassRejectTabSession(token: string | null) {
+  if (!token || sessionStorage.getItem("token") !== token) return;
+  for (const key of ["token", "user", "role", "qrpass-active-page-v1"]) sessionStorage.removeItem(key);
+  window.alert("Your account session no longer matches this tab. Please sign in again.");
+  window.location.reload();
+}
+
 function Dashboard({
   role,
   onLogout,
@@ -26681,12 +26689,18 @@ useEffect(() => {
 
   const loadAccountData = async () => {
     try {
+      const token = sessionStorage.getItem("token");
+      const expected = JSON.parse(sessionStorage.getItem("user") || "null");
       const data = await getAccount();
 
-      if (cancelled) {
+      if (cancelled || !token || sessionStorage.getItem("token") !== token) {
         return;
       }
 
+      if (!expected?.id || !data?.user?.id || String(expected.id) !== String(data.user.id) || data.user.role !== role || sessionStorage.getItem("role") !== role) {
+        qrpassRejectTabSession(token);
+        return;
+      }
       if (data?.user) {
         setCurrentUser(data.user);
 
@@ -26714,7 +26728,7 @@ useEffect(() => {
   useEffect(() => {
     const syncAccount = (event: Event) => {
       const updated = (event as CustomEvent).detail;
-      if (updated) setCurrentUser((previous: any) => previous && String(previous.id) === String(updated.id) ? updated : previous);
+      if (updated && updated.role === role) setCurrentUser((previous: any) => previous && String(previous.id) === String(updated.id) && previous.role === role ? updated : previous);
     };
     window.addEventListener('qrpass-account-synced', syncAccount);
     return () => window.removeEventListener('qrpass-account-synced', syncAccount);
@@ -31176,7 +31190,11 @@ export default function App() {
 
     async function restoreSession() {
       try {
+        const expected = JSON.parse(sessionStorage.getItem("user") || "null");
+        const expectedRole = sessionStorage.getItem("role");
         const response = await window.fetch(`${API_URL}/account`, {
+          credentials: "omit",
+          cache: "no-store",
           method: "GET",
           headers: {
             Accept: "application/json",
@@ -31184,7 +31202,7 @@ export default function App() {
           },
         });
 
-        if (cancelled) return;
+        if (cancelled || sessionStorage.getItem("token") !== token) return;
 
         if (response.status === 401 || response.status === 403) {
           sessionStorage.removeItem("token");
@@ -31209,7 +31227,7 @@ export default function App() {
           "sysadmin",
         ];
 
-        if (!user || !validRoles.includes(user.role as Role)) {
+        if (!user || !expected?.id || String(expected.id) !== String(user.id) || expectedRole !== user.role || expected.role !== user.role || !validRoles.includes(user.role as Role)) {
           sessionStorage.removeItem("token");
           sessionStorage.removeItem("user");
           sessionStorage.removeItem("role");
@@ -31218,7 +31236,7 @@ export default function App() {
           return;
         }
 
-        if (cancelled) return;
+        if (cancelled || sessionStorage.getItem("token") !== token) return;
 
         sessionStorage.setItem("user", JSON.stringify(user));
         sessionStorage.setItem("role", user.role);
@@ -31227,7 +31245,7 @@ export default function App() {
         setView("dashboard");
 
       } catch (error) {
-        if (cancelled) return;
+        if (cancelled || sessionStorage.getItem("token") !== token) return;
 
         console.error("Session restoration failed:", error);
 
@@ -31551,6 +31569,7 @@ export default function App() {
   if (view === "dashboard") {
     return (
       <Dashboard
+        key={`${role}:${sessionStorage.getItem("token") || ""}`}
         role={role}
         onLogout={handleLogout}
       />
