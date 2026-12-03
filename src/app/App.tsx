@@ -9191,17 +9191,21 @@ async function QRpassWriteReport(
     }
 }
 /* QRPass CSU reports v149: page-scoped real PDF and Excel exports */
+/* QRPASS_FINAL_REPORTS_20261204 */
 function SecurityReports() {
   type CSUReportKindV149 = "scans" | "entryexit" | "incidents" | "lostfound";
   const reportOptionsV149: { key: CSUReportKindV149; label: string }[] = [
 
-    {key: "scans", label: "QR Scan Activity Report"},
+    
     {key: "entryexit", label: "Entry & Exit Transactions Report"},
     {key: "incidents", label: "Security Incidents Report"},
     {key: "lostfound", label: "Lost & Found Report"},
   ];
-  const [reportTypeV149, setReportTypeV149] = useState<CSUReportKindV149>("scans");
+  const [reportTypeV149, setReportTypeV149] = useState<CSUReportKindV149>("entryexit");
   const [periodV149, setPeriodV149] = useState<CSUDatePeriod>("today");
+  
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [busyV149, setBusyV149] = useState(false);
   const [messageV149, setMessageV149] = useState("");
   const [errorV149, setErrorV149] = useState(false);
@@ -9219,6 +9223,7 @@ function SecurityReports() {
     if (busyV149) return;
     setBusyV149(true); setMessageV149(""); setErrorV149(false);
     try {
+      if (periodV149 === "custom" && (!fromDate || !toDate || fromDate > toDate)) throw new Error("Select a valid start and end date.");
       const response = reportTypeV149 === "lostfound" ? await getLostFoundItems() : await getSecurityReports();
       let list: any[];
       let columns: string[];
@@ -9231,8 +9236,7 @@ function SecurityReports() {
         list = response.logs;
         dateOf = row => row.scanned_at ?? row.created_at;
         columns = ["Date", "QR ID", "Item", "Owner", "Gate", "Direction", "Result", "Scanned By"];
-        rows = list.filter(row => csuMatchesPeriod(dateOf(row), periodV149) &&
-          (reportTypeV149 !== "entryexit" || ["IN","OUT"].includes(String(row.direction ?? "").toUpperCase()))
+        rows = list.filter(row => csuMatchesPeriod(dateOf(row), periodV149, fromDate, toDate)
         ).map(row => [
           String(dateOf(row) ?? ""), String(row.qr_code ?? ""),
           String(row.item?.item_name ?? row.item_name ?? ""),
@@ -9250,7 +9254,7 @@ function SecurityReports() {
           return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString("en-PH", {timeZone: "Asia/Manila"});
         };
         columns = ["Reported At", "Report ID", "Item", "Category", "Report Type", "Location", "Reporter", "Status"];
-        rows = list.filter(row => csuMatchesPeriod(dateOf(row), periodV149)).map(row => [
+        rows = list.filter(row => csuMatchesPeriod(dateOf(row), periodV149, fromDate, toDate)).map(row => [
           dateText(dateOf(row)), String(row.id ?? ""), String(row.item_name ?? ""), String(row.category ?? ""),
           String(row.report_type ?? ""), String(row.location_found ?? row.location_lost ?? ""),
           String(row.reporter?.name ?? ""), String(row.status ?? "")
@@ -9262,7 +9266,7 @@ function SecurityReports() {
         list = response.incidents;
         dateOf = row => row.reported_at ?? row.created_at;
         columns = ["Date", "Incident", "Item", "QR Code", "Location", "Description", "Status"];
-        rows = list.filter(row => csuMatchesPeriod(dateOf(row), periodV149)).map(row => [
+        rows = list.filter(row => csuMatchesPeriod(dateOf(row), periodV149, fromDate, toDate)).map(row => [
           String(dateOf(row) ?? ""), String(row.incident_type ?? ""),
           String(row.item_name ?? ""), String(row.scanned_code ?? ""),
           String(row.gate ?? row.location ?? ""),
@@ -9280,10 +9284,11 @@ function SecurityReports() {
         pdf.setFontSize(16);
         pdf.text(reportTitle, 14, 18);
         pdf.setFontSize(9);
-        pdf.text("University of Cebu - Main Campus", 14, 26);
-        pdf.text(`Period: ${csuPeriodName(periodV149)}     Records: ${rows.length}`, 14, 32);
+        pdf.text("QRPass | University of Cebu - Main Campus | CSU", 14, 26);
+        pdf.text("Generated: " + new Date().toLocaleString("en-PH", {timeZone:"Asia/Manila"}),14,38);
+        pdf.text(`Period: ${csuPeriodName(periodV149, fromDate, toDate)}     Records: ${rows.length}`, 14, 32);
         autoTable(pdf, {
-          startY: 39, head: [columns], body: rows,
+          startY: 44, head: [columns], body: rows,
           styles: {fontSize: 7, cellPadding: 2},
           headStyles: {fillColor: [26,58,123], textColor: [255,255,255]}
         });
@@ -9291,7 +9296,7 @@ function SecurityReports() {
       } else {
         const safeRows = rows.map(row => row.map(cell => /^[\s]*[=+\-@]/.test(cell) ? "'" + cell : cell));
         const workbook = XLSX.utils.book_new();
-        const worksheet = XLSX.utils.aoa_to_sheet([columns,...safeRows]);
+        const worksheet = XLSX.utils.aoa_to_sheet([...[["QRPass | University of Cebu - Main Campus"],[reportTitle],["Role: CSU"],["Period: " + (csuPeriodName(periodV149, fromDate, toDate))],["Generated: " + new Date().toLocaleString("en-PH", {timeZone:"Asia/Manila"})],["Records: " + rows.length],[]],columns,...safeRows]);
         worksheet["!cols"] = columns.map(()=>({wch:24}));
         XLSX.utils.book_append_sheet(workbook,worksheet,"CSU Report");
         XLSX.writeFile(workbook,`${filename}.xlsx`);
@@ -9333,9 +9338,12 @@ function SecurityReports() {
               <option value="today">Today</option>
               <option value="week">This Week</option>
               <option value="month">This Month</option>
+              <option value="all">All Time</option>
+              <option value="custom">Custom Date Range</option>
             </select>
           </div>
         </div>
+        {periodV149 === "custom" && <div className="grid gap-3 px-5 pb-4 sm:grid-cols-2 sm:px-6"><label className="text-sm text-[#17336d]">Start Date<input type="date" aria-label="Start date" value={fromDate} onChange={e=>setFromDate(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label><label className="text-sm text-[#17336d]">End Date<input type="date" aria-label="End date" min={fromDate} value={toDate} onChange={e=>setToDate(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label></div>}
         <div className="qrpass-csu-mobile-download-pair flex flex-wrap justify-end gap-2 px-5 pb-4 sm:px-6">
           {([
             {format: "pdf", name: "Download PDF"},
@@ -13896,17 +13904,20 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
 function PCOReports() {
   // QRPASS_PCO_COMBINED_REPORTS_V1
   type PCOReportKey = "monthly" | "issuance" | "approval" | "items" | "requests";
-  type PCOPeriod = "day" | "week" | "month";
+  type PCOPeriod = "day" | "week" | "month" | "all" | "custom";
   type PCOFormat = "pdf" | "xlsx";
   const reportOptions: { key: PCOReportKey; name: string }[] = [
     { key: "items", name: "Registered Items Report" },
     { key: "requests", name: "Registration Requests Report" },
     { key: "monthly", name: "Item Registration Summary" },
-    { key: "issuance", name: "QR Code Issuance Log" },
-    { key: "approval", name: "Approval History with Timestamps" },
+    
+    
   ];
-  const [report, setReport] = useState<PCOReportKey>("monthly");
+  const [report, setReport] = useState<PCOReportKey>("items");
   const [period, setPeriod] = useState<PCOPeriod>("day");
+  
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -13918,6 +13929,9 @@ function PCOReports() {
     return Number.isNaN(parsed.getTime()) ? stringify(value) : parsed.toLocaleString("en-PH");
   };
   const periodBounds = () => {
+    if (period === "custom" && (!fromDate || !toDate || fromDate > toDate)) throw new Error("Select a valid start and end date.");
+    if(period === "all") return {start:new Date(-8640000000000000),end:new Date(8640000000000000)};
+    if(period === "custom") { const start=new Date(fromDate+"T00:00:00"); const end=new Date(toDate+"T00:00:00"); end.setDate(end.getDate()+1); return {start,end}; }
     const now = new Date();
     const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const end = new Date(start);
@@ -13969,22 +13983,24 @@ function PCOReports() {
         setMessage("No PCO records found for the selected report and period.");
         return;
       }
-      const headers = [
+      let headers = [
         "Registered At", "Owner", "Owner ID", "Item", "Category",
-        "Brand / Model", "Serial Number", "QR ID", "Approved At", "Status"
+        "Brand / Model", "Serial Number", "QR ID", "Approved At", "QR Expires At", "Status"
       ];
-      const rows: string[][] = records.map((item: any) => [
+      let rows: string[][] = records.map((item: any) => [
         showDate(item.created_at), stringify(item.user?.name ?? "Unknown"),
         stringify(item.user?.username), stringify(item.item_name),
         stringify(item.item_type ?? item.category), stringify(item.brand_model),
         stringify(item.serial_number), stringify(item.qr_code),
         showDate(item.approved_at ?? (String(item.status).toLowerCase() === "approved" ? item.updated_at : null)),
+        showDate(item.qr_expires_at),
         stringify(item.status),
       ]);
+      if(report === "monthly") { const groups = new Map<string, any[]>(); for(const item of records){const key=String(item.item_type ?? item.category ?? "Unspecified"); groups.set(key,[...(groups.get(key) ?? []),item]);} headers=["Category","Total","Approved","Pending","Other"]; rows=Array.from(groups.entries()).map(([key,items])=>{const approved=items.filter(i=>String(i.status).toLowerCase()==="approved").length;const pending=items.filter(i=>String(i.status).toLowerCase()==="pending").length;return [key,String(items.length),String(approved),String(pending),String(items.length-approved-pending)];}); }
       const label = reportOptions.find(option => option.key === report)?.name ?? "PCO Report";
       const filename = `QRPass-PCO-${report}-${period}-${new Date().toISOString().slice(0, 10)}`;
       if (format === "xlsx") {
-        const sheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+        const sheet = XLSX.utils.aoa_to_sheet([...[["QRPass | University of Cebu - Main Campus"],[label],["Role: PCO"],["Period: " + (period === "custom" ? fromDate + " to " + toDate : period)],["Generated: " + new Date().toLocaleString("en-PH", {timeZone:"Asia/Manila"})],["Records: " + records.length],[]],headers, ...rows]);
         sheet["!cols"] = headers.map((_value, i) => ({ wch: i === 0 || i === 8 ? 22 : 18 }));
         const book = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(book, sheet, "PCO Report");
@@ -13995,9 +14011,10 @@ function PCOReports() {
         pdf.text(label, 14, 18);
         pdf.setFontSize(9);
         pdf.text("University of Cebu - Main Campus | Property Custodian Office", 14, 26);
-        pdf.text(`Period: ${period}   Records: ${records.length}`, 14, 33);
+        pdf.text(`Period: ${period === "custom" ? fromDate + " to " + toDate : period}   Records: ${records.length}`, 14, 33);
+        pdf.text("QRPass | Generated: " + new Date().toLocaleString("en-PH", {timeZone:"Asia/Manila"}),14,39);
         autoTable(pdf, {
-          startY: 40, head: [headers], body: rows,
+          startY: 45, head: [headers], body: rows,
           styles: { fontSize: 7, cellPadding: 2 },
           headStyles: { fillColor: [26, 58, 123] },
         });
@@ -14046,9 +14063,12 @@ function PCOReports() {
               <option value="day">Today</option>
               <option value="week">This Week</option>
               <option value="month">This Month</option>
+              <option value="all">All Time</option>
+              <option value="custom">Custom Date Range</option>
             </select>
           </div>
         </div>
+        {period === "custom" && <div className="grid gap-3 px-5 pb-4 sm:grid-cols-2 sm:px-6"><label className="text-sm text-[#17336d]">Start Date<input type="date" aria-label="Start date" value={fromDate} onChange={e=>setFromDate(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label><label className="text-sm text-[#17336d]">End Date<input type="date" aria-label="End date" min={fromDate} value={toDate} onChange={e=>setToDate(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label></div>}
         <div className="border-t border-[#e6ebf2] px-5 py-4 sm:px-6">
           <div className="qrpass-csu-mobile-download-pair flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
             {([
@@ -23185,7 +23205,7 @@ function SysAdminDownloadableReports() {
         report === "incidents" ? (r.reported_at ?? r.created_at) :
         r.created_at;
       const records = raw.filter(r => {
-        if (report === "entryexit" && !["IN", "OUT"].includes(value(r.direction).toUpperCase())) return false;
+        // Include verification records even without an IN/OUT direction.
         if (!bounds.start && !bounds.end) return true;
         const stamp = timestamp(r);
         const d = stamp ? new Date(stamp) : null;
@@ -23219,7 +23239,7 @@ function SysAdminDownloadableReports() {
       const label = definitions.find(item => item.key === report)?.name ?? "QRPass Report";
       const filename = `QRPass-${report}-${period}-${new Date().toISOString().slice(0,10)}`;
       if (format === "xlsx") {
-        const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+        const worksheet = XLSX.utils.aoa_to_sheet([...[["QRPass | University of Cebu - Main Campus"],[label],["Role: System Administrator"],["Period: " + (period === "custom" ? fromDate + " to " + toDate : period)],["Generated: " + new Date().toLocaleString("en-PH", {timeZone:"Asia/Manila"})],["Records: " + records.length],[]],headers, ...rows]);
         const workbook = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(workbook, worksheet, "QRPass Report");
         XLSX.writeFile(workbook, `${filename}.xlsx`);
@@ -23235,8 +23255,9 @@ function SysAdminDownloadableReports() {
         const pdf = new jsPDF({orientation:"landscape"});
         pdf.setFontSize(16); pdf.text(label, 14, 18);
         pdf.setFontSize(9); pdf.text("University of Cebu - Main Campus", 14, 26);
-        pdf.text(`Period: ${period}   Records: ${records.length}`, 14, 33);
-        autoTable(pdf, {startY:40, head:[headers], body:rows, styles:{fontSize:7,cellPadding:2}, headStyles:{fillColor:[26,58,123]}});
+        pdf.text(`Period: ${period === "custom" ? fromDate + " to " + toDate : period}   Records: ${records.length}`, 14, 33);
+        pdf.text("QRPass | Generated: " + new Date().toLocaleString("en-PH", {timeZone:"Asia/Manila"}),14,39);
+        autoTable(pdf, {startY:45, head:[headers], body:rows, styles:{fontSize:7,cellPadding:2}, headStyles:{fillColor:[26,58,123]}});
         pdf.save(`${filename}.pdf`);
       }
       setMessage(`${label}: ${records.length} records prepared.`);
