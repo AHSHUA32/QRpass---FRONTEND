@@ -23857,7 +23857,7 @@ const [isVerifyingTwoFactor, setIsVerifyingTwoFactor] =
 
   // Login state
   const [username, setUsername] = useState(() =>
-    localStorage.getItem("qrpass-remembered-id") ?? ""
+    /* QRPASS_TAB_LOGIN_ID_V1 */ sessionStorage.getItem("qrpass-last-logout-id-v1") ?? localStorage.getItem("qrpass-remembered-id") ?? ""
   );
   const [rememberMe, setRememberMe] = useState(() =>
     Boolean(localStorage.getItem("qrpass-remembered-id"))
@@ -23914,6 +23914,8 @@ const [isVerifyingTwoFactor, setIsVerifyingTwoFactor] =
   // ==========================================================================
 
   function saveRememberedLoginId() {
+    // A successful login supersedes the previous logout hint.
+    sessionStorage.removeItem("qrpass-last-logout-id-v1");
     if (rememberMe) {
       localStorage.setItem(
         "qrpass-remembered-id",
@@ -26207,6 +26209,7 @@ async function handleTwoFactorSubmit(
                     }}
                     placeholder="Enter your ID number"
                     required
+                    name="username"
                     autoComplete="username"
                     disabled={isLoggingIn}
                     className="h-[52px] w-full rounded-xl border border-transparent bg-[#edf3ff] pl-12 pr-4 text-[15px] text-[#172033] outline-none transition-all placeholder:text-[#7c8596] focus:border-[#2f5fd6] focus:bg-white focus:ring-4 focus:ring-[#2f5fd6]/10 disabled:cursor-not-allowed disabled:opacity-60"
@@ -26244,6 +26247,7 @@ async function handleTwoFactorSubmit(
                     }}
                     placeholder="Enter your password"
                     required
+                    name="password"
                     autoComplete="current-password"
                     disabled={isLoggingIn}
                     className="h-[52px] w-full rounded-xl border border-transparent bg-[#edf3ff] pl-12 pr-12 text-[15px] text-[#172033] outline-none transition-all placeholder:text-[#7c8596] focus:border-[#2f5fd6] focus:bg-white focus:ring-4 focus:ring-[#2f5fd6]/10 disabled:cursor-not-allowed disabled:opacity-60"
@@ -31427,6 +31431,13 @@ export default function App() {
   */
 
   async function handleLogout() {
+    // Capture the authenticated account before logout clears the session.
+    try {
+      const account = JSON.parse(sessionStorage.getItem("user") || "null");
+      const id = String(account?.username ?? "").trim();
+      if (id) sessionStorage.setItem("qrpass-last-logout-id-v1", id);
+      else sessionStorage.removeItem("qrpass-last-logout-id-v1");
+    } catch { sessionStorage.removeItem("qrpass-last-logout-id-v1"); }
     try {
       await logout();
     } catch (error) {
