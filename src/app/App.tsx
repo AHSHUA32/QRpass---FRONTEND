@@ -13996,7 +13996,7 @@ function PCOReports() {
         showDate(item.qr_expires_at),
         stringify(item.status),
       ]);
-      if(report === "monthly") { const groups = new Map<string, any[]>(); for(const item of records){const key=String(item.item_type ?? item.category ?? "Unspecified"); groups.set(key,[...(groups.get(key) ?? []),item]);} headers=["Category","Total","Approved","Pending","Other"]; rows=Array.from(groups.entries()).map(([key,items])=>{const approved=items.filter(i=>String(i.status).toLowerCase()==="approved").length;const pending=items.filter(i=>String(i.status).toLowerCase()==="pending").length;return [key,String(items.length),String(approved),String(pending),String(items.length-approved-pending)];}); }
+      if(report === "monthly") { const groups = new globalThis.Map<string, any[]>(); for(const item of records){const key=String(item.item_type ?? item.category ?? "Unspecified"); groups.set(key,[...(groups.get(key) ?? []),item]);} headers=["Category","Total","Approved","Pending","Other"]; rows=Array.from(groups.entries()).map(([key,items])=>{const approved=items.filter(i=>String(i.status).toLowerCase()==="approved").length;const pending=items.filter(i=>String(i.status).toLowerCase()==="pending").length;return [key,String(items.length),String(approved),String(pending),String(items.length-approved-pending)];}); }
       const label = reportOptions.find(option => option.key === report)?.name ?? "PCO Report";
       const filename = `QRPass-PCO-${report}-${period}-${new Date().toISOString().slice(0, 10)}`;
       if (format === "xlsx") {
