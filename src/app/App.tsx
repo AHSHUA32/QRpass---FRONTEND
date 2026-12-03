@@ -26504,6 +26504,10 @@ function Dashboard({
     const [changePasswordOpen, setChangePasswordOpen] =
   useState(false);
 
+  useEffect(() => {
+    if (accountSettingsOpen || changePasswordOpen) setAccountOpen(false);
+  }, [accountSettingsOpen, changePasswordOpen]);
+
   const [currentPassword, setCurrentPassword] =
     useState("");
   /* QRPASS_ACCOUNT_PHOTO_EYES_V1 */
@@ -26758,19 +26762,16 @@ const handleChangePassword = async () => {
       password_confirmation: confirmPassword,
     });
 
-    setPasswordMessage(
-      data.message ||
-        "Password changed successfully."
-    );
-
+    /* QRPASS_ACCOUNT_SUCCESS_STATE_V1 */
     setCurrentPassword("");
     setNewPassword("");
     setConfirmPassword("");
-
-    setTimeout(() => {
-      setChangePasswordOpen(false);
-      setPasswordMessage("");
-    }, 1200);
+    setPasswordMessage("");
+    setAccountOpen(false);
+    setNotificationOpen(false);
+    setChangePasswordOpen(false);
+    // Keep account settings open if there are unsaved profile edits.
+    qrpassShowFloatingAlertV201(data.message || "Password changed successfully.", "Success");
   } catch (error: any) {
     setPasswordMessage(
       error?.errors?.current_password?.[0] ||
@@ -26807,14 +26808,19 @@ const handleSaveAccountProfile = async () => {
       sessionStorage.setItem("user", JSON.stringify(updatedUser));
     }
 
+    const successMessage = qrDraftPhoto === null
+      ? "Profile photo removed successfully."
+      : qrDraftPhoto ? "Profile photo updated successfully."
+      : "Account information updated successfully.";
     setQrDraftPhoto(undefined);
-    setProfileMessage(
-      data.message ||
-        "Account information updated successfully."
-    );
-
-    // SUCCESS POPUP
-    window.alert("Saved Changes");
+    setQrPhotoPreview(false);
+    setCropFile(null);
+    setShowProfileErrors(false);
+    setProfileMessage("");
+    setAccountOpen(false);
+    setNotificationOpen(false);
+    setAccountSettingsOpen(false);
+    qrpassShowFloatingAlertV201(successMessage, "Success");
 
   } catch (error: any) {
     setProfileMessage(
@@ -28166,6 +28172,10 @@ const roleInfo =
   // =========================================================
 
   function handleAccountToggle() {
+    if (accountSettingsOpen || changePasswordOpen || savingProfile || changingPassword) {
+      setAccountOpen(false);
+      return;
+    }
     if (isMobile) setSidebarOpen(false);
     setAccountOpen(
       (current) => !current
@@ -30040,7 +30050,7 @@ const roleInfo =
 
             {/* ACCOUNT DROPDOWN */}
 
-            {accountOpen && (
+            {accountOpen && !accountSettingsOpen && !changePasswordOpen && !savingProfile && !changingPassword && (
               <div
                   data-qrpass-account-fixed-v1="true"
                   className="z-[100] rounded-xl border border-[#dce3ee] bg-white text-foreground dark:border-[#29415f] dark:bg-[#0f1d35] dark:text-slate-100"
