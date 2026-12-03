@@ -31415,8 +31415,10 @@ export default function App() {
   */
 
   function handleLogin(r: Role) {
+    // QRPASS_VERIFIED_LOGIN_GATE_V3: verify account using the existing server-side restoration flow.
     setRole(r);
-    setView("dashboard");
+    setView("checking");
+    setRestoreAttempt(value => value + 1);
   }
 
   /*
