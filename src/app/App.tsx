@@ -15396,7 +15396,7 @@ function SysAdminLostFound() {
               <SlidersHorizontal size={18} strokeWidth={1.8} aria-hidden="true" />
             </button>
           )}
-          <button type="button" data-qrpass-refresh-toolbar="v1" onClick={() => { void loadItems(); }} className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-sm font-medium text-[#17336d] hover:bg-[#edf2ff]" aria-label="Refresh records"
+          <button data-qp-admin-compact-refresh-v2="true" type="button" data-qrpass-refresh-toolbar="v1" onClick={() => { void loadItems(); }} className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-sm font-medium text-[#17336d] hover:bg-[#edf2ff]" aria-label="Refresh records"
           ><RefreshCw size={15} />Refresh</button>
 
         </div>
@@ -19155,7 +19155,7 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
           </button>
 
           </div>
-          <button type="button" onClick={loadUsers} disabled={loading}
+          <button data-qp-admin-compact-refresh-v2="true" type="button" onClick={loadUsers} disabled={loading}
             className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-sm font-medium text-[#17336d] hover:bg-[#edf2ff] disabled:opacity-50"
           >
             <RefreshCw size={15} className={loading ? "animate-spin" : ""}/> Refresh
@@ -21390,7 +21390,7 @@ function SysAdminAuditLogs() {
 >
             <SlidersHorizontal size={18} strokeWidth={1.8} aria-hidden="true" />
           </button>
-<button type="button" data-qrpass-refresh-toolbar="v1" onClick={() => loadAuditLogs()} className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-sm font-medium text-[#17336d] hover:bg-[#edf2ff]" aria-label="Refresh records"
+<button data-qp-admin-compact-refresh-v2="true" type="button" data-qrpass-refresh-toolbar="v1" onClick={() => loadAuditLogs()} className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-sm font-medium text-[#17336d] hover:bg-[#edf2ff]" aria-label="Refresh records"
           ><RefreshCw size={15} />Refresh</button>
       </div>
 
@@ -27443,6 +27443,14 @@ const handleSaveAccountProfile = async () => {
   }, [role]);
 
   
+
+  /* QRPASS_ADMIN_COMPACT_REFRESH_V2 */
+  useEffect(() => {
+    const style = document.createElement('style');
+    style.textContent = "@media (max-width:1023px) {\nhtml body .qrpass-main button[data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2] {display:inline-flex!important;width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:28px!important;flex:0 0 auto!important;align-self:center!important;padding:4px 8px!important;gap:4px!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;border:0!important;box-shadow:none!important;background:transparent!important;color:#17336d!important;border-radius:8px!important;margin:0!important;font-size:12px!important;line-height:1.2!important;}\nhtml body .qrpass-main button[data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2]:hover {background:#edf2ff!important;}\nhtml body .qrpass-main button[data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2]:focus-visible {outline:2px solid #5278e7!important;outline-offset:2px!important;}\nhtml body .qrpass-main button[data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2] svg {display:block!important;width:13px!important;height:13px!important;flex:0 0 13px!important;}\nhtml body .qrpass-main button[data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2][data-qp-admin-compact-refresh-v2] span {display:inline!important;white-space:nowrap!important;font-size:12px!important;line-height:1.2!important;}\n}";
+    document.head.appendChild(style);
+    return () => { style.remove(); };
+  }, []);
 
   /* QRPASS_ALL_ROLES_COMPACT_REFRESH_V1 */
   useEffect(() => {
