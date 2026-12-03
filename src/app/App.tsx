@@ -4591,11 +4591,11 @@ function qrpassMobileLostFoundPhotoV1(event: { currentTarget: HTMLImageElement; 
   dialog.setAttribute('aria-label', 'Lost and Found item photo');
   Object.assign(dialog.style, { position: 'fixed', inset: '0', margin: 'auto', width: '96vw', maxWidth: 'none', height: 'auto', maxHeight: '90dvh', padding: '0', border: '0', borderRadius: '18px', background: '#fff', color: '#17336d', overflow: 'hidden', boxSizing: 'border-box' });
   const style = document.createElement('style');
-  style.textContent = `/* QRPASS_COMPACT_ITEM_VIEWER_V1 */
-dialog[data-qrpass-lf-photo-v1][open] { position:fixed !important; inset:0 !important; margin:auto !important; width:fit-content !important; min-width:min(240px,calc(100vw - 24px)) !important; max-width:min(1000px,calc(100vw - 24px)) !important; height:fit-content !important; min-height:0 !important; max-height:calc(100dvh - 24px) !important; display:flex !important; flex-direction:column !important; overflow:hidden !important; }
+  style.textContent = `/* QRPASS_UNIFORM_ITEM_VIEWER_V2 */
+dialog[data-qrpass-lf-photo-v1][open] { position:fixed !important; inset:0 !important; margin:auto !important; width:min(900px,94vw) !important; min-width:0 !important; max-width:calc(100vw - 24px) !important; height:min(78dvh,800px) !important; min-height:0 !important; max-height:calc(100dvh - 24px) !important; display:flex !important; flex-direction:column !important; overflow:hidden !important; }
 dialog[data-qrpass-lf-photo-v1][open] > div:first-of-type {flex:0 0 auto !important; min-width:0 !important;}
-dialog[data-qrpass-lf-photo-v1][open] > div:last-of-type {flex:0 1 auto !important; min-height:0 !important; height:auto !important; display:flex !important; align-items:center !important; justify-content:center !important; overflow:auto !important; padding:8px !important;}
-dialog[data-qrpass-lf-photo-v1][open] img {display:block !important; width:auto !important; height:auto !important; min-height:0 !important; min-width:0 !important; max-width:min(982px,calc(100vw - 42px)) !important; max-height:calc(100dvh - 120px) !important; object-fit:contain !important; margin:auto !important;}
+dialog[data-qrpass-lf-photo-v1][open] > div:last-of-type { flex:1 1 0% !important; min-height:0 !important; min-width:0 !important; width:100% !important; display:flex !important; align-items:center !important; justify-content:center !important; overflow:hidden !important; padding:12px !important; background:#f1f5f9 !important; box-sizing:border-box !important; }
+dialog[data-qrpass-lf-photo-v1][open] img { display:block !important; width:100% !important; height:100% !important; min-width:0 !important; min-height:0 !important; max-width:100% !important; max-height:100% !important; object-fit:contain !important; margin:auto !important; }
 dialog[data-qrpass-lf-photo-v1] button[data-qp-photo-close-svg] { transition: background-color .15s ease, border-color .15s ease !important; }
 dialog[data-qrpass-lf-photo-v1] button[data-qp-photo-close-svg]:hover { background:#eef2ff !important; border-color:#a8bde4 !important; }
 dialog[data-qrpass-lf-photo-v1] button[data-qp-photo-close-svg]:focus-visible { outline:2px solid #5278e7 !important; outline-offset:2px !important; }
@@ -4630,6 +4630,9 @@ dialog[data-qrpass-lf-photo-v1] button[data-qp-photo-close-svg]:focus-visible { 
   Object.assign(body.style, { padding: '8px', display: 'flex', justifyContent: 'center', alignItems: 'center', overflow: 'auto', flex: '0 1 auto', minHeight: '0', boxSizing: 'border-box' });
   const photo = document.createElement('img'); photo.src = url; photo.alt = source.alt || 'Item photo';
   Object.assign(photo.style, { display: 'block', width: 'auto', height: 'auto', minHeight: '0', maxWidth: '100%', maxHeight: 'calc(90dvh - 88px)', objectFit: 'contain', margin: 'auto' });
+
+  photo.style.setProperty('width', 'min(100%, ' + (source.naturalWidth * 2) + 'px)', 'important');
+  photo.style.setProperty('height', 'min(100%, ' + (source.naturalHeight * 2) + 'px)', 'important');
   body.append(photo); dialog.append(header, body);
   const onResize = () => { /* CSS automatically fits the viewport. */ };
   const cleanup = () => { media.removeEventListener('change', onResize); dialog.remove(); style.remove(); };
