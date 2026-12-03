@@ -27444,88 +27444,37 @@ const handleSaveAccountProfile = async () => {
 
   
 
-  /* QRPASS_MOBILE_REFRESH_BUTTONS_V1 */
+  /* QRPASS_ALL_ROLES_COMPACT_REFRESH_V1 */
   useEffect(() => {
-    const html = document.documentElement;
-    const style = document.createElement("style");
-    style.setAttribute("data-qrpass-mobile-refresh-style", "true");
+    const style = document.createElement('style');
     style.textContent = `
-@media (max-width: 767px) {
-  html[data-qrpass-mobile-refresh-buttons="true"] button[data-qrpass-mobile-refresh-btn="true"] {
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 44px !important;
-    height: 56px !important;
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    gap: 8px !important;
-    padding: 0 16px !important;
-    border-radius: 14px !important;
-    text-align: center !important;
-    margin: 0 !important;
-  }
-
-  html[data-qrpass-mobile-refresh-buttons="true"] button[data-qrpass-mobile-refresh-btn="true"] > * {
-    text-align: center !important;
-  }
-
-  html[data-qrpass-mobile-refresh-buttons="true"] button[data-qrpass-mobile-refresh-btn="true"] svg {
-    flex-shrink: 0 !important;
-  }
-
-  html[data-qrpass-mobile-refresh-buttons="true"] button[data-qrpass-mobile-refresh-btn="true"] span,
-  html[data-qrpass-mobile-refresh-buttons="true"] button[data-qrpass-mobile-refresh-btn="true"] div,
-  html[data-qrpass-mobile-refresh-buttons="true"] button[data-qrpass-mobile-refresh-btn="true"] p {
-    display: inline-flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    text-align: center !important;
-  }
-
-  html[data-qrpass-mobile-refresh-buttons="true"] .qrpass-main button[data-qrpass-mobile-refresh-btn="true"] {
-    flex: 1 1 100% !important;
-  }
+@media (max-width:767px) {
+html body .qrpass-main button[data-qp-compact-refresh-all][data-qp-compact-refresh-all][data-qp-compact-refresh-all][data-qp-compact-refresh-all] {
+ width:auto!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:28px!important;flex:0 0 auto!important;align-self:center!important;padding:4px 8px!important;gap:4px!important;align-items:center!important;justify-content:center!important;white-space:nowrap!important;border:0!important;box-shadow:none!important;background:transparent!important;color:#17336d!important;border-radius:8px!important;margin:0!important;font-size:12px!important;line-height:1.2!important;
+}
+html body .qrpass-main button[data-qp-compact-refresh-all][data-qp-compact-refresh-all][data-qp-compact-refresh-all][data-qp-compact-refresh-all]:hover {background:#edf2ff!important;}
+html body .qrpass-main button[data-qp-compact-refresh-all][data-qp-compact-refresh-all][data-qp-compact-refresh-all][data-qp-compact-refresh-all]:focus-visible {outline:2px solid #5278e7!important;outline-offset:2px!important;}
+html body .qrpass-main button[data-qp-compact-refresh-all][data-qp-compact-refresh-all][data-qp-compact-refresh-all] svg {display:block!important;width:13px!important;height:13px!important;flex:0 0 13px!important;}
+html body .qrpass-main button[data-qp-compact-refresh-all][data-qp-compact-refresh-all][data-qp-compact-refresh-all] span {display:inline!important;white-space:nowrap!important;font-size:12px!important;line-height:1.2!important;}
 }
 `;
     document.head.appendChild(style);
-    html.setAttribute("data-qrpass-mobile-refresh-buttons", "true");
-
     let frame = 0;
-    const attr = 'data-qrpass-mobile-refresh-btn';
-
-    const labelOf = (el) => (el.textContent || '').replace(/s+/g, ' ').trim().toLowerCase();
-
+    const attr = 'data-qp-compact-refresh-all';
     const apply = () => {
-      const buttons = Array.from(document.querySelectorAll('button'));
-      buttons.forEach((button) => {
-        if (button.closest('[data-qp-pco-toolbar-v4], [data-qp-notification-footer-v2]')) { button.removeAttribute(attr); return; }
-        const text = labelOf(button);
-        const isRefresh = text === 'refresh' || text.endsWith(' refresh') || text.includes(' refresh ');
-        if (isRefresh) {
-          button.setAttribute(attr, 'true');
-        }
+      document.querySelectorAll<HTMLButtonElement>('.qrpass-main button').forEach(button => {
+        const label = (button.textContent || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        const excluded = button.closest('[data-qp-notification-footer-v2], [data-qrpass-notification-refresh-v203], [role="dialog"]');
+        const match = !excluded && /^(refresh|refreshing(?:\.{3}|…)?|refresh reports)$/.test(label);
+        if (match) button.setAttribute(attr,'true'); else button.removeAttribute(attr);
       });
     };
-
-    const schedule = () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      frame = window.requestAnimationFrame(apply);
-    };
-
+    const schedule = () => { if(frame) cancelAnimationFrame(frame); frame=requestAnimationFrame(apply); };
     schedule();
-
     const observer = new MutationObserver(schedule);
-    observer.observe(document.body, { childList: true, subtree: true });
-    window.addEventListener('resize', schedule, { passive: true });
-
-    return () => {
-      observer.disconnect();
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener('resize', schedule);
-      style.remove();
-      html.removeAttribute('data-qrpass-mobile-refresh-buttons');
-    };
+    observer.observe(document.body,{childList:true,subtree:true,characterData:true});
+    window.addEventListener('resize',schedule);
+    return () => {observer.disconnect();cancelAnimationFrame(frame);window.removeEventListener('resize',schedule);style.remove();document.querySelectorAll('['+attr+']').forEach(el=>el.removeAttribute(attr));};
   }, []);
 
   /* QRPASS_MOBILE_ALL_STATS_V1 */
