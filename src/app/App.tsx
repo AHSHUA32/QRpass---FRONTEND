@@ -5144,32 +5144,19 @@ function StudentLostAndFound() {
 
         <div className="flex min-w-0 flex-wrap items-center gap-2">
 
-          <select
-            aria-label="Filter student Lost and Found reports"
+          <QRPassChoiceSelect studentDownward
+            label="Filter student Lost and Found reports"
             value={statusFilter}
-            onChange={(e) =>
-              setStatusFilter(
-                e.target.value as typeof statusFilter
-              )
-            }
-            className="h-12 min-w-[175px] flex-1 rounded-xl border border-[#bfceff] bg-white px-3 text-sm font-medium text-foreground outline-none focus:border-[#6488ff]  focus:ring-2 focus:ring-[#6488ff]/15 sm:flex-none !bg-white hover:!bg-[#eef2ff] focus:!bg-white max-w-full min-w-0 w-full sm:w-auto"
-          >
-            <option value="all">
-              All Reports
-            </option>
-            <option value="found">
-              Found
-            </option>
-            <option value="lost">
-              Lost
-            </option>
-            <option value="pending">
-              Pending
-            </option>
-            <option value="recovered">
-              Recovered
-            </option>
-          </select>
+            onChange={value => setStatusFilter(value as typeof statusFilter)}
+            className="csu-form-toolbar-select"
+            options={[
+              { value: "all", label: "All Reports" },
+              { value: "found", label: "Found" },
+              { value: "lost", label: "Lost" },
+              { value: "pending", label: "Pending" },
+              { value: "recovered", label: "Recovered" },
+            ]}
+          />
 
           <select
             aria-label="Sort student Lost and Found records"
@@ -9415,6 +9402,7 @@ function QRPassChoiceSelect({ csuDownward = false, studentDownward = false,
       required={required}
       disabled={disabled}
     >
+      {(label === "Filter Lost and Found reports" || label === "Filter student Lost and Found reports") && <style>{"/* QRPASS_STUDENT_CSU_LF_FILTER_WIDTH_V2 */\nbutton[aria-label=\"Filter Lost and Found reports\"],\nbutton[aria-label=\"Filter student Lost and Found reports\"]{width:200px!important;min-width:200px!important;max-width:100%!important;flex:0 0 200px!important;white-space:nowrap!important;}\n[role=\"listbox\"][aria-label=\"Filter Lost and Found reports\"],\n[role=\"listbox\"][aria-label=\"Filter student Lost and Found reports\"]{width:200px!important;min-width:200px!important;max-width:calc(100vw - 24px)!important;}\n[role=\"listbox\"][aria-label=\"Filter Lost and Found reports\"] [role=\"option\"],\n[role=\"listbox\"][aria-label=\"Filter student Lost and Found reports\"] [role=\"option\"]{white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;}\n@media(max-width:639px){button[aria-label=\"Filter Lost and Found reports\"],\nbutton[aria-label=\"Filter student Lost and Found reports\"]{width:100%!important;min-width:0!important;flex:1 1 100%!important;}\n[role=\"listbox\"][aria-label=\"Filter Lost and Found reports\"],\n[role=\"listbox\"][aria-label=\"Filter student Lost and Found reports\"]{width:var(--radix-select-trigger-width,200px)!important;min-width:0!important;max-width:calc(100vw - 24px)!important;}}"}</style>}
       <CSUSelect.Trigger
         aria-label={label}
         aria-invalid={Boolean(errorId)}
