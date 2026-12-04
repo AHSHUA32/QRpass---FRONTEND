@@ -11949,14 +11949,16 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                       </p>
                     </div>
 
-                    <button
+                    <div data-qrpass-photo-actions-v1="true" className="flex w-full shrink-0 flex-row items-center justify-end gap-2 sm:w-auto">
+                      <button
                       type="button"
                       onClick={clearPhoto}
-                      className="flex-shrink-0 rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50 dark:border-red-900/70 dark:bg-red-950/20 dark:text-red-300 dark:hover:bg-red-950/40"
+                      className="flex-1 sm:flex-none whitespace-nowrap rounded-lg border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-700 hover:bg-red-50 dark:border-red-900/70 dark:bg-red-950/20 dark:text-red-300 dark:hover:bg-red-950/40"
                     >
                       Remove Photo
                     </button>
-                    <button type="button" onClick={()=>setCropSource(originalPhoto || photoFile)} className="rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-xs font-semibold text-[#17336d]">Edit Photo</button>
+                      <button type="button" onClick={()=>setCropSource(originalPhoto || photoFile)} className="flex-1 sm:flex-none whitespace-nowrap rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-xs font-semibold text-[#17336d]">Edit Photo</button>
+                    </div>
                   </div>
                 ) : (
                   <div className="rounded-lg border border-dashed border-[#cfd8e6] bg-background px-4 py-3 text-xs text-muted-foreground">
