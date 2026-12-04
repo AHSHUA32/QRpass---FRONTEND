@@ -6822,7 +6822,12 @@ function SecurityScanVerify() {
 
       {/* VERIFIED ITEM */}
       {scanResult && (
-        createPortal(<div data-qrpass-verified-floating-v3="true" style={{position:"fixed",inset:0,zIndex:2147482000,display:"flex",alignItems:"center",justifyContent:"center",padding:16,background:"rgba(15,23,42,.55)"}}><div role="dialog" aria-modal="true" aria-label="Verified item details" style={{width:"100%",maxWidth:1000,maxHeight:"90dvh",overflowY:"auto",background:"white",borderRadius:20,padding:24,boxShadow:"0 24px 70px rgba(0,0,0,.25)",border:"1px solid #86efac",boxSizing:"border-box"}}><div className="mb-4 flex justify-end" data-qrpass-csu-close-row-v3="true"><button data-qrpass-close-style="true" type="button" disabled={logging || verifying} onClick={() => { setScanResult(null); setInput(""); resumeCamera(); }} className="rounded-xl border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-[#17336d] hover:bg-[#eef2ff]">Close</button></div>
+        createPortal(<div data-qrpass-verified-floating-v3="true" style={{position:"fixed",inset:0,zIndex:2147482000,display:"flex",alignItems:"center",justifyContent:"center",padding:16,background:"rgba(15,23,42,.55)"}}><div role="dialog" aria-modal="true" aria-label="Verified item details" style={{width:"100%",maxWidth:1000,maxHeight:"90dvh",overflowY:"auto",background:"white",borderRadius:20,padding:24,boxShadow:"0 24px 70px rgba(0,0,0,.25)",border:"1px solid #86efac",boxSizing:"border-box"}}><div className="mb-4 flex justify-end" data-qrpass-csu-close-row-v3="true"><style>{`/* QRPASS_CSU_MODAL_ALIGNMENT_V4 */
+@media (max-width: 767px) {
+html body [data-qrpass-verified-floating-v3="true"] [data-qrpass-csu-close-row-v3="true"][data-qrpass-csu-close-row-v3="true"] { display:flex!important; justify-content:flex-end!important; align-items:center!important; width:100%!important; }
+html body [data-qrpass-verified-floating-v3="true"] [data-qrpass-csu-close-row-v3="true"] button[data-qrpass-close-style][data-qrpass-close-style] { margin-left:auto!important; margin-right:0!important; align-self:center!important; position:static!important; transform:none!important; flex:0 0 auto!important; }
+}
+`}</style><button data-qrpass-close-style="true" type="button" disabled={logging || verifying} onClick={() => { setScanResult(null); setInput(""); resumeCamera(); }} className="rounded-xl border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-[#17336d] hover:bg-[#eef2ff]">Close</button></div>
           <div className="flex min-w-0 flex-col items-center gap-4 sm:flex-row sm:items-start">
             <QRCodeDisplay
               value={scanResult.qr_code}
@@ -20357,6 +20362,9 @@ function qrpassShowFloatingAlertV201(message: string, explicitTitle?: string) {
   description.id = "qrpass-floating-alert-desc-v201";
   if (/^Item logged (IN|OUT) successfully!$/i.test(text.trim())) {
     description.setAttribute("data-qrpass-csu-log-success-v3", "true");
+    description.style.setProperty("text-align", "center", "important");
+    description.style.setProperty("width", "100%", "important");
+    description.style.setProperty("box-sizing", "border-box", "important");
   }
   description.textContent = text;
   Object.assign(description.style, {
