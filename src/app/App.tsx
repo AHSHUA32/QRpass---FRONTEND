@@ -1,3 +1,4 @@
+import "./qrpass-csu-mobile-fix-v4.css";
 // QRPASS_LAZY_REPORT_LIBRARIES_V1
 // QRPASS_STABILITY_PHASE1_V1
 // QP_LAYOUT_SKELETON_V2
@@ -6821,7 +6822,7 @@ function SecurityScanVerify() {
 
       {/* VERIFIED ITEM */}
       {scanResult && (
-        createPortal(<div data-qrpass-verified-floating-v3="true" style={{position:"fixed",inset:0,zIndex:2147482000,display:"flex",alignItems:"center",justifyContent:"center",padding:16,background:"rgba(15,23,42,.55)"}}><div role="dialog" aria-modal="true" aria-label="Verified item details" style={{width:"100%",maxWidth:1000,maxHeight:"90dvh",overflowY:"auto",background:"white",borderRadius:20,padding:24,boxShadow:"0 24px 70px rgba(0,0,0,.25)",border:"1px solid #86efac",boxSizing:"border-box"}}><div className="mb-4 flex justify-end"><button data-qrpass-close-style="true" type="button" disabled={logging || verifying} onClick={() => { setScanResult(null); setInput(""); resumeCamera(); }} className="rounded-xl border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-[#17336d] hover:bg-[#eef2ff]">Close</button></div>
+        createPortal(<div data-qrpass-verified-floating-v3="true" style={{position:"fixed",inset:0,zIndex:2147482000,display:"flex",alignItems:"center",justifyContent:"center",padding:16,background:"rgba(15,23,42,.55)"}}><div role="dialog" aria-modal="true" aria-label="Verified item details" style={{width:"100%",maxWidth:1000,maxHeight:"90dvh",overflowY:"auto",background:"white",borderRadius:20,padding:24,boxShadow:"0 24px 70px rgba(0,0,0,.25)",border:"1px solid #86efac",boxSizing:"border-box"}}><div className="mb-4 flex justify-end" data-qrpass-csu-close-row-v3="true"><button data-qrpass-close-style="true" type="button" disabled={logging || verifying} onClick={() => { setScanResult(null); setInput(""); resumeCamera(); }} className="rounded-xl border border-[#cbd5e1] bg-white px-4 py-2 text-sm font-medium text-[#17336d] hover:bg-[#eef2ff]">Close</button></div>
           <div className="flex min-w-0 flex-col items-center gap-4 sm:flex-row sm:items-start">
             <QRCodeDisplay
               value={scanResult.qr_code}
@@ -6829,14 +6830,14 @@ function SecurityScanVerify() {
             />
 
             <div className="w-full min-w-0 flex-1">
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex items-center gap-2 mb-3" data-qrpass-csu-verified-label-v3="true">
                 <CheckCircle
                   size={18}
                   className="text-green-500"
                 />
 
                 <span className="font-bold text-base text-green-600">
-                  ITEM VERIFIED âœ“
+                  ITEM VERIFIED
                 </span>
               </div>
 
@@ -20354,6 +20355,9 @@ function qrpassShowFloatingAlertV201(message: string, explicitTitle?: string) {
 
   const description = document.createElement("p");
   description.id = "qrpass-floating-alert-desc-v201";
+  if (/^Item logged (IN|OUT) successfully!$/i.test(text.trim())) {
+    description.setAttribute("data-qrpass-csu-log-success-v3", "true");
+  }
   description.textContent = text;
   Object.assign(description.style, {
     margin: "18px 0 0",

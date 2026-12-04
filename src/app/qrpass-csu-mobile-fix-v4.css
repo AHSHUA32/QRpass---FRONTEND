@@ -1,0 +1,7 @@
+/* QRPass CSU mobile fix V4 */
+@media (max-width: 639px) {
+ html body [data-qrpass-verified-floating-v3="true"] [data-qrpass-csu-close-row-v3="true"] { display:flex !important; justify-content:center !important; align-items:center !important; width:100% !important; position:relative !important; top:-8px !important; }
+ html body [data-qrpass-verified-floating-v3="true"] [data-qrpass-csu-close-row-v3="true"] > button { position:static !important; transform:none !important; float:none !important; margin-left:auto !important; margin-right:auto !important; }
+ html body [data-qrpass-verified-floating-v3="true"] [data-qrpass-csu-verified-label-v3="true"] { display:flex !important; justify-content:center !important; align-items:center !important; gap:8px !important; }
+}
+html body [data-qrpass-floating-alert-v201="true"] [data-qrpass-csu-log-success-v3="true"] { text-align:center !important; width:100% !important; }
