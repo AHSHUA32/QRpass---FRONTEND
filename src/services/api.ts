@@ -986,57 +986,13 @@ export async function getLostFoundItems() {
 
 
 
-export async function claimLostFoundItem(id: number, details: {contact_number:string; item_description:string; identifying_features:string; date_lost:string; location_lost:string}) {
-
-  const token = sessionStorage.getItem("token");
-
-
-
-  const response = await fetch(
-
-    `${API_URL}/lost-found/${id}/claim`,
-
-    {
-
-      method: "PUT",
-
-      headers: {
-
-        Accept: "application/json",
-        "Content-Type": "application/json",
-
-        Authorization: `Bearer ${token}`,
-
-      },
-      body: JSON.stringify(details),
-
-    }
-
-  );
-
-
-
-  const data = await response.json();
-
-
-
-  if (!response.ok) {
-
-    throw new Error(
-
-      data.message || "Failed to claim item."
-
-    );
-
-  }
-
-
-
-  return data;
-
+// QRPASS_CLAIM_PROOF_IMAGES_V1
+export async function claimLostFoundItem(id: number, details: {contact_number:string; item_description:string; identifying_features:string; date_lost:string; location_lost:string}, proofImages:File[] = []) {
+  const token=sessionStorage.getItem("token");
+  const form=new FormData();Object.entries(details).forEach(([key,value])=>form.append(key,value));proofImages.forEach(file=>form.append("proof_images[]",file));
+  const response=await fetch(API_URL+"/lost-found/"+id+"/claim",{method:proofImages.length?"POST":"PUT",headers:{Accept:"application/json",Authorization:"Bearer "+token,...(!proofImages.length?{"Content-Type":"application/json"}:{})},body:proofImages.length?form:JSON.stringify(details)});
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(Object.values(data.errors??{}).flat().join(" ")||data.message||"Failed to submit claim (HTTP "+response.status+").");return data;
 }
-
-
 
 // QRPASS_NOTIFICATION_LIFECYCLE_V1
 export async function clearReadNotifications() {

@@ -4704,9 +4704,12 @@ function StudentLostAndFound() {
   // QRPASS_CLAIM_EVIDENCE_V1
   const [claimFormItem, setClaimFormItem] = useState<number|null>(null);
   const [claimForm, setClaimForm] = useState({contact_number:"",item_description:"",identifying_features:"",date_lost:"",location_lost:""});
+  // QRPASS_CLAIM_PROOF_IMAGES_V1
   const [claimFormError, setClaimFormError] = useState("");
+  const [claimProofFiles, setClaimProofFiles] = useState<File[]>([]);
   const claimAccount = (()=>{try{return JSON.parse(sessionStorage.getItem("user")||"null");}catch{return null;}})();
   function openClaimForm(id:number) {
+    setClaimProofFiles([]);
     setClaimForm({contact_number:String(claimAccount?.contact_number??""),item_description:"",identifying_features:"",date_lost:"",location_lost:""});
     setClaimFormError(""); setClaimFormItem(id);
   }
@@ -4720,7 +4723,8 @@ function StudentLostAndFound() {
       setSuccess("");
 
       const result =
-        await claimLostFoundItem(id, claimForm);
+        await claimLostFoundItem(id, claimForm, claimProofFiles);
+      setClaimProofFiles([]);
       setClaimFormItem(null);
 
       setSuccess(
@@ -5062,6 +5066,13 @@ function StudentLostAndFound() {
             <label className="block text-sm mb-3">Contact Number<input required inputMode="numeric" pattern="09[0-9]{9}" maxLength={11} placeholder="09XXXXXXXXX" value={claimForm.contact_number} onChange={e=>setClaimForm(v=>({...v,contact_number:e.target.value.replace(/[^0-9]/g,"").slice(0,11)}))} className="block w-full rounded-xl border border-[#cbd5e1] p-3 mt-1 bg-white"/></label>
             <label className="block text-sm mb-3">Item Description<textarea required maxLength={2000} rows={2} value={claimForm.item_description} onChange={e=>setClaimForm(v=>({...v,item_description:e.target.value}))} className="block w-full rounded-xl border border-[#cbd5e1] p-3 mt-1 bg-white"/></label>
             <label className="block text-sm mb-3">Identifying Features / Proof of Ownership<textarea required maxLength={2000} rows={3} placeholder="Unique markings, serial number, accessories..." value={claimForm.identifying_features} onChange={e=>setClaimForm(v=>({...v,identifying_features:e.target.value}))} className="block w-full rounded-xl border border-[#cbd5e1] p-3 mt-1 bg-white"/></label>
+            <div className="mb-3 rounded-xl border border-dashed border-[#9aafd0] p-3">
+              <label className="block text-sm font-semibold">Upload Proof of Ownership <span className="font-normal text-slate-500">(Optional)</span>
+                <input type="file" multiple accept="image/jpeg,image/png" disabled={claimingId!==null} className="mt-2 block w-full text-xs" onChange={e=>{const picked=Array.from(e.currentTarget.files??[]);e.currentTarget.value="";if(claimProofFiles.length+picked.length>3||picked.some(f=>!['image/jpeg','image/png'].includes(f.type)||f.size>5*1024*1024||!f.size)){setClaimFormError("Choose up to 3 JPG or PNG images, maximum 5 MB each.");return;}setClaimFormError("");setClaimProofFiles(old=>[...old,...picked]);}} />
+              </label>
+              <p className="mt-2 text-xs text-slate-500">Up to 3 JPG or PNG images, 5 MB each. Only you and authorized CSU staff can view them.</p>
+              <div className="mt-2 grid grid-cols-3 gap-2">{claimProofFiles.map((file,i)=><div key={i} className="min-w-0"><QrpassClaimProofPreviewV1 file={file}/><button type="button" disabled={claimingId!==null} onClick={()=>setClaimProofFiles(old=>old.filter((_,j)=>i!==j))} className="mt-1 text-xs text-red-700">Remove</button></div>)}</div>
+            </div>
             <label className="block text-sm mb-3">Date Lost<input required type="date" max={new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Manila",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date())} value={claimForm.date_lost} onChange={e=>setClaimForm(v=>({...v,date_lost:e.target.value}))} className="block w-full rounded-xl border border-[#cbd5e1] p-3 mt-1 bg-white"/></label>
             <label className="block text-sm mb-3">Location Lost<input required maxLength={255} value={claimForm.location_lost} onChange={e=>setClaimForm(v=>({...v,location_lost:e.target.value}))} className="block w-full rounded-xl border border-[#cbd5e1] p-3 mt-1 bg-white"/></label>
             {claimFormError&&<p role="alert" className="mb-3 text-sm text-red-700">{claimFormError}</p>}
@@ -5610,6 +5621,7 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                   </div>
                 </>
               )}
+              {claimAccount?.id != null && String(selectedItem.claimed_by)===String(claimAccount.id) && <QrpassClaimProofGalleryV1 key={selectedItem.id} item={selectedItem}/>}
               {selectedItem.description && (
                 <div className="sm:col-span-2">
                   <p className="text-xs text-muted-foreground">
@@ -11004,6 +11016,7 @@ function SecurityLostFound() {
               <div className="rounded-xl border border-[#dbe3ef] bg-slate-50 p-3 space-y-3 mb-4"><h4 className="font-semibold">Claimant Information</h4>
                 {[["Full Name",qrpassClaimConfirm.claim_details.name],["ID Number",qrpassClaimConfirm.claim_details.username],["Contact Number",qrpassClaimConfirm.claim_details.contact_number],["Item",qrpassClaimConfirm.item_name],["Item Description",qrpassClaimConfirm.claim_details.item_description],["Identifying Features / Proof",qrpassClaimConfirm.claim_details.identifying_features],["Date Lost",qrpassClaimConfirm.claim_details.date_lost],["Location Lost",qrpassClaimConfirm.claim_details.location_lost]].map(([label,value])=><div key={label}><div className="text-xs text-slate-500">{label}</div><div className="text-sm break-words whitespace-pre-wrap">{value||"—"}</div></div>)}
               </div>
+              <QrpassClaimProofGalleryV1 key={qrpassClaimConfirm.id} item={qrpassClaimConfirm}/>
               <h4 className="font-semibold mb-2">Verification Checklist</h4>
               {([['id_verified','School ID matches claimant information.'],['description_verified','Item description matches the actual item.'],['proof_verified','Proof of ownership has been verified.']] as const).map(([key,label])=><label key={key} className="flex items-start gap-2 mb-3 text-sm"><input type="checkbox" checked={claimChecks[key]} onChange={e=>setClaimChecks(v=>({...v,[key]:e.target.checked}))}/><span>{label}</span></label>)}
             </> : <p className="mb-4 text-sm text-amber-800">This older pending claim has no ownership form. Ask the claimant to complete the claim form before release.</p>}
@@ -31612,3 +31625,19 @@ export default function App() {
 // QRPASS_CSU_REPORT_RESOLUTION_V3
 
 // QRPASS_FINAL_ROLE_REPORTS_V1
+
+// QRPASS_CLAIM_PROOF_IMAGES_V1: preview only; no evidence stored in browser storage.
+function QrpassClaimProofPreviewV1({file}:{file:File}) {
+  const [url,setUrl]=useState("");
+  useEffect(()=>{const next=URL.createObjectURL(file);setUrl(next);return()=>URL.revokeObjectURL(next);},[file]);
+  return url?<img src={url} alt="Selected ownership proof" className="h-20 w-full rounded-lg object-contain bg-slate-100"/>:null;
+}
+function QrpassClaimProofGalleryV1({item}:{item:any}) {
+  const count=Math.min(3,Math.max(0,Number(item?.claim_details?.proof_image_count)||0));
+  const [urls,setUrls]=useState<string[]>([]);const [error,setError]=useState("");const [large,setLarge]=useState("");
+  useEffect(()=>{let active=true;const ctl=new AbortController();const token=sessionStorage.getItem("token");const owned:string[]=[];setUrls([]);setError("");setLarge("");
+    if(count&&token)void (async()=>{try{for(let i=0;i<count;i++){const response=await window.fetch(API_URL+"/lost-found/"+encodeURIComponent(String(item.id))+"/claim-proof/"+i,{headers:{Authorization:"Bearer "+token},credentials:"omit",cache:"no-store",signal:ctl.signal});if(!response.ok)throw Error("Unable to load ownership images.");const blob=await response.blob();if(!active||sessionStorage.getItem("token")!==token)return;if(!["image/jpeg","image/png"].includes(blob.type))throw Error("Invalid image response.");owned.push(URL.createObjectURL(blob));}if(active)setUrls([...owned]);}catch(e){if(active)setError(e instanceof Error?e.message:"Unable to load proof.");}})();
+    return()=>{active=false;ctl.abort();owned.forEach(u=>URL.revokeObjectURL(u));};
+  },[item.id,count]);
+  return <div className="mb-4"><h4 className="font-semibold mb-2">Proof of Ownership Images</h4>{!count?<p className="text-xs text-slate-500">No images attached.</p>:error?<p role="alert" className="text-sm text-red-700">{error}</p>:!urls.length?<p role="status" className="text-xs">Loading images...</p>:<div className="grid grid-cols-3 gap-2">{urls.map((url,i)=><button key={i} type="button" onClick={()=>setLarge(url)} className="rounded-lg border border-[#cbd5e1] p-1"><img src={url} alt={"Ownership proof "+(i+1)} className="h-24 w-full object-contain"/></button>)}</div>}{large&&createPortal(<div role="dialog" aria-modal="true" aria-label="Ownership proof preview" className="fixed inset-0 flex flex-col items-center justify-center gap-3 bg-black/80 p-4" style={{zIndex:2147483600}}><button type="button" onClick={()=>setLarge("")} className="rounded-xl bg-white px-5 py-2 text-[#17336d]">Close</button><img src={large} alt="Enlarged ownership proof" className="max-h-[80dvh] max-w-full object-contain"/></div>,document.body)}</div>;
+}
