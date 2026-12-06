@@ -31501,59 +31501,26 @@ export default function App() {
     return (
       <>
         <style>{`
-          @keyframes qrpassSoftPulse {
-            0% {
-              transform: scale(0.98);
-              opacity: 0.88;
-            }
-            50% {
-              transform: scale(1);
-              opacity: 1;
-            }
-            100% {
-              transform: scale(0.98);
-              opacity: 0.88;
-            }
-          }
-
-          @keyframes qrpassSoftGlow {
-            0% {
-              box-shadow: 0 0 0 0 rgba(26, 58, 123, 0.12);
-            }
-            50% {
-              box-shadow: 0 0 0 16px rgba(47, 95, 214, 0.03);
-            }
-            100% {
-              box-shadow: 0 0 0 0 rgba(26, 58, 123, 0.12);
-            }
+          @keyframes qpSessionRing { to { transform: rotate(360deg); } }
+          @keyframes qpSessionBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(340%); } }
+          .qp-session-ring { animation: qpSessionRing 1.25s linear infinite; }
+          .qp-session-bar { animation: qpSessionBar 1.45s ease-in-out infinite; }
+          @media (prefers-reduced-motion: reduce) {
+            .qp-session-ring, .qp-session-bar { animation: none; }
           }
         `}</style>
-
-        <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#e1eafa] via-[#f6f9ff] to-[#dce8fa] px-6">
-          <div className="flex flex-col items-center justify-center text-center">
-            <div
-              className="flex h-28 w-28 items-center justify-center rounded-full border border-[#ccdaf2] bg-white/85 shadow-[0_8px_32px_rgba(26,58,123,0.10)]"
-              style={{
-                animation:
-                  "qrpassSoftPulse 1.8s ease-in-out infinite, qrpassSoftGlow 2.2s ease-in-out infinite",
-              }}
-            >
-              <img
-                src="/qrpass-shield-only.png"
-                alt="QRPass"
-                className="h-20 w-20 object-contain select-none"
-                draggable={false}
-              />
+        <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#e1eafa] via-[#f6f9ff] to-[#dce8fa] px-6" role="status" aria-live="polite">
+          <div className="flex w-full max-w-sm flex-col items-center text-center">
+            <div className="relative flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-[0_8px_32px_rgba(26,58,123,0.10)]">
+              <span aria-hidden="true" className="qp-session-ring pointer-events-none absolute inset-0 rounded-full border-[3px] border-[#d5e0f2] border-t-[#244b91]" />
+              <img src="/qrpass-shield-only.png" alt="" className="h-20 w-20 object-contain select-none" draggable={false} />
             </div>
-
-            <div className="mt-6">
-              <h2 className="text-xl font-bold tracking-wide text-[#17336d]">
-                QRPass
-              </h2>
-              <p className="mt-2 text-sm text-[#64748b]">
-                Securing your session...
-              </p>
+            <h2 className="mt-6 text-2xl font-bold tracking-tight text-[#17336d]">QRpass</h2>
+            <p className="mt-1 text-xs text-[#526b90]">Campus Item Registration &amp; Verification</p>
+            <div aria-hidden="true" className="mt-6 h-1 w-36 overflow-hidden rounded-full bg-[#d5e0f2]">
+              <div className="qp-session-bar h-full w-1/3 rounded-full bg-[#244b91]" />
             </div>
+            <p className="mt-3 text-sm text-[#64748b]">Securing your session...</p>
           </div>
         </div>
       </>
@@ -31565,7 +31532,7 @@ export default function App() {
       <div className="flex min-h-screen items-center justify-center bg-[#eef2fc] p-4">
         <div className="w-full max-w-sm rounded-2xl border border-[#dce3ee] bg-white p-8 text-center shadow-lg">
           <h2 className="text-xl font-bold text-[#1a3a7b]">
-            QRPass
+            QRpass
           </h2>
           <p className="mt-3 text-sm text-[#64748b]">
             Could not verify your session. Check your connection or backend server.
