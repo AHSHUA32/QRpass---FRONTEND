@@ -9418,6 +9418,7 @@ function QRPassChoiceSelect({ csuDownward = false, studentDownward = false,
       </CSUSelect.Trigger>
       <CSUSelect.Portal>
         <CSUSelect.Content avoidCollisions={csuDownward ? false : (!studentDownward)}
+          style={['Academic Year','Semester','QR Code Validity Unit'].includes(label) ? {maxHeight:'min(240px, var(--radix-select-content-available-height, 240px))', overflow:'hidden'} : undefined}
           aria-label={label}
           className="csu-form-menu qrpass-select-menu"
           position="popper"
@@ -9427,7 +9428,8 @@ function QRPassChoiceSelect({ csuDownward = false, studentDownward = false,
           collisionPadding={8}
           onCloseAutoFocus={onCloseAutoFocus}
         >
-          <CSUSelect.Viewport className="csu-form-menu-viewport qrpass-select-viewport">
+          <CSUSelect.Viewport className="csu-form-menu-viewport qrpass-select-viewport"
+            style={['Academic Year','Semester','QR Code Validity Unit'].includes(label) ? {maxHeight:'min(240px, var(--radix-select-content-available-height, 240px))', overflowY:'auto'} : undefined}>
             {options.map(renderChoice)}
             {groups.map(group => (
               <CSUSelect.Group key={group.label ?? group.options[0]?.value}>
@@ -19773,7 +19775,7 @@ function SysAdminSettings() {
 
   // QRPASS_SETTINGS_STRICT_V1
   const validName = (value: string, max: number) => value.trim().length > 0 && value.trim().length <= max;
-  const validateSystemName = (value: string) => validName(value, 100) ? "" : "Enter a system name of up to 100 characters.";
+
   const validateInstitution = (value: string) => validName(value, 150) ? "" : "Enter an institution name of up to 150 characters.";
   const validAcademicYear = (value: string) => {
     const match = /^(\d{4})-(\d{4})$/.exec(value);
@@ -19782,7 +19784,7 @@ function SysAdminSettings() {
   const validInteger = (value: string, low: number, high: number) => !wholeNumber(low, high)(value);
   const semesters = ["1st Semester", "2nd Semester", "Summer"];
   const validateGeneral = () => {
-    if (validateSystemName(settings.system_name)) return validateSystemName(settings.system_name);
+    
     if (validateInstitution(settings.institution)) return validateInstitution(settings.institution);
     if (!validAcademicYear(settings.academic_year)) return "Academic Year must be consecutive years (example: 2026-2027).";
     if (!semesters.includes(settings.semester)) return "Select a valid semester.";
@@ -19820,8 +19822,7 @@ function SysAdminSettings() {
       if (data?.settings) {
         setSettingsReady(true);
         setSettings({
-          system_name:
-            data.settings.system_name ?? "QRpass",
+          system_name: "QRPass",
 
           institution:
             data.settings.institution ??
@@ -19874,7 +19875,7 @@ function SysAdminSettings() {
 
       const data = await updateSystemSettings({
         ...settings,
-        system_name: settings.system_name.trim(),
+        system_name: "QRPass",
         institution: settings.institution.trim(),
         session_timeout: Number(settings.session_timeout),
         max_login_attempts: Number(settings.max_login_attempts),
@@ -19941,7 +19942,7 @@ function SysAdminSettings() {
 
       const data = await updateSystemSettings({
         ...settings,
-        system_name: settings.system_name.trim(),
+        system_name: "QRPass",
         institution: settings.institution.trim(),
         session_timeout: Number(settings.session_timeout),
         max_login_attempts: Number(settings.max_login_attempts),
@@ -20063,19 +20064,9 @@ function SysAdminSettings() {
               </label>
 
 
-<ValidatedInput required rule={validateSystemName} showError={showSettingsErrors} aria-label="System Name"
-  type="text"
-  data-qrpass-keep-style
-  value={settings.system_name}
-  maxLength={100}
-  onChange={(e) =>
-    setSettings((prev) => ({
-      ...prev,
-      system_name: e.target.value,
-    }))
-  }
-  className="h-12 w-full rounded-xl border border-[#c7d2fe] !bg-white hover:!bg-[#eef2ff] focus:!bg-white px-4 text-sm text-[#17336d] outline-none transition-colors focus:border-[#5278e7] focus:ring-2 focus:ring-[#5278e7]/20"
-/>
+{/* QRPASS_FIXED_BRAND_SETTINGS_V1 */}
+<input aria-label="System Name" type="text" value="QRPass" readOnly data-qrpass-keep-style
+  className="h-12 w-full rounded-xl border border-[#c7d2fe] !bg-[#f1f5f9] px-4 text-sm text-[#17336d] cursor-not-allowed outline-none" />
 
             </div>
 
@@ -20107,7 +20098,7 @@ function SysAdminSettings() {
               </label>
 
 
-<QRPassChoiceSelect
+<QRPassChoiceSelect csuDownward
                 label="Academic Year"
                 value={settings.academic_year}
                 options={((() => {
@@ -20134,7 +20125,7 @@ function SysAdminSettings() {
               </label>
 
 
-<QRPassChoiceSelect
+<QRPassChoiceSelect csuDownward
                 label="Semester"
                 value={settings.semester}
                 errorId={showSettingsErrors && !semesters.includes(settings.semester) ? "semester-error" : undefined}
@@ -20188,10 +20179,11 @@ function SysAdminSettings() {
 
               <div className="grid grid-cols-2 gap-2 items-center">
                 <QRPassNumberStepper showError={showSettingsErrors} label="QR Code Validity" value={settings.qr_code_validity_minutes === "" ? settings.qr_code_validity_months : settings.qr_code_validity_minutes} min={1} max={settings.qr_code_validity_minutes === "" ? 60 : 1440} onChange={(value) => setSettings((prev) => prev.qr_code_validity_minutes === "" ? ({ ...prev, qr_code_validity_months: value }) : ({ ...prev, qr_code_validity_minutes: value || "0" }))} />
-                <select aria-label="QR Code Validity Unit" className="w-full min-w-0 rounded-lg border border-border bg-white px-3 py-2.5 text-sm" value={settings.qr_code_validity_minutes === "" ? "months" : "minutes"} onChange={(event) => setSettings((prev) => ({ ...prev, qr_code_validity_minutes: event.target.value === "minutes" ? "1" : "" }))}>
-                  <option value="months">Months</option>
-                  <option value="minutes">Minutes</option>
-                </select>
+                <QRPassChoiceSelect csuDownward label="QR Code Validity Unit"
+                  value={settings.qr_code_validity_minutes === "" ? "months" : "minutes"}
+                  options={[{value:"months",label:"Months"},{value:"minutes",label:"Minutes"}]}
+                  onChange={value => setSettings(prev => ({...prev, qr_code_validity_minutes: value === "minutes" ? "1" : ""}))}
+                  className="h-12 w-full" />
               </div>
               <p className="mt-1 text-xs text-muted-foreground">Applies to newly approved QR permits only.</p>
             </div>
