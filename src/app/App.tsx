@@ -29326,7 +29326,10 @@ const roleInfo =
         </button>
 
         <div className="flex items-center gap-2 min-w-0">
-          <img src="/qrpass-header-shield.png" alt="QRPass shield" className="h-9 w-9 shrink-0 object-contain" />
+          {/* QRPASS_MOBILE_VIEWPORT_HOME_V1 */}
+          <button type="button" aria-label="Go to Home" title="Go to Home" onClick={() => handleNavClick(0)} className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border-0 bg-transparent p-0 hover:bg-[#eef3ff] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#5278e7]">
+            <img src="/qrpass-header-shield.png" alt="QRpass" className="h-9 w-9 shrink-0 object-contain" draggable={false} />
+          </button>
 
         </div>
 
@@ -31507,7 +31510,7 @@ export default function App() {
             .qp-session-ring { animation: none; }
           }
         `}</style>
-        <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-[#e1eafa] via-[#f6f9ff] to-[#dce8fa] px-6" role="status" aria-live="polite" aria-label="Securing your session">
+        <div className="relative flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#e1eafa] via-[#f6f9ff] to-[#dce8fa] px-6" style={{height: "100dvh", minHeight: 0, boxSizing: "border-box"}} role="status" aria-live="polite" aria-label="Securing your session">
           <div className="flex w-full max-w-sm flex-col items-center text-center">
             {/* QRPASS_SHIELD_LOADING_V1 | QRPASS_SINGLE_SHIELD_LOADING_V1 | QRPASS_SPLASH_FOOTER_V2 | QRPASS_CONTOUR_LOADING_V1 */}
             <div className="relative flex h-[104px] w-[104px] items-center justify-center">
@@ -31521,7 +31524,7 @@ export default function App() {
             
             
           </div>
-          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center pb-8 text-center sm:pb-10" style={{paddingBottom: "max(2rem, env(safe-area-inset-bottom))"}}>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center text-center" style={{paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom, 0px))"}}>
             <span className="text-sm text-[#64748b]">from</span>
             <span className="mt-1 text-lg font-bold tracking-tight text-[#17336d]">QRpass</span>
           </div>
