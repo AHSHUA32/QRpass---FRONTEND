@@ -31507,19 +31507,23 @@ export default function App() {
             .qp-session-ring { animation: none; }
           }
         `}</style>
-        <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#e1eafa] via-[#f6f9ff] to-[#dce8fa] px-6" role="status" aria-live="polite">
+        <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-[#e1eafa] via-[#f6f9ff] to-[#dce8fa] px-6" role="status" aria-live="polite" aria-label="Securing your session">
           <div className="flex w-full max-w-sm flex-col items-center text-center">
-            {/* QRPASS_SHIELD_LOADING_V1 | QRPASS_SINGLE_SHIELD_LOADING_V1 */}
-            <div className="relative flex h-28 w-28 items-center justify-center">
+            {/* QRPASS_SHIELD_LOADING_V1 | QRPASS_SINGLE_SHIELD_LOADING_V1 | QRPASS_SPLASH_FOOTER_V2 */}
+            <div className="relative flex h-32 w-32 items-center justify-center sm:h-36 sm:w-36">
               <svg aria-hidden="true" viewBox="0 0 112 120" className="pointer-events-none absolute inset-0 h-full w-full" style={{filter: "drop-shadow(0 6px 12px rgba(26,58,123,0.12))"}}>
                 <path d="M56 5 L100 20 Q104 22 104 29 V51 C104 79 87 100 56 115 C25 100 8 79 8 51 V29 Q8 22 12 20 Z" fill="white" stroke="#d5e0f2" strokeWidth="2.5" strokeLinejoin="round" />
                 <path d="M56 5 L100 20 Q104 22 104 29 V51 C104 79 87 100 56 115 C25 100 8 79 8 51 V29 Q8 22 12 20 Z" fill="none" stroke="#244b91" strokeWidth="2.5" strokeLinecap="round" pathLength="100" strokeDasharray="18 82" className="qp-session-ring" />
               </svg>
-              <img src="/qrpass-shield-only.png" alt="" className="relative z-10 h-20 w-20 object-contain select-none" draggable={false} />
+              <img src="/qrpass-shield-only.png" alt="" className="relative z-10 h-24 w-24 object-contain select-none sm:h-28 sm:w-28" draggable={false} />
             </div>
-            <h2 className="mt-6 text-2xl font-bold tracking-tight text-[#17336d]">QRpass</h2>
             
-            <p className="mt-2 text-sm text-[#64748b]">Securing your session...</p>
+            
+            
+          </div>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center pb-8 text-center sm:pb-10" style={{paddingBottom: "max(2rem, env(safe-area-inset-bottom))"}}>
+            <span className="text-sm text-[#64748b]">from</span>
+            <span className="mt-1 text-lg font-bold tracking-tight text-[#17336d]">QRpass</span>
           </div>
         </div>
       </>
