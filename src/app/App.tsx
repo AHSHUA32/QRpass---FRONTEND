@@ -31501,9 +31501,9 @@ export default function App() {
     return (
       <>
         <style>{`
-          @keyframes qpSessionRing { to { transform: rotate(360deg); } }
+          @keyframes qpSessionShield { to { stroke-dashoffset: -100; } }
           @keyframes qpSessionBar { 0% { transform: translateX(-110%); } 100% { transform: translateX(340%); } }
-          .qp-session-ring { animation: qpSessionRing 1.25s linear infinite; }
+          .qp-session-ring { animation: qpSessionShield 2s linear infinite; }
           .qp-session-bar { animation: qpSessionBar 1.45s ease-in-out infinite; }
           @media (prefers-reduced-motion: reduce) {
             .qp-session-ring, .qp-session-bar { animation: none; }
@@ -31511,12 +31511,16 @@ export default function App() {
         `}</style>
         <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#e1eafa] via-[#f6f9ff] to-[#dce8fa] px-6" role="status" aria-live="polite">
           <div className="flex w-full max-w-sm flex-col items-center text-center">
-            <div className="relative flex h-28 w-28 items-center justify-center rounded-full bg-white shadow-[0_8px_32px_rgba(26,58,123,0.10)]">
-              <span aria-hidden="true" className="qp-session-ring pointer-events-none absolute inset-0 rounded-full border-[3px] border-[#d5e0f2] border-t-[#244b91]" />
-              <img src="/qrpass-shield-only.png" alt="" className="h-20 w-20 object-contain select-none" draggable={false} />
+            {/* QRPASS_SHIELD_LOADING_V1 */}
+            <div className="relative flex h-28 w-28 items-center justify-center">
+              <svg aria-hidden="true" viewBox="0 0 112 120" className="pointer-events-none absolute inset-0 h-full w-full" style={{filter: "drop-shadow(0 6px 12px rgba(26,58,123,0.12))"}}>
+                <path d="M56 5 L100 20 Q104 22 104 29 V51 C104 79 87 100 56 115 C25 100 8 79 8 51 V29 Q8 22 12 20 Z" fill="white" stroke="#d5e0f2" strokeWidth="2.5" strokeLinejoin="round" />
+                <path d="M56 5 L100 20 Q104 22 104 29 V51 C104 79 87 100 56 115 C25 100 8 79 8 51 V29 Q8 22 12 20 Z" fill="none" stroke="#244b91" strokeWidth="2.5" strokeLinecap="round" pathLength="100" strokeDasharray="18 82" className="qp-session-ring" />
+              </svg>
+              <img src="/qrpass-shield-only.png" alt="" className="relative z-10 h-20 w-20 object-contain select-none" draggable={false} />
             </div>
             <h2 className="mt-6 text-2xl font-bold tracking-tight text-[#17336d]">QRpass</h2>
-            <p className="mt-1 text-xs text-[#526b90]">Campus Item Registration &amp; Verification</p>
+            
             <div aria-hidden="true" className="mt-6 h-1 w-36 overflow-hidden rounded-full bg-[#d5e0f2]">
               <div className="qp-session-bar h-full w-1/3 rounded-full bg-[#244b91]" />
             </div>
