@@ -19822,7 +19822,7 @@ function SysAdminSettings() {
       if (data?.settings) {
         setSettingsReady(true);
         setSettings({
-          system_name: "QRPass",
+          system_name: "QRpass",
 
           institution:
             data.settings.institution ??
@@ -19875,7 +19875,7 @@ function SysAdminSettings() {
 
       const data = await updateSystemSettings({
         ...settings,
-        system_name: "QRPass",
+        system_name: "QRpass",
         institution: settings.institution.trim(),
         session_timeout: Number(settings.session_timeout),
         max_login_attempts: Number(settings.max_login_attempts),
@@ -19942,7 +19942,7 @@ function SysAdminSettings() {
 
       const data = await updateSystemSettings({
         ...settings,
-        system_name: "QRPass",
+        system_name: "QRpass",
         institution: settings.institution.trim(),
         session_timeout: Number(settings.session_timeout),
         max_login_attempts: Number(settings.max_login_attempts),
@@ -20065,7 +20065,7 @@ function SysAdminSettings() {
 
 
 {/* QRPASS_FIXED_BRAND_SETTINGS_V1 */}
-<input aria-label="System Name" type="text" value="QRPass" readOnly data-qrpass-keep-style
+<input aria-label="System Name" type="text" value="QRpass" readOnly data-qrpass-keep-style
   className="h-12 w-full rounded-xl border border-[#c7d2fe] !bg-[#f1f5f9] px-4 text-sm text-[#17336d] cursor-not-allowed outline-none" />
 
             </div>
