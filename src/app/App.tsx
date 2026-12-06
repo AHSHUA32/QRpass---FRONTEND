@@ -31510,12 +31510,12 @@ export default function App() {
         <div className="relative flex min-h-screen items-center justify-center bg-gradient-to-br from-[#e1eafa] via-[#f6f9ff] to-[#dce8fa] px-6" role="status" aria-live="polite" aria-label="Securing your session">
           <div className="flex w-full max-w-sm flex-col items-center text-center">
             {/* QRPASS_SHIELD_LOADING_V1 | QRPASS_SINGLE_SHIELD_LOADING_V1 | QRPASS_SPLASH_FOOTER_V2 */}
-            <div className="relative flex h-28 w-28 items-center justify-center">
+            <div className="relative flex h-[104px] w-[104px] items-center justify-center">
               <svg aria-hidden="true" viewBox="0 0 112 120" className="pointer-events-none absolute inset-0 h-full w-full" style={{filter: "drop-shadow(0 6px 12px rgba(26,58,123,0.12))"}}>
                 <path d="M13 7 H99 Q105 7 105 13 V53 C105 80 85 100 56 115 C27 100 7 80 7 53 V13 Q7 7 13 7 Z" fill="white" stroke="#d5e0f2" strokeWidth="2.5" strokeLinejoin="round" />
                 <path d="M13 7 H99 Q105 7 105 13 V53 C105 80 85 100 56 115 C27 100 7 80 7 53 V13 Q7 7 13 7 Z" fill="none" stroke="#244b91" strokeWidth="2.5" strokeLinecap="round" pathLength="100" strokeDasharray="18 82" className="qp-session-ring" />
               </svg>
-              <img src="/qrpass-shield-only.png" alt="" className="relative z-10 h-[76px] w-[76px] object-contain select-none" draggable={false} />
+              <img src="/qrpass-shield-only.png" alt="" className="relative z-10 h-20 w-20 object-contain select-none" draggable={false} />
             </div>
             
             
