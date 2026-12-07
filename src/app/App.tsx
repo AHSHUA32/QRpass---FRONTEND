@@ -277,6 +277,7 @@ import {
   updateUser,
   updateUserStatus,
   revokeUserAccessV91,
+  restoreUserAccessOfficeV1,
 
   requestPasswordReset,
   verifyPasswordResetCode,
@@ -9198,7 +9199,7 @@ async function QRpassWriteReport(
 }
 /* QRPass CSU reports v149: page-scoped real PDF and Excel exports */
 /* QRPASS_FINAL_REPORTS_20261204 */
-function SecurityReports() {
+function SecurityReports({ allowed }: { allowed?: string[] } = {}) {
   type CSUReportKindV149 = "scans" | "entryexit" | "incidents" | "lostfound";
   const reportOptionsV149: { key: CSUReportKindV149; label: string }[] = [
 
@@ -9207,7 +9208,7 @@ function SecurityReports() {
     {key: "incidents", label: "Security Incidents Report"},
     {key: "lostfound", label: "Lost & Found Report"},
   ];
-  const [reportTypeV149, setReportTypeV149] = useState<CSUReportKindV149>("entryexit");
+  const [reportTypeV149, setReportTypeV149] = useState<CSUReportKindV149>((allowed?.[0] ?? "entryexit") as CSUReportKindV149);
   const [periodV149, setPeriodV149] = useState<CSUDatePeriod>("today");
   
   const [fromDate, setFromDate] = useState("");
@@ -9221,14 +9222,7 @@ function SecurityReports() {
       element.style.setProperty("background", color, "important");
     }
   };
-  async function generateV149(format: "pdf" | "xlsx") {
-    try {
-    const XLSX = await import("xlsx");
-    const [{jsPDF}, {autoTable}] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
-
-    if (busyV149) return;
-    setBusyV149(true); setMessageV149(""); setErrorV149(false);
-    try {
+  async function officeLoadRecords() {
       if (periodV149 === "custom" && (!fromDate || !toDate || fromDate > toDate)) throw new Error("Select a valid start and end date.");
       const response = reportTypeV149 === "lostfound" ? await getLostFoundItems() : await getSecurityReports();
       let list: any[];
@@ -9279,6 +9273,27 @@ function SecurityReports() {
           String(row.description ?? row.reason ?? ""), String(row.status ?? "")
         ]);
       }
+
+    return {rows,columns};
+  }
+  const officeKey = JSON.stringify([reportTypeV149,periodV149,fromDate,toDate]);
+  const [officePreview,setOfficePreview] = useState<{key:string; count:number; error:string} | null>(null);
+  useEffect(() => {
+    let live = true;
+    if (periodV149 === 'custom' && (!fromDate || !toDate || fromDate > toDate)) return;
+    officeLoadRecords().then(data => { if(live) setOfficePreview({key:officeKey,count:data.rows.length,error:''}); }).catch(error => { if(live) setOfficePreview({key:officeKey,count:0,error:error instanceof Error ? error.message : 'Unable to check records.'}); });
+    return () => { live = false; };
+  }, [officeKey]);
+  const officeReady = officePreview?.key === officeKey && !officePreview.error && officePreview.count > 0;
+  async function generateV149(format: "pdf" | "xlsx") {
+    try {
+    const XLSX = await import("xlsx");
+    const [{jsPDF}, {autoTable}] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
+
+    if (busyV149) return;
+    setBusyV149(true); setMessageV149(""); setErrorV149(false);
+    try {
+      const {rows,columns} = await officeLoadRecords();
       if (rows.length === 0) {
         setMessageV149("No records found for the selected report and date.");
         return;
@@ -9322,7 +9337,7 @@ function SecurityReports() {
 }
   return (
     <div className="space-y-4">
-      <PageHeader title="Generate Reports" subtitle="Generate CSU reports using authorized records."/>
+      {!allowed && <PageHeader title="Generate Reports" subtitle="Generate CSU reports using authorized records."/>}
       <div className="overflow-hidden rounded-2xl border border-[#dce3ee] bg-white shadow-sm">
         <div className="border-b border-[#e6ebf2] px-5 py-4 sm:px-6">
           <h3 className="text-lg font-semibold text-[#17336d]">Generate a report</h3>
@@ -9333,7 +9348,7 @@ function SecurityReports() {
             <select aria-label="CSU report type" value={reportTypeV149}
               onChange={event => {setReportTypeV149(event.target.value as CSUReportKindV149);setMessageV149("");}}
               className="h-12 w-full rounded-xl border border-[#cbd5e1] !bg-white px-4 text-sm text-[#17336d] outline-none transition-colors hover:!bg-[#eef2ff] focus:!bg-white">
-              {reportOptionsV149.map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
+              {reportOptionsV149.filter(option => !allowed || allowed.includes(option.key)).map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
             </select>
           </div>
           <div>
@@ -9350,12 +9365,13 @@ function SecurityReports() {
           </div>
         </div>
         {periodV149 === "custom" && <div className="grid gap-3 px-5 pb-4 sm:grid-cols-2 sm:px-6"><label className="text-sm text-[#17336d]">Start Date<input type="date" aria-label="Start date" value={fromDate} onChange={e=>setFromDate(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label><label className="text-sm text-[#17336d]">End Date<input type="date" aria-label="End date" min={fromDate} value={toDate} onChange={e=>setToDate(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label></div>}
+        <div role="status" aria-live="polite" className="px-5 py-3 text-sm font-medium text-[#17336d]">{periodV149 === 'custom' && (!fromDate || !toDate || fromDate > toDate) ? 'Select a valid date range.' : officePreview?.key !== officeKey ? 'Checking available records...' : officePreview.error || (officePreview.count > 0 ? officePreview.count + ' record(s) available' : 'No records found for the selected period.')}</div>
         <div className="qrpass-csu-mobile-download-pair flex flex-wrap justify-end gap-2 px-5 pb-4 sm:px-6">
           {([
             {format: "pdf", name: "Download PDF"},
             {format: "xlsx", name: "Download Excel"}
           ] as const).map(({format,name}) => (
-            <button key={format} type="button" disabled={busyV149}
+            <button key={format} type="button" disabled={busyV149 || !officeReady}
               onClick={() => void generateV149(format)}
               className="qrpass-report-download-registration-v71">
               <Download size={15} />{busyV149 ? "Generating..." : name}
@@ -13917,7 +13933,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
 
 /* QRPASS_PCO_REPORTS_SYSADMIN_LAYOUT_V160 */
 /* QRPASS_PCO_REPORTS_WHITE_DROPDOWNS_V161 */
-function PCOReports() {
+function PCOReports({ allowed }: { allowed?: string[] } = {}) {
   // QRPASS_PCO_COMBINED_REPORTS_V1
   type PCOReportKey = "monthly" | "issuance" | "approval" | "items" | "requests";
   type PCOPeriod = "day" | "week" | "month" | "all" | "custom";
@@ -13929,7 +13945,7 @@ function PCOReports() {
     
     
   ];
-  const [report, setReport] = useState<PCOReportKey>("items");
+  const [report, setReport] = useState<PCOReportKey>((allowed?.[0] ?? "items") as PCOReportKey);
   const [period, setPeriod] = useState<PCOPeriod>("day");
   
   const [fromDate, setFromDate] = useState("");
@@ -13965,15 +13981,7 @@ function PCOReports() {
     return { start, end };
   };
 
-  async function generate(format: PCOFormat) {
-    try {
-    const XLSX = await import("xlsx");
-    const [{jsPDF}, {autoTable}] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
-
-    if (busy) return;
-    setBusy(true);
-    setMessage("");
-    try {
+  async function officeLoadRecords() {
       // Fetch fresh PCO records; never use Sysadmin users/audit/security endpoints.
       const response = await getAllItems();
       if (!Array.isArray(response?.items)) {
@@ -13995,6 +14003,28 @@ function PCOReports() {
         const date = new Date(dateValue);
         return !Number.isNaN(date.getTime()) && date >= bounds.start && date < bounds.end;
       });
+
+    return records;
+  }
+  const officeKey = JSON.stringify([report,period,fromDate,toDate]);
+  const [officePreview,setOfficePreview] = useState<{key:string; count:number; error:string} | null>(null);
+  useEffect(() => {
+    let live = true;
+    if (period === 'custom' && (!fromDate || !toDate || fromDate > toDate)) return;
+    officeLoadRecords().then(data => { if(live) setOfficePreview({key:officeKey,count:data.length,error:''}); }).catch(error => { if(live) setOfficePreview({key:officeKey,count:0,error:error instanceof Error ? error.message : 'Unable to check records.'}); });
+    return () => { live = false; };
+  }, [officeKey]);
+  const officeReady = officePreview?.key === officeKey && !officePreview.error && officePreview.count > 0;
+  async function generate(format: PCOFormat) {
+    try {
+    const XLSX = await import("xlsx");
+    const [{jsPDF}, {autoTable}] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
+
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      const records = await officeLoadRecords();
       if (!records.length) {
         setMessage("No PCO records found for the selected report and period.");
         return;
@@ -14051,7 +14081,7 @@ function PCOReports() {
 
   return (
     <div id="qrpass-pco-reports-v160" className="w-full min-w-0 space-y-4 overflow-x-hidden">
-      <PageHeader title="Generate Reports" subtitle="Generate and export official PCO item registration reports." />
+      {!allowed && <PageHeader title="Generate Reports" subtitle="Generate and export official PCO item registration reports." />}
       <div className="overflow-hidden rounded-2xl border border-[#dce3ee] bg-white shadow-sm">
         <div className="border-b border-[#e6ebf2] px-5 py-4 sm:px-6">
           <h3 className="text-lg font-semibold leading-none text-[#17336d]">Generate a report</h3>
@@ -14065,7 +14095,7 @@ function PCOReports() {
               className="h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-4 text-sm font-normal text-[#17336d] outline-none transition hover:border-[#9fb8e4] hover:bg-[#eef2ff] focus:border-[#80a4df] focus:bg-white focus:ring-2 focus:ring-[#dbe7ff] !bg-white hover:!bg-[#eef2ff] focus:!bg-white"
 
             >
-              {reportOptions.map(option => <option key={option.key} value={option.key}>{option.name}</option>)}
+              {reportOptions.filter(option => !allowed || allowed.includes(option.key)).map(option => <option key={option.key} value={option.key}>{option.name}</option>)}
             </select>
           </div>
           <div>
@@ -14085,13 +14115,14 @@ function PCOReports() {
           </div>
         </div>
         {period === "custom" && <div className="grid gap-3 px-5 pb-4 sm:grid-cols-2 sm:px-6"><label className="text-sm text-[#17336d]">Start Date<input type="date" aria-label="Start date" value={fromDate} onChange={e=>setFromDate(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label><label className="text-sm text-[#17336d]">End Date<input type="date" aria-label="End date" min={fromDate} value={toDate} onChange={e=>setToDate(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label></div>}
+        <div role="status" aria-live="polite" className="px-5 py-3 text-sm font-medium text-[#17336d]">{period === 'custom' && (!fromDate || !toDate || fromDate > toDate) ? 'Select a valid date range.' : officePreview?.key !== officeKey ? 'Checking available records...' : officePreview.error || (officePreview.count > 0 ? officePreview.count + ' record(s) available' : 'No records found for the selected period.')}</div>
         <div className="border-t border-[#e6ebf2] px-5 py-4 sm:px-6">
           <div className="qrpass-csu-mobile-download-pair flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
             {([
               { key: "pdf", label: "Download PDF" },
               { key: "xlsx", label: "Download Excel" },
             ] as const).map(({key, label}) => (
-              <button key={key} type="button" disabled={busy}
+              <button key={key} type="button" disabled={busy || !officeReady}
                 onClick={() => void generate(key)}
                 className="qrpass-report-download-registration-v71">
                 <Download size={17} />{busy ? "Preparing..." : label}
@@ -18217,6 +18248,14 @@ function SysAdminUserAccounts() {
     finally { setRevokingUserId(null); }
   }
 
+  async function restoreOfficeAccount(user: any) {
+    if (!user?.qrpass_revoked_at || revokingUserId !== null) return;
+    if (!window.confirm('Restore this revoked account? The user will regain access.')) return;
+    setRevokingUserId(Number(user.id)); setError(''); setSuccess('');
+    try { const result = await restoreUserAccessOfficeV1(Number(user.id)); setSuccess(result.message); await loadUsers(); }
+    catch (e) { setError(e instanceof Error ? e.message : 'Unable to restore account.'); }
+    finally { setRevokingUserId(null); }
+  }
   async function handleToggleStatus(
     user: any
   ) {
@@ -19318,21 +19357,21 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
                         {/* ACTIONS */}
                         <td className="py-3 px-3">
                           <div className="flex flex-wrap items-center gap-2">
-                            <button type="button" data-qrpass-user-action-v92="edit" onClick={() => handleStartEdit(user)}
+                            <button type="button" data-qrpass-user-action-v92="edit" onClick={() => handleStartEdit(user)} disabled={isRevoked}
                               className="rounded-lg border border-[#cfd8e6] bg-white px-3 py-1.5 text-xs font-semibold text-[#17336d] transition-colors hover:bg-[#eef2fc]"
           >
                               Edit
                             </button>
-                            <button type="button" data-qrpass-user-action-v92={user?.qrpass_revoked_at ? "revoked" : isActive ? "disable" : "enable"} onClick={() => handleToggleStatus(user)} disabled={isUpdating || isRevoked}
+                            <button type="button" data-qrpass-user-action-v92={user?.qrpass_revoked_at ? "revoked" : isActive ? "disable" : "enable"} onClick={() => isRevoked ? void restoreOfficeAccount(user) : void handleToggleStatus(user)} disabled={isUpdating || revokingUserId !== null}
                               className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 ${isActive
                                 ? "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
                                 : "border-green-200 bg-green-50 text-green-700 hover:bg-green-100"}`}>
-                              {isRevoked ? "Revoked" : isUpdating ? "Updating..." : isActive ? "Disable" : "Enable"}
+                              {isRevoked ? "Restore" : isUpdating ? "Updating..." : isActive ? "Disable" : "Enable"}
                             </button>
                             {!isRevoked && (<button type="button" data-qrpass-user-action-v92="revoke"
                               onClick={() => { void handleRevokeUserSessions(user); }}
                               disabled={isUpdating || isRevoked || revokingUserId !== null}
-                              title="Permanently revoke access while retaining the account and records"
+                              title="Revoke access while retaining the account and records"
                               className="rounded-lg border border-[#c7d2fe] bg-white px-3 py-1.5 text-xs font-semibold text-[#17336d] transition-colors hover:bg-[#eef2ff] focus:border-[#5278e7] disabled:opacity-50">
                               {isRevoked ? 'Revoked' : revokingUserId === Number(user.id) ? 'Revoking...' : 'Revoke'}
                             </button>)}
@@ -19356,7 +19395,7 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
           <div role="alertdialog" aria-modal="true" aria-label="Revoke Successfully" className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-green-50 text-green-700 text-2xl">âœ“</div>
             <h3 className="text-lg font-bold text-[#17336d]">Revoke Successfully</h3>
-            <p className="mt-2 text-sm text-slate-600">The account has been removed. Its ID and email are blocked, and CSU and PCO have been notified.</p>
+            <p className="mt-2 text-sm text-slate-600">Account access has been revoked. Records are retained, and CSU and PCO have been notified.</p>
             <button type="button" onClick={() => setRevokeSuccessV181(false)}
               className="mt-5 rounded-xl bg-[#17336d] px-6 py-2.5 text-sm font-semibold text-white">OK</button>
           </div>
@@ -19529,7 +19568,7 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
                 width: "100%",
               }}
             >
-              This permanently revokes the account, blocks its ID and email, deletes linked operational records and notifies CSU/PCO.
+              This revokes account access, retains linked records, and notifies CSU/PCO. An administrator can restore access.
             </div>
             <label htmlFor="qrpass-revoke-reason-v91" className="mt-5 block text-left text-xs font-semibold text-[#17336d]">Reason for revocation (min. 5 characters)</label>
             <style>{"/* QRPASS_REVOKE_TEXTAREA_WHITE_V1 */\n#root textarea#qrpass-revoke-reason-v91{background:#fff !important;background-color:#fff !important;border:1px solid #cbd5e1 !important;min-height:96px;resize:vertical;transition:background-color 150ms ease,border-color 150ms ease;}\n@media (hover:hover) and (pointer:fine){#root textarea#qrpass-revoke-reason-v91:hover:not(:focus):not(:active):not(:disabled){background:#eff6ff !important;background-color:#eff6ff !important;}}\n#root textarea#qrpass-revoke-reason-v91:focus,#root textarea#qrpass-revoke-reason-v91:active{background:#fff !important;background-color:#fff !important;border-color:#5278e7 !important;}"}</style>
@@ -23140,7 +23179,7 @@ function qrpassUniformSysadminActionButtonV75(button: HTMLButtonElement | null):
   }
 }
 
-function SysAdminDownloadableReports() {
+function SysAdminDownloadableReports({ allowed }: { allowed?: string[] } = {}) {
   type ReportKey = "items" | "users" | "audit" | "entryexit" | "lostfound" | "incidents";
   type ReportFormat = "xlsx" | "pdf" | "csv";
   type Period = "day" | "week" | "month" | "all" | "custom";
@@ -23152,7 +23191,7 @@ function SysAdminDownloadableReports() {
     {key:"lostfound", name:"Lost & Found Report", description:"Reported, found, recovered and claimed items"},
     {key:"incidents", name:"Security Incidents Report", description:"Flagged incidents, outcomes and resolution"},
   ];
-  const [report, setReport] = useState<ReportKey>("users");
+  const [report, setReport] = useState<ReportKey>((allowed?.[0] ?? "users") as ReportKey);
   const [period, setPeriod] = useState<Period>("day");
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -23187,14 +23226,7 @@ function SysAdminDownloadableReports() {
     return Number.isNaN(parsed.getTime()) ? value(input) : parsed.toLocaleString("en-PH");
   };
 
-  async function generate(format: ReportFormat) {
-    try {
-    const XLSX = await import("xlsx");
-    const [{jsPDF}, {autoTable}] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
-
-    if (busy) return;
-    setBusy(true); setMessage("");
-    try {
+  async function officeLoadRecords() {
       const bounds = getPeriodBounds();
       let source: any;
       if (report === "items") source = await getAllItems();
@@ -23223,6 +23255,27 @@ function SysAdminDownloadableReports() {
         const d = stamp ? new Date(stamp) : null;
         return !!d && !Number.isNaN(d.getTime()) && (!bounds.start || d >= bounds.start) && (!bounds.end || d < bounds.end);
       });
+
+    return {records,timestamp};
+  }
+  const officeKey = JSON.stringify([report,period,fromDate,toDate]);
+  const [officePreview,setOfficePreview] = useState<{key:string; count:number; error:string} | null>(null);
+  useEffect(() => {
+    let live = true;
+    if (period === 'custom' && (!fromDate || !toDate || fromDate > toDate)) return;
+    officeLoadRecords().then(data => { if(live) setOfficePreview({key:officeKey,count:data.records.length,error:''}); }).catch(error => { if(live) setOfficePreview({key:officeKey,count:0,error:error instanceof Error ? error.message : 'Unable to check records.'}); });
+    return () => { live = false; };
+  }, [officeKey]);
+  const officeReady = officePreview?.key === officeKey && !officePreview.error && officePreview.count > 0;
+  async function generate(format: ReportFormat) {
+    try {
+    const XLSX = await import("xlsx");
+    const [{jsPDF}, {autoTable}] = await Promise.all([import("jspdf"), import("jspdf-autotable")]);
+
+    if (busy) return;
+    setBusy(true); setMessage("");
+    try {
+      const {records,timestamp} = await officeLoadRecords();
       if (!records.length) { setMessage("No records found for this report and period."); return; }
       let headers: string[] = [];
       let rows: string[][] = [];
@@ -23326,7 +23379,7 @@ function SysAdminDownloadableReports() {
         }
       `}</style>
 
-      <PageHeader title="Generate Reports" subtitle="Generate and export official QRPass system reports." />
+      {!allowed && <PageHeader title="Generate Reports" subtitle="Generate and export official QRPass system reports." />}
       <div className="overflow-hidden rounded-2xl border border-[#dce3ee] bg-white shadow-sm">
         <div className="border-b border-[#e6ebf2] px-5 py-4 sm:px-6">
           <h3 className="text-lg font-semibold leading-none text-[#17336d]">Generate a report</h3>
@@ -23340,7 +23393,7 @@ function SysAdminDownloadableReports() {
               onChange={e => {setReport(e.target.value as ReportKey); setMessage("");}}
               className="h-12 w-full rounded-xl border px-4 text-sm font-normal text-[#17336d] outline-none transition border-[#cbd5e1] bg-white hover:border-[#9fb8e4] hover:bg-[#eef2ff] focus:border-[#80a4df] focus:bg-white focus:hover:bg-white focus:ring-2 focus:ring-[#dbe7ff] active:bg-white duration-150 ease-in-out"
             >
-              {definitions.map(d => <option key={d.key} value={d.key}>{d.name}</option>)}
+              {definitions.filter(option => !allowed || allowed.includes(option.key)).map(d => <option key={d.key} value={d.key}>{d.name}</option>)}
             </select>
           </div>
           <div>
@@ -23364,6 +23417,7 @@ function SysAdminDownloadableReports() {
           <label className="text-sm text-[#17336d]">Start Date<input type="date" aria-label="Start date" value={fromDate} onChange={e=>{setFromDate(e.target.value);setMessage("");}} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label>
           <label className="text-sm text-[#17336d]">End Date<input type="date" aria-label="End date" min={fromDate} value={toDate} onChange={e=>{setToDate(e.target.value);setMessage("");}} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label>
         </div>}
+        <div role="status" aria-live="polite" className="px-5 py-3 text-sm font-medium text-[#17336d]">{period === 'custom' && (!fromDate || !toDate || fromDate > toDate) ? 'Select a valid date range.' : officePreview?.key !== officeKey ? 'Checking available records...' : officePreview.error || (officePreview.count > 0 ? officePreview.count + ' record(s) available' : 'No records found for the selected period.')}</div>
         <div className="border-t border-[#e6ebf2] px-5 py-4 sm:px-6">
           <div className="qrpass-csu-mobile-download-pair flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
             {([
@@ -23373,7 +23427,7 @@ function SysAdminDownloadableReports() {
               <button
                 key={key}
                 type="button"
-                disabled={busy}
+                disabled={busy || !officeReady}
                 onClick={() => void generate(key)}
                 className="qrpass-report-download-registration-v71"
                 data-qrpass-uniform-v75="true"
@@ -26421,6 +26475,15 @@ function qrpassRejectTabSession(token: string | null) {
   window.location.reload();
 }
 
+// QRPASS_OFFICE_REPORT_INTEGRATION_V1
+function OfficeModuleReports({role,label}: {role:Role; label:string}) {
+  const [open,setOpen] = useState(false);
+  const allowed = role === 'pco' ? (label === 'Registered Items' ? ['items','monthly'] : label === 'Registration Requests' ? ['requests'] : []) : role === 'security' ? (label === 'Entry / Exit Records' ? ['entryexit','incidents'] : label === 'Lost & Found' ? ['lostfound'] : []) : role === 'sysadmin' ? (label === 'User Accounts' ? ['users'] : label === 'Audit Logs' ? ['audit','items','entryexit','lostfound','incidents'] : []) : [];
+  useEffect(() => { if(!open) return; const key=(event:KeyboardEvent)=>{if(event.key==='Escape')setOpen(false)}; window.addEventListener('keydown',key); return ()=>window.removeEventListener('keydown',key); },[open]);
+  if(!allowed.length) return null;
+  return <><div className="mb-3 flex justify-end"><button type="button" onClick={()=>setOpen(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#17336d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#244b91]"><Download size={16}/> Download Report</button></div>{open && createPortal(<div className="fixed inset-0 z-[2147483646] flex items-center justify-center bg-black/50 p-3"><div role="dialog" aria-modal="true" aria-label="Download Report" className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl"><div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold text-[#17336d]">Download Report</h2><button type="button" onClick={()=>setOpen(false)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" autoFocus>Close</button></div>{role==='pco'?<PCOReports allowed={allowed}/>:role==='security'?<SecurityReports allowed={allowed}/>:<SysAdminDownloadableReports allowed={allowed}/>}</div></div>,document.body)}</>;
+}
+
 function Dashboard({
   role,
   onLogout,
@@ -26496,7 +26559,7 @@ function Dashboard({
         item => item.label === savedLabel
       );
 
-      return (index >= 0 && index < pages.length ? index : 0);
+      return (index >= 0 && index < pages.length && navItems[index]?.label !== "Reports" ? index : 0);
     } catch {
       return 0;
     }
@@ -28155,7 +28218,7 @@ const roleInfo =
   function handleNavClick(
     index: number
   ) {
-    setActiveNav(index);
+    setActiveNav(navItems[index]?.label === "Reports" ? 0 : index);
 
     setNotificationOpen(false);
     setAccountOpen(false);
@@ -30259,7 +30322,7 @@ const roleInfo =
 
           <nav className="flex-1 py-2 overflow-y-auto">
             {navItems.map(
-              (item, i) => (role === "sysadmin" && (item.label === "Active Sessions") ? null : (
+              (item, i) => (item.label === "Reports" || (role === "sysadmin" && item.label === "Active Sessions") ? null : (
                 <button
                   key={i}
                   onClick={() =>
@@ -30413,6 +30476,7 @@ const roleInfo =
 )}
             <QRPassSysadminManageContext.Provider value={role === "sysadmin" ? () => setQrpassPageManageType(activeNav === 0 ? "items" : activeNav === 1 ? "lost-found"  : "choose") : null}>
               <QRPassPageSubtitleContext.Provider value={role === "sysadmin"}>
+                <OfficeModuleReports key={role+":"+activeNav} role={role} label={navItems[activeNav]?.label ?? ""} />
                 <ActivePage onNavigate={handleNavClick} />
               </QRPassPageSubtitleContext.Provider>
             </QRPassSysadminManageContext.Provider>

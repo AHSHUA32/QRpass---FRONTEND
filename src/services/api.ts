@@ -3293,6 +3293,13 @@ export async function revokeUserAccessV91(id: number, reason: string): Promise<{
   if (!response.ok) throw new Error(body.message || 'Unable to revoke account access.');
   return body;
 }
+export async function restoreUserAccessOfficeV1(id: number): Promise<{message:string}> {
+  const token = sessionStorage.getItem('token');
+  const response = await fetch(`${API_URL}/users/${id}/restore`, {method:'PUT',headers:{Accept:'application/json',Authorization: `Bearer ${token}`}});
+  const body = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(body.message || 'Unable to restore account.');
+  return body;
+}
 // A revoked token is rejected by the server immediately; the UI detects it on its next poll.
 if (typeof window !== 'undefined') {
   let qrSessionChecking = false;
