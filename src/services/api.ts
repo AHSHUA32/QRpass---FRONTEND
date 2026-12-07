@@ -976,6 +976,17 @@ export async function getLostFoundItems() {
 
 
 
+  // QRPASS_LF_PHOTO_VERSION_V3: stable per saved photo, use active API host.
+  for (const rows of [data?.items, data?.lost_found_items, Array.isArray(data) ? data : null]) {
+    if (!Array.isArray(rows)) continue;
+    for (const item of rows) {
+      if (!item || !item.id) continue;
+      if (item.photo_path === null) { item.photo_url = null; continue; }
+      if (!item.photo_url && !item.photo_path) continue;
+      const version = encodeURIComponent(String(item.photo_path || item.updated_at || ''));
+      item.photo_url = API_URL + '/lost-found-photo/' + encodeURIComponent(String(item.id)) + '?v=' + version;
+    }
+  }
   return data;
 
 }
