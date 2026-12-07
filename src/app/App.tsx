@@ -2762,6 +2762,25 @@ disabled={/* QRPASS_SPORTS_BRAND_DISABLED_V1 */ !form.equipment_type.trim() || f
 
 /* QRPASS_STUDENT_DIRECT_CONTROLS_V131 */
 /* QRPASS_STUDENT_PAGE_MANAGER_V141 */
+
+// QRPASS_OFFICE_PAGINATION_V1
+function useOfficePagination(records: readonly any[], context = "") {
+  const [size,setSize] = React.useState(10);
+  const [requested,setRequested] = React.useState(1);
+  const signature = context + "|" + records.map((r:any,i)=>String(r?.key ?? r?.__qrpassManagerKey ?? (r?.kind ? r.kind+":"+r?.row?.id : r?.id ?? i))).join(",");
+  React.useEffect(()=>{setRequested(1);},[signature]);
+  const pages=Math.max(1,Math.ceil(records.length/size));
+  const page=Math.min(requested,pages), offset=(page-1)*size;
+  return {size,page,pages,total:records.length,offset, setPage:setRequested, setSize:(n:number)=>{setSize(n);setRequested(1);}, take:<R,>(list:readonly R[])=>list.slice(offset,offset+size)};
+}
+function OfficePagination({p}:{p:ReturnType<typeof useOfficePagination>}) {
+  const buttonClass="rounded-lg border border-[#cbd5e1] bg-white px-3 py-2 text-xs font-semibold text-[#17336d] hover:bg-[#eef2ff] disabled:opacity-40 disabled:cursor-not-allowed";
+  return <div data-qrpass-office-pagination="true" className="my-2 flex w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-xl border border-[#dce3ee] bg-white p-3 text-[#17336d]">
+    <label className="flex items-center gap-2 text-xs font-medium">Show <select aria-label="Records per page" value={p.size} onChange={e=>p.setSize(Number(e.target.value))} className="rounded-lg border border-[#cbd5e1] bg-white px-2 py-2 text-sm text-[#17336d]">{[5,10,25,50,100].map(n=><option key={n} value={n}>{n}</option>)}</select> records</label>
+    <span aria-live="polite" className="text-xs text-[#64748b]">Showing {p.total?p.offset+1:0}–{Math.min(p.offset+p.size,p.total)} of {p.total} records</span>
+    <div className="flex flex-wrap items-center gap-1"><button type="button" className={buttonClass} aria-label="First page" disabled={p.page===1} onClick={()=>p.setPage(1)}>«</button><button type="button" className={buttonClass} disabled={p.page===1} onClick={()=>p.setPage(p.page-1)}>Prev</button><span className="px-2 text-xs font-semibold">{p.page} / {p.pages}</span><button type="button" className={buttonClass} disabled={p.page===p.pages} onClick={()=>p.setPage(p.page+1)}>Next</button><button type="button" className={buttonClass} aria-label="Last page" disabled={p.page===p.pages} onClick={()=>p.setPage(p.pages)}>»</button></div>
+  </div>;
+}
 function StudentPageManagerV141({
   title, records, onClose, onView, downloadName,
 }: {
@@ -2810,6 +2829,7 @@ function StudentPageManagerV141({
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url),1000);
   };
+  const officePage = useOfficePagination(filtered);
   return (
     <div className="fixed inset-0 z-[250] flex items-center justify-center bg-black/70 p-3 sm:p-6" role="presentation" onMouseDown={event => { if(event.target===event.currentTarget) onClose(); }}>
       <div role="dialog" aria-modal="true" aria-label={title} className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#385785] bg-white p-4 text-[#17336d] shadow-2xl sm:p-5">
@@ -2822,10 +2842,13 @@ function StudentPageManagerV141({
           <button type="button" disabled title="Student archive API is not available" className="shrink-0 rounded-xl border border-[#c7d2fe] bg-white px-4 py-2.5 text-sm opacity-55">View Archives</button>
           <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search records..." aria-label={`Search ${title} records`} className="min-w-[180px] flex-1 rounded-xl border border-[#c7d2fe] bg-white px-4 py-2.5 text-sm outline-none hover:bg-[#eef2ff] focus:bg-white"/>
         </div>
-        <div className="min-h-[68px] flex-1 overflow-y-auto rounded-xl border border-[#d8e1ee]">
+        <OfficePagination p={officePage} />
+<div className="min-h-[68px] flex-1 overflow-y-auto rounded-xl border border-[#d8e1ee]">
           {filtered.length===0 ? <p className="p-7 text-center text-sm font-semibold">No matching records</p> : (
             <div className="divide-y divide-[#e5eaf2]">
-              {filtered.map((item,index) => {
+              {officePage.take(filtered).map((item,index) => {
+index += officePage.offset;
+
                 const id=keyFor(item,index), selected=selectedIds.includes(id);
                 return (
                   <div key={id} className={`flex items-center gap-3 p-3 ${selected?'bg-[#eef2ff]':'bg-white hover:bg-[#f8faff]'}`}>
@@ -3200,6 +3223,7 @@ function StudentMyQRCodes() {
     }
   }
 
+  const officePage = useOfficePagination(visibleQrItems);
   return (
     <div className="space-y-5 min-w-0 w-full max-w-full overflow-x-clip">
       <PageHeader
@@ -3276,7 +3300,7 @@ function StudentMyQRCodes() {
             <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
               {visibleQrItems.length === 0 ? (
                 <p className="py-8 text-center text-sm text-[#64748b]">No QR codes match the current search.</p>
-              ) : visibleQrItems.map((item) => (
+              ) : officePage.take(visibleQrItems).map((item) => (
                 <div key={String(item.id)} className="flex items-center justify-between gap-3 rounded-xl border border-[#dce3ee] bg-white p-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[#17336d]">{item.item_name || "Unnamed Item"}</p>
@@ -3290,11 +3314,12 @@ function StudentMyQRCodes() {
           </div>
         </div>
       )}
-      {loading ? (
+      <OfficePagination p={officePage} />
+{loading ? (
         <QrpassLoadingSkeletonV1 label="Loading QR codes..." kind="qr" />
       ) : (
         <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
-          {visibleQrItems.map((item) => {
+          {officePage.take(visibleQrItems).map((item) => {
             return (
               <div
                 key={item.id}
@@ -3856,6 +3881,7 @@ function StudentPermitStatus() {
     );
   }
 
+  const officePage = useOfficePagination(visibleItems);
   return (
     <div className="space-y-5 min-w-0 w-full max-w-full overflow-x-clip">
       <PageHeader
@@ -4015,7 +4041,7 @@ function StudentPermitStatus() {
             <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
               {visibleItems.length === 0 ? (
                 <p className="py-8 text-center text-sm text-[#64748b]">No permits match the selected filters.</p>
-              ) : visibleItems.map((item) => (
+              ) : officePage.take(visibleItems).map((item) => (
                 <div key={String(item.id)} className="flex items-center justify-between gap-3 rounded-xl border border-[#dce3ee] bg-white p-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[#17336d]">{item.item_name || "Unnamed Item"}</p>
@@ -4035,7 +4061,8 @@ function StudentPermitStatus() {
           Showing <strong className="font-semibold text-[#17336d]">{visibleItems.length} of {items.length} records</strong>
         </p>
       )}
-      <Card
+      <OfficePagination p={officePage} />
+<Card
         title={
           permitFilter ===
           "all"
@@ -4060,7 +4087,7 @@ function StudentPermitStatus() {
               <p className="mt-1 text-xs text-muted-foreground">Try another search or filter.</p>
             </div>
           ) : (
-            visibleItems.map((item) => {
+            officePage.take(visibleItems).map((item) => {
               const status = permitDisplayStatus(item);
               const pending = status === "Pending";
               return (
@@ -4182,7 +4209,7 @@ function StudentPermitStatus() {
                   </td>
                 </tr>
               ) : (
-                visibleItems.map(
+                officePage.take(visibleItems).map(
                   (
                     item
                   ) => {
@@ -5040,6 +5067,7 @@ function StudentLostAndFound() {
     );
   }
 
+  const officePage = useOfficePagination(visibleItems);
   return (
     <div className="space-y-5 min-w-0 w-full max-w-full overflow-x-clip">
       <PageHeader
@@ -5259,7 +5287,7 @@ function StudentLostAndFound() {
             <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-4">
               {visibleItems.length === 0 ? (
                 <p className="py-8 text-center text-sm text-[#64748b]">No records match the selected filters.</p>
-              ) : visibleItems.map((entry) => (
+              ) : officePage.take(visibleItems).map((entry) => (
                 <div key={String(entry.id)} className="flex items-center justify-between gap-3 rounded-xl border border-[#dce3ee] bg-white p-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-[#17336d]">{entry.item_name || "Unnamed Item"}</p>
@@ -5304,11 +5332,12 @@ function StudentLostAndFound() {
         )}
 
       {/* ITEM CARDS */}
-      {!loading &&
+      <OfficePagination p={officePage} />
+{!loading &&
         visibleItems.length >
           0 && (
           <div className="grid min-w-0 grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-3">
-            {visibleItems.map(
+            {officePage.take(visibleItems).map(
               (item) => {
                 const reportType =
                   getReportType(
@@ -7181,6 +7210,7 @@ function CSUExportDialog({ page, onClose }: { page: CSUExportPage; onClose: () =
     window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   const label=(r:any)=>String(r.item_name??r.item?.item_name??r.incident_type??r.qr_code??`Record #${r.id}`);
+  const officePage = useOfficePagination(filtered);
   return (
     <div className="fixed inset-0 z-[260] flex items-center justify-center bg-black/65 p-3 sm:p-6"
       onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}>
@@ -7195,11 +7225,14 @@ function CSUExportDialog({ page, onClose }: { page: CSUExportPage; onClose: () =
             className="min-w-0 flex-1 rounded-xl border border-[#c7d2fe] bg-white px-4 py-2.5 text-sm outline-none hover:bg-[#eef2ff] focus:bg-white" />
         </div>
         {error&&<div role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
-        <div className="min-h-[70px] flex-1 overflow-y-auto rounded-xl border border-[#d8e1ee]">
+        <OfficePagination p={officePage} />
+<div className="min-h-[70px] flex-1 overflow-y-auto rounded-xl border border-[#d8e1ee]">
           {loading?<p className="p-7 text-center text-sm"><QrpassLoadingSkeletonV1 label="Loading records..." /></p>:
             filtered.length===0?<p className="p-7 text-center text-sm font-semibold">No matching records</p>:
             <div className="divide-y divide-[#e5eaf2]">
-              {filtered.map((row,i)=>{
+              {officePage.take(filtered).map((row,i)=>{
+i += officePage.offset;
+
                 const id=getKey(row,i),checked=selected.includes(id);
                 return <label key={id} className={`flex cursor-pointer items-center gap-3 p-3 ${checked?"bg-[#eef2ff]":"bg-white hover:bg-[#f8faff]"}`}>
                   <input type="checkbox" checked={checked} onChange={()=>setSelected(a=>a.includes(id)?a.filter(x=>x!==id):[...a,id])}/>
@@ -8018,6 +8051,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
     );
   }
 
+  const officePage = useOfficePagination(entryExitTab === "all" ? unifiedRows : entryExitTab === "flagged" ? shownFlaggedIncidents : entryExitTab === "resolved" ? shownResolvedIncidents : shownEntryLogs, entryExitTab);
   return (
     <div className="w-full min-w-0 space-y-5 sm:space-y-6">
       {/* HEADER */}
@@ -8111,13 +8145,14 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
       {!loading && <p data-qrpass-record-counter="csu-entry-exit" className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{entryExitTab === "all" ? unifiedRows.length : entryExitTab === "flagged" ? shownFlaggedIncidents.length : entryExitTab === "resolved" ? shownResolvedIncidents.length : shownEntryLogs.length} of {entryExitTab === "all" ? periodLogs.length + flaggedIncidents.length + resolvedIncidents.length : entryExitTab === "flagged" ? flaggedIncidents.length : entryExitTab === "resolved" ? resolvedIncidents.length : visibleLogs.length} records</strong></p>}
 
       {/* QRPASS_CSU_UNIFIED_ALL_RECORDS_V1 */}
-      {entryExitTab === "all" && (
+      <OfficePagination p={officePage} />
+{entryExitTab === "all" && (
         <div className="w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
           <div className="border-b border-border px-5 py-4"><h2 className="text-lg font-bold text-foreground">Entry / Exit Records</h2></div>
           <div className="w-full overflow-x-auto"><table className="w-full min-w-[1150px]">
             <thead className="bg-muted/40"><tr>{["Date","Time","Owner","Item","QR Code","Gate","Direction","Result","Scanned / Reported By","Action"].map(h=><th key={h} className="px-3 py-3 text-left text-xs font-semibold text-muted-foreground">{h}</th>)}</tr></thead>
             <tbody className="divide-y divide-border">
-              {loading ? <QrpassTableSkeletonV2 label="Loading records..." columns={10} /> : unifiedRows.length === 0 ? <tr><td colSpan={10} className="py-10 text-center text-muted-foreground">No records found.</td></tr> : unifiedRows.map(({row,kind,date})=>{
+              {loading ? <QrpassTableSkeletonV2 label="Loading records..." columns={10} /> : unifiedRows.length === 0 ? <tr><td colSpan={10} className="py-10 text-center text-muted-foreground">No records found.</td></tr> : officePage.take(unifiedRows).map(({row,kind,date})=>{
                 const incident=kind!=="scan";
                 const status=incident ? String(row.status ?? "Flagged") : String(row.result ?? "Verified");
                 const resolved=kind==="resolved";
@@ -8189,7 +8224,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
                   </td>
                 </tr>
               ) : (
-                shownEntryLogs.map((log) => (
+                officePage.take(shownEntryLogs).map((log) => (
                   <tr
                     key={log.id}
                     className="hover:bg-gray-50"
@@ -8315,7 +8350,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
 
             <tbody>
               {renderIncidentRows(
-                shownFlaggedIncidents,
+                officePage.take(shownFlaggedIncidents),
                 false
               )}
             </tbody>
@@ -8374,7 +8409,7 @@ const exportIncidents = entryExitTab === "flagged" ? flaggedIncidents : entryExi
 
             <tbody>
               {renderIncidentRows(
-                shownResolvedIncidents,
+                officePage.take(shownResolvedIncidents),
                 true
               )}
             </tbody>
@@ -11010,6 +11045,7 @@ function SecurityLostFound() {
     return "bg-blue-100 text-blue-700";
   }
 
+  const officePage = useOfficePagination(shownLostFound);
   return (
     <div className="w-full min-w-0 space-y-5">
       <PageHeader
@@ -11223,7 +11259,8 @@ function SecurityLostFound() {
           </div>
         </div>
       )}
-      {tab === "registry" && (
+      <OfficePagination p={officePage} />
+{tab === "registry" && (
         <div className="space-y-4">
 
           <CSURecordToolbar
@@ -11287,7 +11324,7 @@ function SecurityLostFound() {
 
           <div data-qrpass-csu-compact-cards="true" className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
 {!loading &&
-            shownLostFound.map((item) => {
+            officePage.take(shownLostFound).map((item) => {
               const reportType = String(
                 item.report_type ?? "found"
               ).toLowerCase();
@@ -12843,6 +12880,7 @@ function PCOPermitRequests() {
     });
   };
 
+  const officePage = useOfficePagination(pendingResults);
   return (
     <div className="w-full min-w-0 space-y-5 overflow-x-hidden">
       <PageHeader
@@ -12880,7 +12918,8 @@ function PCOPermitRequests() {
         placeholder="Search student, item, category, serial number..."
       />
 
-      <Card
+      <OfficePagination p={officePage} />
+<Card
         title="Pending Requests"
         action={
           <span className="text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full font-semibold">
@@ -12895,7 +12934,7 @@ function PCOPermitRequests() {
             <p className="p-6 text-center text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading pending requests..." kind="mobile" /></p>
           ) : pendingResults.length === 0 ? (
             <p className="p-6 text-center text-sm text-muted-foreground">No matching pending requests.</p>
-          ) : pendingResults.map((item) => (
+          ) : officePage.take(pendingResults).map((item) => (
             <article key={item.id} className="min-w-0 space-y-3 p-4">
               <div className="flex min-w-0 items-start justify-between gap-2">
                 <div className="min-w-0">
@@ -12984,7 +13023,7 @@ function PCOPermitRequests() {
                   </td>
                 </tr>
               ) : (
-                pendingResults.map((item) => (
+                officePage.take(pendingResults).map((item) => (
                   <tr
                     key={item.id}
                     className="border-t border-[#cfd8e6] hover:bg-[#eef2fc] transition-colors"
@@ -13226,6 +13265,7 @@ function PCOItemRegistry({ adminView = false }: { adminView?: boolean } = {}) {
     (item) => item.is_expired === true
   ).length;
 
+  const officePage = useOfficePagination(filteredItems);
   return (
     <div className="w-full min-w-0 space-y-5 overflow-x-hidden">
       <PageHeader
@@ -13419,7 +13459,8 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
 
 
       {!adminView && !loading && <p data-qrpass-record-counter="pco-registered" className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{filteredItems.length} of {registeredItems.length} records</strong></p>}
-      <Card title="Registered Items"
+      <OfficePagination p={officePage} />
+<Card title="Registered Items"
       >
         {adminView && (<>{/* RESULT COUNT */}
         {search && !loading && (
@@ -13435,7 +13476,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
             <p className="p-6 text-center text-sm text-muted-foreground"><QrpassLoadingSkeletonV1 label="Loading registered items..." kind="mobile" /></p>
           ) : filteredItems.length === 0 ? (
             <p className="p-6 text-center text-sm text-muted-foreground">No matching registered items.</p>
-          ) : filteredItems.map((item) => (
+          ) : officePage.take(filteredItems).map((item) => (
             <article key={item.id} className="min-w-0 space-y-3 p-4">
               <div className="flex min-w-0 items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
@@ -13501,7 +13542,7 @@ className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl
                   </td>
                 </tr>
               ) : (
-                filteredItems.map((item) => (
+                officePage.take(filteredItems).map((item) => (
                   <tr
                     key={item.id}
                     className="border-t border-[#cfd8e6] hover:bg-[#eef2fc] transition-colors"
@@ -14828,6 +14869,7 @@ function AdminRecords({ embedded = false, selectedType = "All", sharedPeriod = "
     return "bg-gray-100 text-gray-700";
   }
 
+  const officePage = useOfficePagination(filteredRecords);
   return (
     <div className="space-y-5">
       {!embedded && <>
@@ -14919,7 +14961,8 @@ function AdminRecords({ embedded = false, selectedType = "All", sharedPeriod = "
       </div>
 
       {/* RECORDS TABLE */}
-      <div className="bg-white border border-[#cfd8e6] rounded-lg overflow-hidden">
+      <OfficePagination p={officePage} />
+<div className="bg-white border border-[#cfd8e6] rounded-lg overflow-hidden">
         <div className="px-4 py-3 border-b border-[#cfd8e6]">
           <div className="flex items-center justify-between">
             <div>
@@ -14987,7 +15030,7 @@ function AdminRecords({ embedded = false, selectedType = "All", sharedPeriod = "
                   </td>
                 </tr>
               ) : (
-                filteredRecords.map(
+                officePage.take(filteredRecords).map(
                   (record) => (
                     <tr
                       key={record.id}
@@ -15400,6 +15443,7 @@ function SysAdminLostFound() {
     if (s === "lost") return "bg-red-50 text-red-700 border-red-200";
     return "bg-blue-50 text-blue-700 border-blue-200";
   };
+  const officePage = useOfficePagination(filtered);
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -15411,7 +15455,8 @@ function SysAdminLostFound() {
       {error && <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-red-700 text-sm">{error}</div>}
       {limitedDetails && <div className="p-3 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 text-xs">Detailed claim fields require the accompanying SystemRecordController.php update. Basic system records are displayed meanwhile.</div>}
       {/* Standalone Reporting Period selector removed from staff page. */}
-      <div className="bg-white rounded-xl border border-[#cfd8e6] overflow-hidden">
+      <OfficePagination p={officePage} />
+<div className="bg-white rounded-xl border border-[#cfd8e6] overflow-hidden">
         <div className="p-4 flex flex-col md:flex-row gap-3 border-b border-[#cfd8e6]">
           <div className="relative flex-1"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search item, reporter, claimant or location..." className="h-12 w-full min-w-0 rounded-xl border border-[#c7d2fe] !bg-white hover:!bg-[#eef2ff] focus:!bg-white pl-10 pr-4 text-sm text-[#17336d] outline-none transition-colors focus:border-[#5278e7] focus:bg-white focus:ring-2 focus:ring-[#5278e7]/20" />
@@ -15477,7 +15522,7 @@ function SysAdminLostFound() {
               {(["Item / Category","Report Type","Reported By","Location","Status",tab==="recovered"?"Claimant":"Date","Details"]).map(h=><th key={h} className="text-left px-4 py-3 font-semibold">{h}</th>)}
             </tr></thead>
             <tbody className="divide-y divide-slate-100">
-              {loading ? <QrpassTableSkeletonV2 label="Loading records..." columns={7} /> : filtered.length===0 ? <tr><td colSpan={7} className="py-12 text-center text-slate-500"><div className="qrpass-empty-state-v3"><BookOpen size={26} aria-hidden="true" /><strong>{/* QRPASS_LOST_FOUND_EMPTY_V201 */}No Lost & Found Records Yet</strong></div></td></tr> : filtered.map(item => (
+              {loading ? <QrpassTableSkeletonV2 label="Loading records..." columns={7} /> : filtered.length===0 ? <tr><td colSpan={7} className="py-12 text-center text-slate-500"><div className="qrpass-empty-state-v3"><BookOpen size={26} aria-hidden="true" /><strong>{/* QRPASS_LOST_FOUND_EMPTY_V201 */}No Lost & Found Records Yet</strong></div></td></tr> : officePage.take(filtered).map(item => (
                 <tr key={item.id} className="hover:bg-blue-50/40">
                   <td className="px-4 py-3"><p className="font-semibold text-slate-800">{item.item_name ?? "Unnamed Item"}</p><p className="text-xs text-slate-500">{item.category ?? "Other"}</p></td>
                   <td className="px-4 py-3 capitalize">{item.report_type ?? "—"}</td>
@@ -15646,6 +15691,7 @@ function QrpassRoleReportManagerV16({ role, category, onClose }: { role: QrpassR
     } catch(e) {setError(e instanceof Error ? e.message : "Action failed.");}
     finally {setBusy(false);}
   }
+  const officePage = useOfficePagination(filtered);
   return <div className="fixed inset-0 z-[260] flex items-center justify-center bg-black/60 p-3" data-qrpass-manage-v31="true" data-qrpass-manage-v32="true" role="dialog" aria-modal="true" aria-label="Manage role reports">
     <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[#c7d2fe] bg-white p-6 text-slate-900 shadow-2xl dark:bg-[#0d1830] dark:text-white">
       <div className="mb-5 flex items-center justify-between gap-3"><h2 className="text-lg font-bold">Manage {role === "student" ? "Student" : role === "security" ? "CSU" : role === "pco" ? "PCO" : "System Administrator"} Reports</h2><button data-qrpass-close-style="true" type="button" onClick={onClose} className="rounded-xl border px-4 py-2 hover:bg-[#eef2ff] dark:hover:text-[#17336d]"
@@ -15695,8 +15741,11 @@ function QrpassRoleReportManagerV16({ role, category, onClose }: { role: QrpassR
       {error && <p className="mb-3 rounded-lg bg-red-100 p-3 text-sm text-red-800">{error}</p>}
       {message && <p className="mb-3 rounded-lg bg-green-100 p-3 text-sm text-green-800">{message}</p>}
       {!canArchive && <p className="mb-3 text-xs text-slate-500 dark:text-slate-300">Viewing and Excel download are available. Archive/Restore requires a role-specific backend endpoint.</p>}
-      <div className="max-h-[46vh] overflow-auto rounded-xl border border-[#d8e1ee]">
-        {busy && !rows.length ? <p className="p-6 text-center"><QrpassLoadingSkeletonV1 label="Loading records..." /></p> : !filtered.length ? <p className="p-6 text-center font-semibold">No matching records.</p> : <table className="w-full text-left text-sm"><thead><tr className="bg-slate-50 dark:bg-[#182945]"><th className="p-3">Select</th><th className="p-3">Record</th><th className="p-3">Status</th><th className="p-3">Date</th></tr></thead><tbody>{filtered.map((r: any, i: number) => {
+      <OfficePagination p={officePage} />
+<div className="max-h-[46vh] overflow-auto rounded-xl border border-[#d8e1ee]">
+        {busy && !rows.length ? <p className="p-6 text-center"><QrpassLoadingSkeletonV1 label="Loading records..." /></p> : !filtered.length ? <p className="p-6 text-center font-semibold">No matching records.</p> : <table className="w-full text-left text-sm"><thead><tr className="bg-slate-50 dark:bg-[#182945]"><th className="p-3">Select</th><th className="p-3">Record</th><th className="p-3">Status</th><th className="p-3">Date</th></tr></thead><tbody>{officePage.take(filtered).map((r: any, i: number) => {
+i += officePage.offset;
+
           const key = String(r.id ?? `${kind}-${i}`); const checked = chosen.includes(key);
           return <tr key={key} tabIndex={0} aria-selected={checked} onClick={() => setChosen(prev => checked ? prev.filter(id => id !== key) : [...prev,key])} onKeyDown={e => {if(e.key === "Enter" || e.key === " "){e.preventDefault();setChosen(prev => checked ? prev.filter(id => id !== key) : [...prev,key]);}}} className={`cursor-pointer border-t transition hover:bg-[#eef2ff] hover:text-[#17336d] ${checked ? "bg-[#eef2ff] dark:text-[#17336d]" : ""}`}>
             <td className="p-3"><input type="checkbox" checked={checked} readOnly aria-label={`Select ${label(r)}`} /></td><td className="p-3">{label(r)}</td><td className="p-3">{String(r.status ?? r.result ?? "—")}</td><td className="p-3">{date(r)}</td>
@@ -18403,6 +18452,7 @@ function SysAdminUserAccounts() {
     Number(summary.pco ?? 0) +
     Number(summary.system_admins ?? 0);
 
+  const officePage = useOfficePagination(filteredUsers);
   return (
     <div className="space-y-5">
       {/* HEADER */}
@@ -19238,7 +19288,8 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
         </div>
         {/* QRPASS_SYSADMIN_COUNTER_LOADING_V3 */}
       {!loading && <p className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{filteredUsers.length} of {users.length} records</strong></p>}
-      <Card title="User List">
+      <OfficePagination p={officePage} />
+<Card title="User List">
         <div data-qr-compact-users="true" data-qrpass-users-table-v57="true" data-qrpass-users-responsive-v95="true" className="w-full min-w-0 overflow-hidden">
           <table data-qrpass-user-accounts-fit-v95="true" data-qrpass-user-accounts-v94="true" className="w-full min-w-0 table-fixed">
             <colgroup>
@@ -19286,7 +19337,7 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
                   </td>
                 </tr>
               ) : (
-                filteredUsers.map(
+                officePage.take(filteredUsers).map(
                   (user: any) => {
                     const isActive =
                       String(
@@ -21217,6 +21268,8 @@ function SysAdminAuditLogs() {
     }
 }
 
+  const officeArchivePage = useOfficePagination(manageShowArchives ? manageArchiveFilteredV14 : manageVisibleRecords, String(manageShowArchives));
+  const officePage = useOfficePagination(visibleAuditLogs);
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap justify-between items-center gap-3" data-qrpass-audit-heading-v42="true" data-qrpass-audit-header-tight-v40="true">
@@ -21291,16 +21344,17 @@ function SysAdminAuditLogs() {
 </div>
               )}
               {manageMessage && <div role="status" className="rounded-xl border border-[#cbd5e1] bg-[#f5f8ff] px-3 py-2 text-sm">{manageMessage}</div>}
-              <ManageLogsTable>
+              <OfficePagination p={officeArchivePage} />
+<ManageLogsTable>
                     {manageShowArchives && manageArchiveDetailLoadingV14 ? (
                       <QrpassTableSkeletonV2 label="Loading archived records..." columns={4} />
                     ) : manageShowArchives && manageArchiveDetailErrorV14 ? (
                       <tr><td colSpan={4} role="alert" className="p-6 text-center text-red-700">{manageArchiveDetailErrorV14}</td></tr>
                     ) : (manageShowArchives ? manageArchiveFilteredV14.length : manageVisibleRecords.length) ? (
-                      (manageShowArchives ? manageArchiveFilteredV14 : manageVisibleRecords.map((record, index) => ({
+                      officeArchivePage.take((manageShowArchives ? manageArchiveFilteredV14 : manageVisibleRecords.map((record, index) => ({
                         record,
                         key: String(record.id ?? index),
-                      }))).map(({record: log, key}) => {
+                      })))).map(({record: log, key}) => {
                         const id = Number(log.id);
                         const checked = manageShowArchives ? manageArchiveSelectedV20.includes(key) : manageSelectedIds.includes(id);
                         const toggle = () => {
@@ -21466,7 +21520,8 @@ function SysAdminAuditLogs() {
       </div>
 
       {/* QRPASS_AUDIT_GAP_V35_EMPTY_SPACER_REMOVED: no extra layout element */}
-      {["item-registration", "transaction-scan", "security-incident", "lost-found"].includes(actionFilter)
+      <OfficePagination p={officePage} />
+{["item-registration", "transaction-scan", "security-incident", "lost-found"].includes(actionFilter)
         ? <AdminRecords embedded selectedType={actionFilter === "item-registration" ? "Item Registration" : actionFilter === "transaction-scan" ? "QR Scan" : actionFilter === "security-incident" ? "Security Incident" : "Lost & Found"} sharedPeriod={logsPeriod} sharedStart={logsStart} sharedEnd={logsEnd} />
         : <>
 
@@ -21495,7 +21550,7 @@ function SysAdminAuditLogs() {
           </div>
         ) : (
           <div className="divide-y divide-border">
-            {visibleAuditLogs.map(
+            {officePage.take(visibleAuditLogs).map(
               (log: any) => {
                 const actor =
                   log.actor_name ??
@@ -23046,6 +23101,7 @@ function SecurityItemRegistry() {
     link.remove();
     URL.revokeObjectURL(url);
   }
+  const officePage = useOfficePagination(shownRegistryItems);
   return (
     <div className="w-full min-w-0 space-y-5">
       <PageHeader title="Registered Items" subtitle="Read-only approved item registry for gate personnel. Pending and rejected applications remain restricted to PCO and System Admin."/>
@@ -23056,7 +23112,8 @@ function SecurityItemRegistry() {
         <div className="col-span-2 lg:col-span-1"><StatCard label="Expired QR" value={loading ? "..." : String(periodItems.filter(item => itemStatus(item) === "Expired").length)} icon={<Clock size={20}/>} color="#d97706"/></div>
       </div>
       </StatisticalCardsSection>
-      <Card title="Approved Item Registry">
+      <OfficePagination p={officePage} />
+<Card title="Approved Item Registry">
         <div className="flex min-w-0 flex-col gap-2 border-b border-border p-4 lg:flex-row lg:items-center">
 
           {/* SEARCH BAR */}
@@ -23119,7 +23176,7 @@ function SecurityItemRegistry() {
 
         {error && <p role="alert" className="m-4 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700">{error}</p>}
         <div className="w-full overflow-x-auto"><table className="w-full min-w-[900px] text-sm"><thead className="bg-muted/40 text-left text-xs text-muted-foreground"><tr>{["Item", "Owner", "Serial No.", "QR ID", "Expiration", "Status"].map(label => <th key={label} className="px-4 py-3">{label}</th>)}</tr></thead><tbody className="divide-y divide-border">
-          {shownRegistryItems.map(item => <tr key={item.id} className="hover:bg-muted/30"><td className="px-4 py-3"><span className="font-semibold">{item.item_name ?? "—"}</span><p className="text-xs text-muted-foreground">{item.item_type ?? "—"}</p></td><td className="px-4 py-3">{item.user?.name ?? "—"}<p className="text-xs text-muted-foreground">{item.user?.username ?? ""}</p></td><td className="px-4 py-3 font-mono text-xs">{item.serial_number ?? "—"}</td><td className="px-4 py-3 font-mono text-xs">{item.qr_code ?? "—"}</td><td className="px-4 py-3 whitespace-nowrap">{item.qr_expires_at ? new Date(item.qr_expires_at).toLocaleDateString("en-PH") : "—"}</td><td className="px-4 py-3"><span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${itemStatus(item) === "Active" ? "border-green-200 bg-green-50 text-green-700" : "border-amber-200 bg-amber-50 text-amber-700"}`}>{itemStatus(item)}</span></td></tr>)}
+          {officePage.take(shownRegistryItems).map(item => <tr key={item.id} className="hover:bg-muted/30"><td className="px-4 py-3"><span className="font-semibold">{item.item_name ?? "—"}</span><p className="text-xs text-muted-foreground">{item.item_type ?? "—"}</p></td><td className="px-4 py-3">{item.user?.name ?? "—"}<p className="text-xs text-muted-foreground">{item.user?.username ?? ""}</p></td><td className="px-4 py-3 font-mono text-xs">{item.serial_number ?? "—"}</td><td className="px-4 py-3 font-mono text-xs">{item.qr_code ?? "—"}</td><td className="px-4 py-3 whitespace-nowrap">{item.qr_expires_at ? new Date(item.qr_expires_at).toLocaleDateString("en-PH") : "—"}</td><td className="px-4 py-3"><span className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${itemStatus(item) === "Active" ? "border-green-200 bg-green-50 text-green-700" : "border-amber-200 bg-amber-50 text-amber-700"}`}>{itemStatus(item)}</span></td></tr>)}
           {!loading && visible.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-sm text-muted-foreground">No approved items match your search.</td></tr>}
           {loading && <QrpassTableSkeletonV2 label="Loading approved item registry..." columns={6} />}
         </tbody></table></div>
@@ -23551,6 +23608,7 @@ function QrpassPageManager({ module, onClose }: { module: 'items' | 'lost-found'
     finally {setBusy(false);}
   }
 
+  const officePage = useOfficePagination(filtered);
   return (
     <div className="qrpass-page-manager-v4 fixed inset-0 z-[250] flex items-center justify-center bg-black/70 p-3 sm:p-6" data-qrpass-manage-v31="true" data-qrpass-manage-v32="true" role="dialog" aria-modal="true" aria-label={titles[module]}>
       <div className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl border border-[#385785] bg-white p-4 text-slate-900 shadow-2xl dark:bg-[#0d1830] dark:text-white sm:p-6">
@@ -23603,10 +23661,11 @@ function QrpassPageManager({ module, onClose }: { module: 'items' | 'lost-found'
         </div>
         {error && <p className="p-3 mb-3 rounded bg-red-100 text-red-800">{error}</p>}
         {message && <p className="p-3 mb-3 rounded bg-green-100 text-green-800">{message}</p>}
-        <div className="border rounded-xl overflow-auto max-h-[42vh]">
+        <OfficePagination p={officePage} />
+<div className="border rounded-xl overflow-auto max-h-[42vh]">
           {filtered.length===0 ? <p className="p-7 text-center font-semibold">No matching records</p> : (
             <table className="w-full text-left text-sm"><thead><tr><th className="p-3">Select</th><th className="p-3">Record</th><th className="p-3">Status</th><th className="p-3">Date</th></tr></thead>
-            <tbody>{filtered.map(r => {
+            <tbody>{officePage.take(filtered).map(r => {
               const id = Number(r.id);
               const selected = chosen.includes(id);
               const toggleRow = () => { if (!busy && Number.isFinite(id)) setChosen(ids => ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id]); };
