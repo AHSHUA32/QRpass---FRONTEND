@@ -12163,10 +12163,11 @@ html body [data-qrpass-lf-single-scroll][data-qrpass-lf-single-scroll] img {disp
                   ).toLowerCase() === "lost"
                     ? "Lost Report"
                     : "Found Report"}
-                  {` â€¢ Report #${editingItem.id}`}
+                  {` \u2022 Report #${editingItem.id}`}
                 </p>
               </div>
 
+              <QRPassEditReportPhoto key={editingItem.id} item={editingItem} onSaved={loadItems} />
               {editError && (
                 <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3">
                   <div className="flex items-start gap-2">
@@ -31756,3 +31757,55 @@ function QrpassItemCropV1({file,onCancel,onApply}:{file:File;onCancel:()=>void;o
   function apply(){if(!canvas.current||!ready||busy)return;setBusy(true);canvas.current.toBlob(blob=>{if(!blob||blob.size>5*1024*1024){setErr("Could not save the adjusted image. Use the original photo instead.");setBusy(false);return;}onApply(new File([blob],file.name.replace(/\.[^.]+$/,"")+"-adjusted.jpg",{type:"image/jpeg"}));},"image/jpeg",0.94);}
   return createPortal(<div role="presentation" style={{position:"fixed",inset:0,zIndex:2147483600,background:"rgba(15,23,42,.65)",display:"flex",alignItems:"center",justifyContent:"center",padding:12}}><div role="dialog" aria-modal="true" aria-label="Crop and adjust item photo" style={{width:"min(100%,640px)",maxHeight:"calc(100dvh - 24px)",overflowY:"auto",background:"white",borderRadius:16,padding:16,color:"#17336d"}}><div className="flex items-center justify-between mb-3"><h3 className="font-semibold">Crop &amp; Adjust Photo</h3><button type="button" aria-label="Close photo editor" onClick={onCancel} disabled={busy} className="rounded-xl border p-2"><X size={18}/></button></div><p className="text-xs text-slate-500 mb-2">Drag the photo to reposition. Zoom in to crop or use Fit Image to show the whole item.</p><div style={{display:"flex",justifyContent:"center",background:"#eef2f7",padding:8,borderRadius:10}}><canvas ref={canvas} width={W} height={H} aria-label="Photo crop preview" style={{display:"block",width:"auto",height:"auto",maxWidth:"100%",maxHeight:"40dvh",touchAction:"none",cursor:"grab",border:"1px solid #cbd5e1"}} onPointerDown={e=>{e.currentTarget.setPointerCapture(e.pointerId);drag.current={x:e.clientX,y:e.clientY,px:pos.x,py:pos.y};}} onPointerMove={e=>{const d=drag.current;if(!d)return;const r=e.currentTarget.getBoundingClientRect();setPos({x:Math.max(-W/2,Math.min(W/2,d.px+(e.clientX-d.x)*W/r.width)),y:Math.max(-H/2,Math.min(H/2,d.py+(e.clientY-d.y)*H/r.height))});}} onPointerUp={()=>drag.current=null} onPointerCancel={()=>drag.current=null} onLostPointerCapture={()=>drag.current=null}/></div><label className="block text-sm mt-3">Zoom ({Math.round(zoom*100)}%)<input type="range" min={1} max={4} step={0.05} value={zoom} onChange={e=>setZoom(Number(e.target.value))} className="block w-full"/></label><label className="block text-sm mt-2">Photo shape<select value={ratio} onChange={e=>{setRatio(e.target.value);setPos({x:0,y:0});}} className="block w-full rounded-lg border p-2 bg-white"><option value="wide">Wide (item card)</option><option value="square">Square</option><option value="portrait">Portrait</option></select></label><div className="grid grid-cols-3 gap-2 mt-3">{[["Rotate",()=>{setAngle(a=>(a+90)%360);setPos({x:0,y:0});}],["Fit Image",()=>{setZoom(1);setPos({x:0,y:0});}],["Reset",reset]].map(([name,fn])=><button key={String(name)} type="button" onClick={fn as ()=>void} className="rounded-lg border p-2 text-xs">{String(name)}</button>)}</div>{error&&<p role="alert" className="text-red-700 text-sm mt-2">{error}</p>}<div className="grid grid-cols-2 gap-2 mt-4"><button type="button" onClick={onCancel} disabled={busy} className="rounded-xl border p-3">Cancel</button><button type="button" onClick={apply} disabled={!ready||busy} className="rounded-xl !bg-[#19366d] !text-white p-3 disabled:opacity-50">Apply Photo</button></div><button type="button" disabled={busy} onClick={()=>onApply(file)} className="block mx-auto mt-3 text-sm underline">Use Original Photo</button></div></div>,document.body);
 }
+
+
+/* QRPASS_EDIT_PHOTO_V1 */
+function QRPassEditReportPhoto({item,onSaved}:{item:any,onSaved:()=>Promise<any>}) {
+  const [source,setSource]=useState('');
+  const [photo,setPhoto]=useState<File|null>(null);
+  const [preview,setPreview]=useState('');
+  const [zoom,setZoom]=useState(1);
+  const [x,setX]=useState(50);
+  const [y,setY]=useState(50);
+  const [busy,setBusy]=useState(false);
+  const [message,setMessage]=useState('');
+  const [current,setCurrent]=useState(item.photo_url||'');
+  const [version,setVersion]=useState(0);
+  async function pick(file?:File){
+    if(!file)return;
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){setMessage('Choose a JPG, PNG or WebP image up to 5 MB.');return;}
+    setMessage('');setZoom(1);setX(50);setY(50);setPhoto(file);
+    const reader=new FileReader();reader.onload=()=>{setSource(String(reader.result));setPreview(String(reader.result));};reader.onerror=()=>setMessage('Unable to read image.');reader.readAsDataURL(file);
+  }
+  async function crop(){
+    try {
+      const image=new Image();image.src=source;await image.decode();
+      const w=image.naturalWidth/zoom,h=image.naturalHeight/zoom;
+      const canvas=document.createElement('canvas');const scale=Math.min(1,1600/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
+      const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');
+      ctx.drawImage(image,(image.naturalWidth-w)*x/100,(image.naturalHeight-h)*y/100,w,h,0,0,canvas.width,canvas.height);
+      const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,'image/jpeg',0.9));if(!blob)throw Error('Crop failed');
+      setPhoto(new File([blob],'item-photo.jpg',{type:'image/jpeg'}));setPreview(canvas.toDataURL('image/jpeg',0.9));setMessage('Crop applied. Save photo to finish.');
+    }catch(e){setMessage('Unable to crop image.');}
+  }
+  async function save(remove=false){
+    if(busy||(!remove&&!photo))return;
+    setBusy(true);setMessage('');
+    try {
+      const body=new FormData();if(remove)body.append('remove_photo','1');else if(photo)body.append('photo',photo);
+      const res=await fetch(API_URL+'/lost-found/'+item.id+'/photo',{method:'POST',headers:{Accept:'application/json',Authorization:'Bearer '+sessionStorage.getItem('token')},body});
+      const data=await res.json();if(!res.ok)throw Error(data.message||'Photo update failed.');
+      setCurrent(remove?'':(data.item?.photo_url||API_URL+'/lost-found-photo/'+item.id));setVersion(Date.now());setPhoto(null);setSource('');setPreview('');setMessage(remove?'Photo removed successfully.':'Photo saved successfully.');await onSaved();
+    }catch(e){setMessage(e instanceof Error?e.message:'Photo update failed.');}finally{setBusy(false);}
+  }
+  const url=current?qrpassSecureImageUrl(current):'';
+  return <section className="space-y-3 rounded-xl border border-[#cfd8e6] p-4" data-qrpass-keep-style>
+    <label className="text-sm font-semibold">Item Photo</label>
+    {preview||url?<img src={preview||(url+(url.includes('?')?'&':'?')+'v='+version)} alt="Item photo preview" className="mx-auto max-h-48 w-full rounded-lg object-contain"/>:<div className="rounded-lg bg-muted p-6 text-center text-sm">No item photo attached</div>}
+    <input aria-label="Upload or change item photo" type="file" accept="image/jpeg,image/png,image/webp" disabled={busy} onChange={e=>{void pick(e.target.files?.[0]);e.target.value='';}} className="block w-full text-sm"/>
+    {source&&<div className="space-y-2 text-sm"><label className="block">Crop zoom <input type="range" min="1" max="3" step="0.1" value={zoom} disabled={busy} onChange={e=>setZoom(Number(e.target.value))}/></label><label className="block">Horizontal position <input type="range" min="0" max="100" value={x} disabled={busy} onChange={e=>setX(Number(e.target.value))}/></label><label className="block">Vertical position <input type="range" min="0" max="100" value={y} disabled={busy} onChange={e=>setY(Number(e.target.value))}/></label><button type="button" disabled={busy} onClick={()=>void crop()} className="rounded-lg border px-3 py-2">Apply Crop</button></div>}
+    <div className="flex flex-wrap gap-2"><button type="button" disabled={busy||!photo} onClick={()=>void save()} className="rounded-lg bg-[#17336d] px-4 py-2 text-white disabled:opacity-50">{busy?'Saving...':'Save Photo'}</button>{current&&<button type="button" disabled={busy} onClick={()=>void save(true)} className="rounded-lg border border-red-200 px-3 py-2 text-red-700">Remove Photo</button>}{photo&&<button type="button" disabled={busy} onClick={()=>{setPhoto(null);setSource('');setPreview('');}} className="rounded-lg border px-3 py-2">Discard Selection</button>}</div>
+    <p className="text-xs text-muted-foreground">Photo changes save separately from report details. Mask personal ID details before uploading.</p>{message&&<p role="status" className="text-sm">{message}</p>}
+  </section>;
+}
+
