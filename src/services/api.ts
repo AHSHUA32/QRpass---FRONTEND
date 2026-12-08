@@ -1390,7 +1390,7 @@ export async function updateSystemSettings(settings: {
 
       },
 
-      body: JSON.stringify(settings),
+      body: JSON.stringify({...settings, qr_code_validity_minutes: null}),
 
     }
 
@@ -3302,6 +3302,15 @@ export async function revokeUserAccessV91(id: number, reason: string): Promise<{
   });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(body.message || 'Unable to revoke account access.');
+  return body;
+}
+export async function permanentlyRevokeUserOfficeV3(id: number, reason: string): Promise<{message:string}> {
+  const token = sessionStorage.getItem('token');
+  const response = await fetch(`${API_URL}/users/${id}/permanent-revoke`, {
+    method:'PUT', headers:{Accept:'application/json','Content-Type':'application/json',Authorization:`Bearer ${token}`}, body:JSON.stringify({reason})
+  });
+  const body = await response.json().catch(()=>({}));
+  if (!response.ok) throw new Error(body.message || 'Unable to permanently revoke account.');
   return body;
 }
 export async function restoreUserAccessOfficeV1(id: number): Promise<{message:string}> {

@@ -279,6 +279,7 @@ import {
   updateUserStatus,
   revokeUserAccessV91,
   restoreUserAccessOfficeV1,
+  permanentlyRevokeUserOfficeV3,
 
   requestPasswordReset,
   verifyPasswordResetCode,
@@ -2779,7 +2780,7 @@ function OfficePagination({p}:{p:ReturnType<typeof useOfficePagination>}) {
   return <div data-qrpass-office-pagination="true" className="my-2 flex w-full min-w-0 flex-wrap items-center justify-between gap-2 rounded-xl border border-[#dce3ee] bg-white p-3 text-[#17336d]">
     <style>{"/* QRPASS_OFFICE_UI_POLISH_V1 */\n#root [data-qrpass-office-pagination=\"true\"] select[aria-label=\"Records per page\"] {\n  box-sizing:border-box!important; width:68px!important; min-width:68px!important; max-width:68px!important;\n  height:32px!important; min-height:32px!important; padding:0 6px 0 8px!important;\n  font-size:13px!important; line-height:normal!important; border-radius:8px!important;\n  background-color:#fff!important; color:#17336d!important;\n}\n#root [data-qrpass-office-pagination=\"true\"] select[aria-label=\"Records per page\"]:hover:not(:disabled){background-color:#eef2ff!important;}\n#root [data-qrpass-office-pagination=\"true\"] label {gap:6px!important;}\n"}</style>
     <label className="flex items-center gap-2 text-xs font-medium">Show <select aria-label="Records per page" data-qrpass-keep-style="true" ref={el=>{if(el){for(const [k,v] of Object.entries({width:'68px','min-width':'68px','max-width':'68px',height:'32px','min-height':'32px','max-height':'32px',padding:'0 6px 0 8px','box-sizing':'border-box','font-size':'13px','border-radius':'8px'}))el.style.setProperty(k,v,'important');}}} value={p.size} onChange={e=>p.setSize(Number(e.target.value))} className="rounded-lg border border-[#cbd5e1] bg-white px-2 py-2 text-sm text-[#17336d]">{[5,10,25,50,100].map(n=><option key={n} value={n}>{n}</option>)}</select> records</label>
-    <span aria-live="polite" className="text-xs text-[#64748b]">Showing {p.total?p.offset+1:0}–{Math.min(p.offset+p.size,p.total)} of {p.total} records</span>
+    {/* QRPASS_SINGLE_RECORD_COUNTER_V1: existing module counter retained */}
     <div className="flex flex-wrap items-center gap-1"><button type="button" className={buttonClass} aria-label="First page" disabled={p.page===1} onClick={()=>p.setPage(1)}>«</button><button type="button" className={buttonClass} disabled={p.page===1} onClick={()=>p.setPage(p.page-1)}>Prev</button><span className="px-2 text-xs font-semibold">{p.page} / {p.pages}</span><button type="button" className={buttonClass} disabled={p.page===p.pages} onClick={()=>p.setPage(p.page+1)}>Next</button><button type="button" className={buttonClass} aria-label="Last page" disabled={p.page===p.pages} onClick={()=>p.setPage(p.pages)}>»</button></div>
   </div>;
 }
@@ -2844,7 +2845,7 @@ function StudentPageManagerV141({
           <button type="button" disabled title="Student archive API is not available" className="shrink-0 rounded-xl border border-[#c7d2fe] bg-white px-4 py-2.5 text-sm opacity-55">View Archives</button>
           <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search records..." aria-label={`Search ${title} records`} className="min-w-[180px] flex-1 rounded-xl border border-[#c7d2fe] bg-white px-4 py-2.5 text-sm outline-none hover:bg-[#eef2ff] focus:bg-white"/>
         </div>
-        <OfficePagination p={officePage} />
+        <><p className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{officePage.total} of {officePage.total} records</strong></p><OfficePagination p={officePage} /></>
 <div className="min-h-[68px] flex-1 overflow-y-auto rounded-xl border border-[#d8e1ee]">
           {filtered.length===0 ? <p className="p-7 text-center text-sm font-semibold">No matching records</p> : (
             <div className="divide-y divide-[#e5eaf2]">
@@ -3316,7 +3317,7 @@ function StudentMyQRCodes() {
           </div>
         </div>
       )}
-      <OfficePagination p={officePage} />
+      <><p className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{officePage.total} of {officePage.total} records</strong></p><OfficePagination p={officePage} /></>
 {loading ? (
         <QrpassLoadingSkeletonV1 label="Loading QR codes..." kind="qr" />
       ) : (
@@ -7227,7 +7228,7 @@ function CSUExportDialog({ page, onClose }: { page: CSUExportPage; onClose: () =
             className="min-w-0 flex-1 rounded-xl border border-[#c7d2fe] bg-white px-4 py-2.5 text-sm outline-none hover:bg-[#eef2ff] focus:bg-white" />
         </div>
         {error&&<div role="alert" className="mb-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
-        <OfficePagination p={officePage} />
+        <><p className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{officePage.total} of {officePage.total} records</strong></p><OfficePagination p={officePage} /></>
 <div className="min-h-[70px] flex-1 overflow-y-auto rounded-xl border border-[#d8e1ee]">
           {loading?<p className="p-7 text-center text-sm"><QrpassLoadingSkeletonV1 label="Loading records..." /></p>:
             filtered.length===0?<p className="p-7 text-center text-sm font-semibold">No matching records</p>:
@@ -9382,23 +9383,15 @@ function SecurityReports({ allowed }: { allowed?: string[] } = {}) {
         <div className="grid gap-5 px-5 py-5 sm:px-6 lg:grid-cols-2">
           <div>
             <label className="mb-2 block text-sm font-semibold text-[#17336d]">Report Type</label>
-            <select aria-label="CSU report type" value={reportTypeV149}
-              onChange={event => {setReportTypeV149(event.target.value as CSUReportKindV149);setMessageV149("");}}
-              className="h-12 w-full rounded-xl border border-[#cbd5e1] !bg-white px-4 text-sm text-[#17336d] outline-none transition-colors hover:!bg-[#eef2ff] focus:!bg-white">
-              {reportOptionsV149.filter(option => !allowed || allowed.includes(option.key)).map(option => <option key={option.key} value={option.key}>{option.label}</option>)}
-            </select>
+            <QRPassChoiceSelect csuDownward reportDropdown label="CSU report type" value={reportTypeV149}
+              options={reportOptionsV149.filter(option => !allowed || allowed.includes(option.key)).map(option => ({value: option.key, label: option.label}))}
+              onChange={value => {setReportTypeV149(value as CSUReportKindV149);setMessageV149("");}} className="h-12 w-full" />
           </div>
           <div>
             <label className="mb-2 block text-sm font-semibold text-[#17336d]">Filter by Date</label>
-            <select aria-label="CSU report date" value={periodV149}
-              onChange={event => {setPeriodV149(event.target.value as CSUDatePeriod);setMessageV149("");}}
-              className="h-12 w-full rounded-xl border border-[#cbd5e1] !bg-white px-4 text-sm text-[#17336d] outline-none transition-colors hover:!bg-[#eef2ff] focus:!bg-white">
-              <option value="today">Today</option>
-              <option value="week">This Week</option>
-              <option value="month">This Month</option>
-              <option value="all">All Time</option>
-              <option value="custom">Custom Date Range</option>
-            </select>
+            <QRPassChoiceSelect csuDownward reportDropdown label="CSU report date" value={periodV149}
+              options={[{"value":"today","label":"Today"},{"value":"week","label":"This Week"},{"value":"month","label":"This Month"},{"value":"all","label":"All Time"},{"value":"custom","label":"Custom Date Range"}]}
+              onChange={value => {setPeriodV149(value as CSUDatePeriod);setMessageV149("");}} className="h-12 w-full" />
           </div>
         </div>
         {periodV149 === "custom" && <div className="grid gap-3 px-5 pb-4 sm:grid-cols-2 sm:px-6"><label className="text-sm text-[#17336d]">Start Date<input type="date" aria-label="Start date" value={fromDate} onChange={e=>setFromDate(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label><label className="text-sm text-[#17336d]">End Date<input type="date" aria-label="End date" min={fromDate} value={toDate} onChange={e=>setToDate(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label></div>}
@@ -9424,10 +9417,10 @@ function SecurityReports({ allowed }: { allowed?: string[] } = {}) {
 type CSUChoice = { value: string; label: string; disabled?: boolean };
 type CSUChoiceGroup = { label?: string; options: CSUChoice[] };
 
-function QRPassChoiceSelect({ csuDownward = false, studentDownward = false,
+function QRPassChoiceSelect({ csuDownward = false, studentDownward = false, reportDropdown = false,
   label, value, onChange, options = [], groups = [], placeholder, required,
   onCloseAutoFocus, className = "", errorId, disabled = false,
-}: { csuDownward?: boolean; studentDownward?: boolean;
+}: { csuDownward?: boolean; studentDownward?: boolean; reportDropdown?: boolean;
   label: string;
   value: string;
   onChange: (value: string) => void;
@@ -9460,7 +9453,7 @@ function QRPassChoiceSelect({ csuDownward = false, studentDownward = false,
         aria-label={label}
         aria-invalid={Boolean(errorId)}
         aria-describedby={errorId}
-        className={`csu-form-trigger qrpass-select-trigger ${className}`}
+        className={`csu-form-trigger qrpass-select-trigger ${reportDropdown ? "qp-office-report-trigger-v1" : ""} ${className}`}
         data-qrpass-keep-style
         style={disabled ? { opacity: 0.6, cursor: "not-allowed" } : undefined}
       >
@@ -9471,9 +9464,9 @@ function QRPassChoiceSelect({ csuDownward = false, studentDownward = false,
       </CSUSelect.Trigger>
       <CSUSelect.Portal>
         <CSUSelect.Content avoidCollisions={csuDownward ? false : (!studentDownward)}
-          style={['Academic Year','Semester','QR Code Validity Unit'].includes(label) ? {maxHeight:'min(240px, var(--radix-select-content-available-height, 240px))', overflow:'hidden'} : undefined}
+          style={reportDropdown ? {zIndex:2147483647,maxHeight:'min(240px, var(--radix-select-content-available-height, 240px))',overflow:'hidden'} : ['Academic Year','Semester','QR Code Validity Unit'].includes(label) ? {maxHeight:'min(240px, var(--radix-select-content-available-height, 240px))', overflow:'hidden'} : undefined}
           aria-label={label}
-          className="csu-form-menu qrpass-select-menu"
+          className={`csu-form-menu qrpass-select-menu ${reportDropdown ? "qp-office-report-menu-v1" : ""}`}
           position="popper"
           side="bottom"
           align="start"
@@ -9482,7 +9475,7 @@ function QRPassChoiceSelect({ csuDownward = false, studentDownward = false,
           onCloseAutoFocus={onCloseAutoFocus}
         >
           <CSUSelect.Viewport className="csu-form-menu-viewport qrpass-select-viewport"
-            style={['Academic Year','Semester','QR Code Validity Unit'].includes(label) ? {maxHeight:'min(240px, var(--radix-select-content-available-height, 240px))', overflowY:'auto'} : undefined}>
+            style={(reportDropdown || ['Academic Year','Semester','QR Code Validity Unit'].includes(label)) ? {maxHeight:'min(240px, var(--radix-select-content-available-height, 240px))', overflowY:'auto'} : undefined}>
             {options.map(renderChoice)}
             {groups.map(group => (
               <CSUSelect.Group key={group.label ?? group.options[0]?.value}>
@@ -11289,7 +11282,7 @@ function SecurityLostFound() {
           </div>
         </div>
       )}
-      <OfficePagination p={officePage} />
+      <><p className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{officePage.total} of {officePage.total} records</strong></p><OfficePagination p={officePage} /></>
 {tab === "registry" && (
         <div className="space-y-4">
 
@@ -12949,7 +12942,7 @@ function PCOPermitRequests() {
         placeholder="Search student, item, category, serial number..."
       />
 
-      <OfficePagination p={officePage} />
+      <><p className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{officePage.total} of {officePage.total} records</strong></p><OfficePagination p={officePage} /></>
 <Card
         title="Pending Requests"
         action={
@@ -14160,30 +14153,16 @@ function PCOReports({ allowed }: { allowed?: string[] } = {}) {
         </div>
         <div className="grid gap-5 px-5 py-5 sm:px-6 lg:grid-cols-2">
           <div>
-            <label htmlFor="pco-report-type-v160" className="mb-2 block text-sm font-semibold leading-6 text-[#17336d]">Report Type</label>
-            <select id="pco-report-type-v160" aria-label="Report type"
-              value={report}
-              onChange={event => { setReport(event.target.value as PCOReportKey); setMessage(""); }}
-              className="h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-4 text-sm font-normal text-[#17336d] outline-none transition hover:border-[#9fb8e4] hover:bg-[#eef2ff] focus:border-[#80a4df] focus:bg-white focus:ring-2 focus:ring-[#dbe7ff] !bg-white hover:!bg-[#eef2ff] focus:!bg-white"
-
-            >
-              {reportOptions.filter(option => !allowed || allowed.includes(option.key)).map(option => <option key={option.key} value={option.key}>{option.name}</option>)}
-            </select>
+            <label className="mb-2 block text-sm font-semibold leading-6 text-[#17336d]">Report Type</label>
+            <QRPassChoiceSelect csuDownward reportDropdown label="Report type" value={report}
+              options={reportOptions.filter(option => !allowed || allowed.includes(option.key)).map(option => ({value: option.key, label: option.name}))}
+              onChange={value => {setReport(value as PCOReportKey);setMessage("");}} className="h-12 w-full" />
           </div>
           <div>
-            <label htmlFor="pco-report-period-v160" className="mb-2 block text-sm font-semibold leading-6 text-[#17336d]">Filter by Date</label>
-            <select id="pco-report-period-v160" aria-label="Filter reports by date"
-              value={period}
-              onChange={event => { setPeriod(event.target.value as PCOPeriod); setMessage(""); }}
-              className="h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-4 text-sm font-normal text-[#17336d] outline-none transition hover:border-[#9fb8e4] hover:bg-[#eef2ff] focus:border-[#80a4df] focus:bg-white focus:ring-2 focus:ring-[#dbe7ff] !bg-white hover:!bg-[#eef2ff] focus:!bg-white"
-
-            >
-              <option value="day">Today</option>
-              <option value="week">This Week</option>
-              <option value="month">This Month</option>
-              <option value="all">All Time</option>
-              <option value="custom">Custom Date Range</option>
-            </select>
+            <label className="mb-2 block text-sm font-semibold leading-6 text-[#17336d]">Filter by Date</label>
+            <QRPassChoiceSelect csuDownward reportDropdown label="Filter reports by date" value={period}
+              options={[{"value":"day","label":"Today"},{"value":"week","label":"This Week"},{"value":"month","label":"This Month"},{"value":"all","label":"All Time"},{"value":"custom","label":"Custom Date Range"}]}
+              onChange={value => {setPeriod(value as PCOPeriod);setMessage("");}} className="h-12 w-full" />
           </div>
         </div>
         {period === "custom" && <div className="grid gap-3 px-5 pb-4 sm:grid-cols-2 sm:px-6"><label className="text-sm text-[#17336d]">Start Date<input type="date" aria-label="Start date" value={fromDate} onChange={e=>setFromDate(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label><label className="text-sm text-[#17336d]">End Date<input type="date" aria-label="End date" min={fromDate} value={toDate} onChange={e=>setToDate(e.target.value)} className="mt-2 h-12 w-full rounded-xl border border-[#cbd5e1] bg-white px-3" /></label></div>}
@@ -14992,7 +14971,7 @@ function AdminRecords({ embedded = false, selectedType = "All", sharedPeriod = "
       </div>
 
       {/* RECORDS TABLE */}
-      <OfficePagination p={officePage} />
+      <><p className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{officePage.total} of {officePage.total} records</strong></p><OfficePagination p={officePage} /></>
 <div className="bg-white border border-[#cfd8e6] rounded-lg overflow-hidden">
         <div className="px-4 py-3 border-b border-[#cfd8e6]">
           <div className="flex items-center justify-between">
@@ -15486,7 +15465,7 @@ function SysAdminLostFound() {
       {error && <div className="p-3 rounded-lg border border-red-200 bg-red-50 text-red-700 text-sm">{error}</div>}
       {limitedDetails && <div className="p-3 rounded-lg border border-amber-200 bg-amber-50 text-amber-800 text-xs">Detailed claim fields require the accompanying SystemRecordController.php update. Basic system records are displayed meanwhile.</div>}
       {/* Standalone Reporting Period selector removed from staff page. */}
-      <OfficePagination p={officePage} />
+      <><p className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{officePage.total} of {officePage.total} records</strong></p><OfficePagination p={officePage} /></>
 <div className="bg-white rounded-xl border border-[#cfd8e6] overflow-hidden">
         <div className="p-4 flex flex-col md:flex-row gap-3 border-b border-[#cfd8e6]">
           <div className="relative flex-1"><Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -15772,7 +15751,7 @@ function QrpassRoleReportManagerV16({ role, category, onClose }: { role: QrpassR
       {error && <p className="mb-3 rounded-lg bg-red-100 p-3 text-sm text-red-800">{error}</p>}
       {message && <p className="mb-3 rounded-lg bg-green-100 p-3 text-sm text-green-800">{message}</p>}
       {!canArchive && <p className="mb-3 text-xs text-slate-500 dark:text-slate-300">Viewing and Excel download are available. Archive/Restore requires a role-specific backend endpoint.</p>}
-      <OfficePagination p={officePage} />
+      <><p className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{officePage.total} of {officePage.total} records</strong></p><OfficePagination p={officePage} /></>
 <div className="max-h-[46vh] overflow-auto rounded-xl border border-[#d8e1ee]">
         {busy && !rows.length ? <p className="p-6 text-center"><QrpassLoadingSkeletonV1 label="Loading records..." /></p> : !filtered.length ? <p className="p-6 text-center font-semibold">No matching records.</p> : <table className="w-full text-left text-sm"><thead><tr className="bg-slate-50 dark:bg-[#182945]"><th className="p-3">Select</th><th className="p-3">Record</th><th className="p-3">Status</th><th className="p-3">Date</th></tr></thead><tbody>{officePage.take(filtered).map((r: any, i: number) => {
 i += officePage.offset;
@@ -18305,11 +18284,17 @@ function SysAdminUserAccounts() {
     const uid = Number(user?.id);
     if (!Number.isSafeInteger(uid) || uid <= 0 || revokingUserId !== null) return;
     if (user?.qrpass_revoked_at) return;
+    setError("");
     setRevokeReasonV91("");
     setPendingRevokeUserV118(user);
   }
 
   // QRPASS_PERMANENT_ACCESS_V91: Revoke access forever, but preserve the account and audit data.
+  // QRPASS_PERMANENT_REVOKE_OFFICE_V3: separate irreversible access state, never delete records.
+  function openPermanentRevokeOfficeV3(user: any) {
+    if (!user?.qrpass_revoked_at || user?.qrpass_permanently_revoked_at || revokingUserId !== null) return;
+    setError(""); setRevokeReasonV91(""); setPendingRevokeUserV118(user);
+  }
   async function confirmRevokeV118() {
     const user = pendingRevokeUserV118;
     const uid = Number(user?.id);
@@ -18319,9 +18304,11 @@ function SysAdminUserAccounts() {
     setRevokingUserId(uid);
     setError(''); setSuccess('');
     try {
-      const result = await revokeUserAccessV91(uid, reason);
-      setSuccess("");
-      setRevokeSuccessV181(true);
+      if (user?.qrpass_permanently_revoked_at) throw new Error('Account is already permanently revoked.');
+      const permanent = Boolean(user?.qrpass_revoked_at);
+      const result = permanent ? await permanentlyRevokeUserOfficeV3(uid, reason) : await revokeUserAccessV91(uid, reason);
+      setSuccess(permanent ? result.message : "");
+      setRevokeSuccessV181(!permanent);
       setPendingRevokeUserV118(null); setRevokeReasonV91('');
       await loadUsers();
     } catch (e) { setError(e instanceof Error ? e.message : 'Failed to revoke access.'); }
@@ -18331,12 +18318,12 @@ function SysAdminUserAccounts() {
   // QRPASS_OFFICE_UNIFORM_V2
   const [officeRestoreTarget,setOfficeRestoreTarget]=React.useState<any>(null);
   async function restoreOfficeAccount(user: any) {
-    if (!user?.qrpass_revoked_at || revokingUserId !== null) return;
+    if (!user?.qrpass_revoked_at || user?.qrpass_permanently_revoked_at || revokingUserId !== null) return;
     setOfficeRestoreTarget(user);
   }
   async function confirmOfficeRestore() {
     const user=officeRestoreTarget;
-    if (!user?.qrpass_revoked_at || revokingUserId !== null) return;
+    if (!user?.qrpass_revoked_at || user?.qrpass_permanently_revoked_at || revokingUserId !== null) return;
     setOfficeRestoreTarget(null);
     setRevokingUserId(Number(user.id)); setError(''); setSuccess('');
     try { const result = await restoreUserAccessOfficeV1(Number(user.id)); setSuccess(result.message); await loadUsers(); }
@@ -18473,7 +18460,7 @@ function SysAdminUserAccounts() {
         user.username,
         user.email,
         getRoleLabel(user.role),
-        user.qrpass_revoked_at ? "Revoked" : getStatusLabel(user.status),
+        user.qrpass_permanently_revoked_at ? "Permanently Revoked" : user.qrpass_revoked_at ? "Revoked" : getStatusLabel(user.status),
       ]
         .join(" ")
         .toLowerCase();
@@ -19383,7 +19370,8 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
                           ""
                       ).toLowerCase() ===
                       "approved";
-                    const isRevoked = Boolean(user.qrpass_revoked_at); // QRPASS_PERMANENT_ACCESS_V91
+                    const isPermanentlyRevoked = Boolean(user.qrpass_permanently_revoked_at);
+                    const isRevoked = Boolean(user.qrpass_revoked_at) || isPermanentlyRevoked; // QRPASS_PERMANENT_ACCESS_V91
 
                     const isUpdating =
                       updatingId ===
@@ -19431,39 +19419,39 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
                         </td>
 
                         {/* STATUS */}
-                        <td className="py-3 px-3">
-                          <span
-                            className={`inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold ${
-                              isRevoked ? "bg-slate-200 text-slate-700" : isActive
-                                ? "bg-green-100 text-green-700"
-                                : "bg-red-100 text-red-700"
-                            }`}
-                          >
-                            {isRevoked ? "Revoked" : isActive ? "Active" : "Disabled"}
-                          </span>
-                        </td>
+                        <td data-qp-account-status-cell-v2="true" data-qrpass-keep-style="true" className="py-3 px-3 whitespace-nowrap" ref={el => { if (el) { el.style.setProperty('min-width','178px','important'); el.style.setProperty('white-space','nowrap','important'); el.style.setProperty('text-align','center','important'); } }}>
+    <style>{`html body td[data-qp-account-status-cell-v2] { min-width:178px!important; white-space:nowrap!important; text-align:center!important; overflow:visible!important; } html body td[data-qp-account-status-cell-v2] > span[data-qp-account-status-v2] { display:inline-flex!important; width:max-content!important; min-width:max-content!important; max-width:none!important; height:24px!important; min-height:24px!important; max-height:24px!important; white-space:nowrap!important; word-break:normal!important; overflow-wrap:normal!important; flex-wrap:nowrap!important; align-items:center!important; justify-content:center!important; box-sizing:border-box!important; padding:4px 10px!important; line-height:16px!important; font-size:11px!important; font-weight:600!important; border-radius:9999px!important; }`}</style>
+    <span data-qp-account-status-v2="true" data-qrpass-keep-style="true" ref={el => { if (el) { for (const [k,v] of Object.entries({'display':'inline-flex','width':'max-content','min-width':'max-content','max-width':'none','height':'24px','min-height':'24px','max-height':'24px','white-space':'nowrap','word-break':'normal','overflow-wrap':'normal','flex-wrap':'nowrap','flex-shrink':'0','align-items':'center','justify-content':'center','box-sizing':'border-box','padding':'4px 10px','line-height':'16px','font-size':'11px','font-weight':'600','border-radius':'9999px'})) el.style.setProperty(k,v,'important'); } }} className={`inline-flex rounded-full text-[11px] font-semibold ${isPermanentlyRevoked ? "bg-red-100 text-red-700" : isRevoked ? "bg-slate-200 text-slate-700" : isActive ? "bg-green-100 text-green-700" : "bg-orange-100 text-orange-700"}`}>
+      {isPermanentlyRevoked ? "Permanently Revoked" : isRevoked ? "Revoked" : isActive ? "Active" : "Disabled"}
+    </span>
+  </td>
 
                         {/* ACTIONS */}
                         <td className="py-3 px-3">
                           <div className="flex flex-wrap items-center gap-2">
-                            <button type="button" data-qrpass-user-action-v92="edit" onClick={() => handleStartEdit(user)} disabled={isRevoked}
+                            {isPermanentlyRevoked ? <span className="text-xs text-slate-500">No recovery actions</span> : isRevoked ? <>
+                              <button type="button" data-qrpass-user-action-v92="restore" onClick={() => void restoreOfficeAccount(user)} disabled={isUpdating || revokingUserId !== null} className="rounded-lg border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700 hover:bg-green-100 disabled:opacity-50">Restore</button>
+                              <button type="button" data-qrpass-user-action-v92="permanent-revoke" onClick={() => openPermanentRevokeOfficeV3(user)} disabled={isUpdating || revokingUserId !== null} className="rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100 disabled:opacity-50">Permanently Revoke</button>
+                            </> : <>
+                            <button type="button" data-qrpass-user-action-v92="edit" onClick={() => handleStartEdit(user)}
                               className="rounded-lg border border-[#cfd8e6] bg-white px-3 py-1.5 text-xs font-semibold text-[#17336d] transition-colors hover:bg-[#eef2fc]"
           >
                               Edit
                             </button>
-                            <button type="button" data-qrpass-user-action-v92={user?.qrpass_revoked_at ? "revoked" : isActive ? "disable" : "enable"} onClick={() => isRevoked ? void restoreOfficeAccount(user) : void handleToggleStatus(user)} disabled={isUpdating || revokingUserId !== null}
+                            <button type="button" data-qrpass-user-action-v92={isActive ? "disable" : "enable"} onClick={() => void handleToggleStatus(user)} disabled={isUpdating || revokingUserId !== null}
                               className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 ${isActive
                                 ? "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
                                 : "border-green-200 bg-green-50 text-green-700 hover:bg-green-100"}`}>
-                              {isRevoked ? "Restore" : isUpdating ? "Updating..." : isActive ? "Disable" : "Enable"}
+                              {isUpdating ? "Updating..." : isActive ? "Disable" : "Enable"}
                             </button>
-                            {!isRevoked && (<button type="button" data-qrpass-user-action-v92="revoke"
+                            <button type="button" data-qrpass-user-action-v92="revoke"
                               onClick={() => { void handleRevokeUserSessions(user); }}
                               disabled={isUpdating || isRevoked || revokingUserId !== null}
                               title="Revoke access while retaining the account and records"
                               className="rounded-lg border border-[#c7d2fe] bg-white px-3 py-1.5 text-xs font-semibold text-[#17336d] transition-colors hover:bg-[#eef2ff] focus:border-[#5278e7] disabled:opacity-50">
                               {isRevoked ? 'Revoked' : revokingUserId === Number(user.id) ? 'Revoking...' : 'Revoke'}
-                            </button>)}
+                            </button>
+                            </>}
                           </div>
                         </td>
                       </tr>
@@ -19478,7 +19466,7 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
         
       </Card>
 
-      {officeRestoreTarget && createPortal(<div className="fixed inset-0 z-[350] flex items-center justify-center bg-[#0f172a]/45 p-4"><div role="alertdialog" aria-modal="true" aria-labelledby="office-restore-title" className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl"><h3 id="office-restore-title" className="text-lg font-bold text-[#17336d]">Restore Account?</h3><p className="mt-3 text-sm text-slate-600">Restore access for {officeRestoreTarget.name}? The user will regain access.</p><div className="mt-6 flex justify-center gap-3"><button type="button" onClick={()=>setOfficeRestoreTarget(null)} className="rounded-xl border border-[#cbd5e1] bg-white px-5 py-2.5 text-sm font-semibold text-[#17336d]">Cancel</button><button type="button" onClick={()=>void confirmOfficeRestore()} className="rounded-xl bg-[#17336d] px-5 py-2.5 text-sm font-semibold text-white">Restore</button></div></div></div>,document.body)}
+      {officeRestoreTarget && createPortal(<div className="fixed inset-0 z-[350] flex items-center justify-center bg-[#0f172a]/45 p-4"><div role="alertdialog" aria-modal="true" aria-labelledby="office-restore-title" className="w-full max-w-sm rounded-2xl bg-white p-6 text-center shadow-2xl"><h3 id="office-restore-title" className="text-lg font-bold text-[#17336d]">Restore Account?</h3><div className="mt-6 flex justify-center gap-3"><button type="button" onClick={()=>setOfficeRestoreTarget(null)} className="rounded-xl border border-[#cbd5e1] bg-white px-5 py-2.5 text-sm font-semibold text-[#17336d]">Cancel</button><button type="button" onClick={()=>void confirmOfficeRestore()} className="rounded-xl bg-[#17336d] px-5 py-2.5 text-sm font-semibold text-white">Restore</button></div></div></div>,document.body)}
       {/* QRPASS_REVOKE_PURGE_NOTIFY_V181: floating success after confirmed backend response */}
       {revokeSuccessV181 && (
         <div className="fixed inset-0 z-[350] flex items-center justify-center bg-[#0f172a]/45 p-4" role="presentation">
@@ -19622,10 +19610,10 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
       )}
 
       {/* QRPASS_REVOKE_WHITE_CENTERED_V119 */}
-      {pendingRevokeUserV118 && (
+      {pendingRevokeUserV118 && createPortal(
         <div
           role="presentation"
-          className="fixed inset-0 z-[300] flex items-center justify-center bg-[#0f172a]/50 p-4"
+          className="fixed inset-0 z-[350] flex items-center justify-center bg-[#0f172a]/45 p-4"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget && revokingUserId === null) {
               setPendingRevokeUserV118(null);
@@ -19637,10 +19625,10 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
             aria-modal="true"
             aria-labelledby="qrpass-revoke-title-v118"
             aria-describedby="qrpass-revoke-description-v118"
-            className="w-full max-w-[410px] rounded-2xl border border-[#dce3ee] bg-white p-6 text-center shadow-2xl" style={{ backgroundColor: "#ffffff" }}
+            className="w-full max-w-sm max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-6 text-center shadow-2xl" style={{ backgroundColor: "#ffffff" }}
           >
             <h3 id="qrpass-revoke-title-v118" className="text-center text-lg font-bold text-[#17336d]">
-              Revoke Account?
+              {pendingRevokeUserV118.qrpass_revoked_at ? "Permanently Revoke Account?" : "Revoke Account?"}
             </h3>
                         {/* QRPASS_VISIBLE_REVOKE_DESCRIPTION_V124 */}
             <div
@@ -19658,35 +19646,34 @@ html body #root [data-qrpass-add-user-field-v55="username"] {
                 width: "100%",
               }}
             >
-              This revokes account access, retains linked records, and notifies CSU/PCO. An administrator can restore access.
+              {pendingRevokeUserV118.qrpass_revoked_at ? "This action cannot be undone." : "Are you sure you want to revoke this account?"}
             </div>
-            <label htmlFor="qrpass-revoke-reason-v91" className="mt-5 block text-left text-xs font-semibold text-[#17336d]">Reason for revocation (min. 5 characters)</label>
-            <style>{"/* QRPASS_REVOKE_TEXTAREA_WHITE_V1 */\n#root textarea#qrpass-revoke-reason-v91{background:#fff !important;background-color:#fff !important;border:1px solid #cbd5e1 !important;min-height:96px;resize:vertical;transition:background-color 150ms ease,border-color 150ms ease;}\n@media (hover:hover) and (pointer:fine){#root textarea#qrpass-revoke-reason-v91:hover:not(:focus):not(:active):not(:disabled){background:#eff6ff !important;background-color:#eff6ff !important;}}\n#root textarea#qrpass-revoke-reason-v91:focus,#root textarea#qrpass-revoke-reason-v91:active{background:#fff !important;background-color:#fff !important;border-color:#5278e7 !important;}"}</style>
+            <label htmlFor="qrpass-revoke-reason-v91" className="sr-only">Reason for revocation (min. 5 characters)</label>{/* QRPASS_COMPACT_ACCOUNT_CONFIRMATIONS_V1 */}
+            <style>{"/* QRPASS_REVOKE_TEXTAREA_WHITE_V1 */\nbody textarea#qrpass-revoke-reason-v91{background:#fff !important;background-color:#fff !important;border:1px solid #cbd5e1 !important;min-height:96px;resize:none !important;transition:background-color 150ms ease,border-color 150ms ease;}\n@media (hover:hover) and (pointer:fine){body textarea#qrpass-revoke-reason-v91:hover:not(:focus):not(:active):not(:disabled){background:#eff6ff !important;background-color:#eff6ff !important;}}\nbody textarea#qrpass-revoke-reason-v91:focus,body textarea#qrpass-revoke-reason-v91:active{background:#fff !important;background-color:#fff !important;border-color:#5278e7 !important;}"}</style>
             <textarea data-qrpass-keep-style="true" id="qrpass-revoke-reason-v91" rows={3} maxLength={500} value={revokeReasonV91}
               onChange={(e) => setRevokeReasonV91(e.target.value)}
-              placeholder="e.g. Access terminated after leaving university"
-              className="mt-2 w-full rounded-xl border border-[#cbd5e1] bg-white p-3 text-sm text-[#17336d] focus:border-[#5278e7]" />
+              placeholder="Enter reason for revocation..."
+              className="mt-4 w-full rounded-xl border border-[#cbd5e1] bg-white p-3 text-sm text-[#17336d] focus:border-[#5278e7]" />
             
             {error && <p role="alert" className="mt-3 text-left text-xs text-red-700">{error}</p>}
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <button
                 type="button"
-                onClick={() => setPendingRevokeUserV118(null)}
-                className="min-w-[90px] rounded-xl border border-[#cbd5e1] bg-white px-4 py-2.5 text-sm font-semibold text-[#17336d] transition-colors hover:bg-[#eef2ff]"
+                onClick={() => setPendingRevokeUserV118(null)} disabled={revokingUserId !== null}
+                className="rounded-xl border border-[#cbd5e1] bg-white px-5 py-2.5 text-sm font-semibold text-[#17336d] transition-colors hover:bg-[#eef2ff]"
           >
-                No
+                Cancel
               </button>
               <button
                 type="button"
                 onClick={() => { void confirmRevokeV118(); }} disabled={revokingUserId !== null || revokeReasonV91.trim().length < 5}
-                className="min-w-[90px] rounded-xl border border-[#17336d] bg-[#17336d] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#244e9c]"
+                className="rounded-xl bg-[#17336d] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#244e9c] disabled:opacity-50"
               >
-                {revokingUserId !== null ? "Revoking..." : "Yes, Revoke"}
+                {revokingUserId !== null ? "Revoking..." : "Revoke"}
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </div>, document.body)}
     </div>
   );
 }
@@ -19923,7 +19910,6 @@ function SysAdminSettings() {
     if (!validInteger(settings.session_timeout, 5, 1440)) return "Session Timeout must be a whole number from 5 to 1440.";
     if (!validInteger(settings.max_login_attempts, 1, 20)) return "Max Login Attempts must be a whole number from 1 to 20.";
     if (!validInteger(settings.qr_code_validity_months, 1, 60)) return "QR Code Validity must be a whole number from 1 to 60 months.";
-    if (settings.qr_code_validity_minutes !== "" && !validInteger(settings.qr_code_validity_minutes, 1, 1440)) return "QR Code Validity must be a whole number from 1 to 1440 minutes.";
     return "";
   };
 
@@ -20302,18 +20288,9 @@ function SysAdminSettings() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-foreground mb-1">
-                QR Code Validity (months)
-              </label>
+              <label className="block text-xs font-semibold text-foreground mb-1">QR Code Validity (months)</label>
 
-              <div className="grid grid-cols-2 gap-2 items-center">
-                <QRPassNumberStepper showError={showSettingsErrors} label="QR Code Validity" value={settings.qr_code_validity_minutes === "" ? settings.qr_code_validity_months : settings.qr_code_validity_minutes} min={1} max={settings.qr_code_validity_minutes === "" ? 60 : 1440} onChange={(value) => setSettings((prev) => prev.qr_code_validity_minutes === "" ? ({ ...prev, qr_code_validity_months: value }) : ({ ...prev, qr_code_validity_minutes: value || "0" }))} />
-                <QRPassChoiceSelect csuDownward label="QR Code Validity Unit"
-                  value={settings.qr_code_validity_minutes === "" ? "months" : "minutes"}
-                  options={[{value:"months",label:"Months"},{value:"minutes",label:"Minutes"}]}
-                  onChange={value => setSettings(prev => ({...prev, qr_code_validity_minutes: value === "minutes" ? "1" : ""}))}
-                  className="h-12 w-full" />
-              </div>
+              <QRPassNumberStepper showError={showSettingsErrors} label="QR Code Validity" value={settings.qr_code_validity_months} min={1} max={60} onChange={(value) => setSettings(prev => ({...prev, qr_code_validity_months: value, qr_code_validity_minutes: ""}))} />
               <p className="mt-1 text-xs text-muted-foreground">Applies to newly approved QR permits only.</p>
             </div>
 
@@ -21383,7 +21360,7 @@ function SysAdminAuditLogs() {
 </div>
               )}
               {manageMessage && <div role="status" className="rounded-xl border border-[#cbd5e1] bg-[#f5f8ff] px-3 py-2 text-sm">{manageMessage}</div>}
-              <OfficePagination p={officeArchivePage} />
+              <><p className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{officeArchivePage.total} of {officeArchivePage.total} records</strong></p><OfficePagination p={officeArchivePage} /></>
 <ManageLogsTable>
                     {manageShowArchives && manageArchiveDetailLoadingV14 ? (
                       <QrpassTableSkeletonV2 label="Loading archived records..." columns={4} />
@@ -21559,7 +21536,7 @@ function SysAdminAuditLogs() {
       </div>
 
       {/* QRPASS_AUDIT_GAP_V35_EMPTY_SPACER_REMOVED: no extra layout element */}
-      <OfficePagination p={officePage} />
+      <><p className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{officePage.total} of {officePage.total} records</strong></p><OfficePagination p={officePage} /></>
 {["item-registration", "transaction-scan", "security-incident", "lost-found"].includes(actionFilter)
         ? <AdminRecords embedded selectedType={actionFilter === "item-registration" ? "Item Registration" : actionFilter === "transaction-scan" ? "QR Scan" : actionFilter === "security-incident" ? "Security Incident" : "Lost & Found"} sharedPeriod={logsPeriod} sharedStart={logsStart} sharedEnd={logsEnd} />
         : <>
@@ -23151,7 +23128,7 @@ function SecurityItemRegistry() {
         <div className="col-span-2 lg:col-span-1"><StatCard label="Expired QR" value={loading ? "..." : String(periodItems.filter(item => itemStatus(item) === "Expired").length)} icon={<Clock size={20}/>} color="#d97706"/></div>
       </div>
       </StatisticalCardsSection>
-      <OfficePagination p={officePage} />
+      <><p className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{officePage.total} of {officePage.total} records</strong></p><OfficePagination p={officePage} /></>
 <Card title="Approved Item Registry">
         <div className="flex min-w-0 flex-col gap-2 border-b border-border p-4 lg:flex-row lg:items-center">
 
@@ -23380,7 +23357,7 @@ function SysAdminDownloadableReports({ allowed }: { allowed?: string[] } = {}) {
         rows = records.map(r => [displayDate(timestamp(r)),value(r.item_name),value(r.item_type),value(r.user?.name),value(r.user?.username),value(r.qr_code),value(r.serial_number),value(r.status)]);
       } else if (report === "users") {
         headers = ["Created", "User ID", "Name", "Role", "Status", "Department"];
-        rows = records.map(r => [displayDate(timestamp(r)),value(r.id),value(r.name),value(r.role),value(r.account_status ?? r.status),value(r.department)]);
+        rows = records.map(r => [displayDate(timestamp(r)),value(r.id),value(r.name),value(r.role),value(r.qrpass_permanently_revoked_at ? "Permanently Revoked" : r.qrpass_revoked_at ? "Revoked" : r.account_status ?? r.status),value(r.department)]);
       } else if (report === "audit") {
         headers = ["Date", "Actor", "Username", "Action", "Module", "Description", "Status"];
         rows = records.map(r => [displayDate(timestamp(r)),value(r.actor_name ?? r.user?.name),value(r.actor_username ?? r.user?.username),value(r.action),value(r.module),value(r.description),value(r.status)]);
@@ -23483,29 +23460,15 @@ function SysAdminDownloadableReports({ allowed }: { allowed?: string[] } = {}) {
         <div className="grid gap-5 px-5 py-5 sm:px-6 lg:grid-cols-2">
           <div>
             <label className="mb-2 block text-sm font-semibold leading-6 text-[#17336d]">Report Type</label>
-            <select data-qrpass-report-select="true"
-              aria-label="Report type"
-              value={report}
-              onChange={e => {setReport(e.target.value as ReportKey); setMessage("");}}
-              className="h-12 w-full rounded-xl border px-4 text-sm font-normal text-[#17336d] outline-none transition border-[#cbd5e1] bg-white hover:border-[#9fb8e4] hover:bg-[#eef2ff] focus:border-[#80a4df] focus:bg-white focus:hover:bg-white focus:ring-2 focus:ring-[#dbe7ff] active:bg-white duration-150 ease-in-out"
-            >
-              {definitions.filter(option => !allowed || allowed.includes(option.key)).map(d => <option key={d.key} value={d.key}>{d.name}</option>)}
-            </select>
+            <QRPassChoiceSelect csuDownward reportDropdown label="Report type" value={report}
+              options={definitions.filter(option => !allowed || allowed.includes(option.key)).map(d => ({value: d.key, label: d.name}))}
+              onChange={value => {setReport(value as ReportKey);setMessage("");}} className="h-12 w-full" />
           </div>
           <div>
             <label className="mb-2 block text-sm font-semibold leading-6 text-[#17336d]">Filter by Date</label>
-            <select data-qrpass-report-select="true"
-              aria-label="Filter reports by date"
-              value={period}
-              onChange={e => {setPeriod(e.target.value as Period); setMessage("");}}
-              className="h-12 w-full rounded-xl border px-4 text-sm font-normal text-[#17336d] outline-none transition border-[#cbd5e1] bg-white hover:border-[#9fb8e4] hover:bg-[#eef2ff] focus:border-[#80a4df] focus:bg-white focus:hover:bg-white focus:ring-2 focus:ring-[#dbe7ff] active:bg-white duration-150 ease-in-out"
-            >
-              <option value="day">Today</option>
-              <option value="week">This Week</option>
-              <option value="month">This Month</option>
-              <option value="all">All Time</option>
-              <option value="custom">Custom Date Range</option>
-            </select>
+            <QRPassChoiceSelect csuDownward reportDropdown label="Filter reports by date" value={period}
+              options={[{"value":"day","label":"Today"},{"value":"week","label":"This Week"},{"value":"month","label":"This Month"},{"value":"all","label":"All Time"},{"value":"custom","label":"Custom Date Range"}]}
+              onChange={value => {setPeriod(value as Period);setMessage("");}} className="h-12 w-full" />
           </div>
         </div>
         {/* QRPASS_SYSADMIN_REPORT_DATE_FIX_V1 */}
@@ -23700,7 +23663,7 @@ function QrpassPageManager({ module, onClose }: { module: 'items' | 'lost-found'
         </div>
         {error && <p className="p-3 mb-3 rounded bg-red-100 text-red-800">{error}</p>}
         {message && <p className="p-3 mb-3 rounded bg-green-100 text-green-800">{message}</p>}
-        <OfficePagination p={officePage} />
+        <><p className="text-left text-sm text-[#64748b]" aria-live="polite">Showing <strong className="font-semibold text-[#17336d]">{officePage.total} of {officePage.total} records</strong></p><OfficePagination p={officePage} /></>
 <div className="border rounded-xl overflow-auto max-h-[42vh]">
           {filtered.length===0 ? <p className="p-7 text-center font-semibold">No matching records</p> : (
             <table className="w-full text-left text-sm"><thead><tr><th className="p-3">Select</th><th className="p-3">Record</th><th className="p-3">Status</th><th className="p-3">Date</th></tr></thead>
@@ -26577,9 +26540,9 @@ function qrpassRejectTabSession(token: string | null) {
 function OfficeModuleReports({role,label}: {role:Role; label:string}) {
   const [open,setOpen] = useState(false);
   const allowed = role === 'pco' ? (label === 'Registered Items' ? ['items','monthly'] : label === 'Registration Requests' ? ['requests'] : []) : role === 'security' ? (label === 'Entry / Exit Records' ? ['entryexit','incidents'] : label === 'Lost & Found' ? ['lostfound'] : []) : role === 'sysadmin' ? (label === 'User Accounts' ? ['users'] : label === 'Audit Logs' ? ['audit','items','entryexit','lostfound','incidents'] : []) : [];
-  useEffect(() => { if(!open) return; const key=(event:KeyboardEvent)=>{if(event.key==='Escape')setOpen(false)}; window.addEventListener('keydown',key); return ()=>window.removeEventListener('keydown',key); },[open]);
+  useEffect(() => { if(!open) return; const key=(event:KeyboardEvent)=>{if(event.key==='Escape' && !event.defaultPrevented && !document.querySelector('[data-qrpass-office-report-modal] button[data-state="open"]'))setOpen(false)}; window.addEventListener('keydown',key); return ()=>window.removeEventListener('keydown',key); },[open]);
   if(!allowed.length) return null;
-  return <><div className="mb-3 flex justify-end"><button type="button" onClick={()=>setOpen(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#17336d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#244b91]"><Download size={16}/> Download Report</button></div>{open && createPortal(<div className="fixed inset-0 z-[2147483646] flex items-center justify-center bg-black/50 p-3"><div role="dialog" aria-modal="true" aria-label="Download Report" data-qrpass-office-report-modal="true" className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl"><style>{"\nbody [data-qrpass-office-report-modal=\"true\"] .qrpass-csu-mobile-download-pair {\n  display:flex!important; flex-direction:row!important; flex-wrap:wrap!important; align-items:center!important; justify-content:flex-end!important; gap:10px!important;\n}\nbody [data-qrpass-office-report-modal=\"true\"] button.qrpass-report-download-registration-v71 {\n  box-sizing:border-box!important; display:inline-flex!important; flex-direction:row!important; align-items:center!important; justify-content:center!important; gap:8px!important;\n  width:160px!important; min-width:0!important; max-width:100%!important; height:42px!important; min-height:42px!important;\n  padding:0 12px!important; border:1px solid #17336d!important; border-radius:10px!important;\n  background:#17336d!important; color:#fff!important; -webkit-text-fill-color:#fff!important;\n  font-size:13px!important; font-weight:600!important; line-height:1.2!important; white-space:nowrap!important; cursor:pointer!important;\n}\nbody [data-qrpass-office-report-modal=\"true\"] button.qrpass-report-download-registration-v71 svg {display:block!important; flex-shrink:0!important; width:16px!important; height:16px!important; color:#fff!important; stroke:#fff!important;}\nbody [data-qrpass-office-report-modal=\"true\"] button.qrpass-report-download-registration-v71:hover:not(:disabled) {background:#244b91!important; border-color:#244b91!important;}\nbody [data-qrpass-office-report-modal=\"true\"] button.qrpass-report-download-registration-v71:focus-visible {outline:2px solid #80a4df!important; outline-offset:2px!important;}\nbody [data-qrpass-office-report-modal=\"true\"] button.qrpass-report-download-registration-v71:disabled {opacity:.5!important; cursor:not-allowed!important;}\n@media(max-width:480px){body [data-qrpass-office-report-modal=\"true\"] .qrpass-csu-mobile-download-pair{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}body [data-qrpass-office-report-modal=\"true\"] button.qrpass-report-download-registration-v71{width:100%!important;font-size:12px!important;padding:0 6px!important;gap:5px!important;}}\n@media(max-width:340px){body [data-qrpass-office-report-modal=\"true\"] .qrpass-csu-mobile-download-pair{grid-template-columns:1fr!important;}}\n"}</style><div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold text-[#17336d]">Download Report</h2><button type="button" onClick={()=>setOpen(false)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" autoFocus>Close</button></div>{role==='pco'?<PCOReports allowed={allowed}/>:role==='security'?<SecurityReports allowed={allowed}/>:<SysAdminDownloadableReports allowed={allowed}/>}</div></div>,document.body)}</>;
+  return <><div className="mb-3 flex justify-end"><button type="button" onClick={()=>setOpen(true)} className="inline-flex items-center gap-2 rounded-lg bg-[#17336d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#244b91]"><Download size={16}/> Download Report</button></div>{open && createPortal(<div className="fixed inset-0 z-[2147483646] flex items-center justify-center bg-black/50 p-3"><div role="dialog" aria-modal="true" aria-label="Download Report" data-qrpass-office-report-modal="true" className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto rounded-2xl bg-white p-4 shadow-2xl"><style>{"/* QRPASS_REPORT_PORTAL_UI_FIX_V1 */\nbody button.qp-office-report-trigger-v1.qrpass-select-trigger {box-sizing:border-box!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important;min-width:0!important;height:48px!important;min-height:48px!important;padding:0 16px!important;border:1px solid #cbd5e1!important;border-radius:12px!important;background:#fff!important;color:#17336d!important;font-size:14px!important;font-weight:400!important;text-align:left!important;cursor:pointer!important;}\nbody button.qp-office-report-trigger-v1.qrpass-select-trigger > span:first-child {flex:1 1 auto!important;min-width:0!important;text-align:left!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;}\nbody button.qp-office-report-trigger-v1.qrpass-select-trigger .qrpass-select-chevron {display:flex!important;flex:0 0 16px!important;align-items:center!important;justify-content:center!important;margin:0 0 0 auto!important;color:#17336d!important;transition:transform 150ms ease!important;transform:rotate(0deg)!important;}\nbody button.qp-office-report-trigger-v1.qrpass-select-trigger .qrpass-select-chevron svg {display:block!important;width:16px!important;height:16px!important;transform:none!important;}\nbody button.qp-office-report-trigger-v1.qrpass-select-trigger[data-state=\"open\"] .qrpass-select-chevron {transform:rotate(180deg)!important;}\nbody button.qp-office-report-trigger-v1.qrpass-select-trigger:hover:not([data-state=\"open\"]) {background:#eef2ff!important;}\nbody button.qp-office-report-trigger-v1.qrpass-select-trigger[data-state=\"open\"],body button.qp-office-report-trigger-v1.qrpass-select-trigger:focus-visible {border-color:#5278e7!important;box-shadow:0 0 0 1px #5278e7!important;outline:none!important;background:#fff!important;}\nbody .qp-office-report-menu-v1.qrpass-select-menu {box-sizing:border-box!important;width:var(--radix-select-trigger-width)!important;max-width:calc(100vw - 24px)!important;background:#fff!important;border:1px solid #c7d2fe!important;border-radius:12px!important;box-shadow:0 8px 24px #17336d20!important;z-index:2147483647!important;}\nbody .qp-office-report-menu-v1 .qrpass-select-viewport {padding:6px!important;}\nbody .qp-office-report-menu-v1 [role=\"option\"] {box-sizing:border-box!important;display:flex!important;align-items:center!important;min-height:40px!important;padding:8px 12px!important;border:1px solid transparent!important;border-radius:9px!important;color:#17336d!important;font-size:14px!important;cursor:pointer!important;outline:none!important;}\nbody .qp-office-report-menu-v1 [role=\"option\"][data-state=\"checked\"],body .qp-office-report-menu-v1 [role=\"option\"][data-highlighted] {background:#e0e7ff!important;border-color:#5278e7!important;}\nbody div[data-qrpass-office-report-modal=\"true\"] button.qrpass-report-download-registration-v71 {border-radius:10px!important;}\n"}</style><style>{"\nbody [data-qrpass-office-report-modal=\"true\"] .qrpass-csu-mobile-download-pair {\n  display:flex!important; flex-direction:row!important; flex-wrap:wrap!important; align-items:center!important; justify-content:flex-end!important; gap:10px!important;\n}\nbody [data-qrpass-office-report-modal=\"true\"] button.qrpass-report-download-registration-v71 {\n  box-sizing:border-box!important; display:inline-flex!important; flex-direction:row!important; align-items:center!important; justify-content:center!important; gap:8px!important;\n  width:160px!important; min-width:0!important; max-width:100%!important; height:42px!important; min-height:42px!important;\n  padding:0 12px!important; border:1px solid #17336d!important; border-radius:10px!important;\n  background:#17336d!important; color:#fff!important; -webkit-text-fill-color:#fff!important;\n  font-size:13px!important; font-weight:600!important; line-height:1.2!important; white-space:nowrap!important; cursor:pointer!important;\n}\nbody [data-qrpass-office-report-modal=\"true\"] button.qrpass-report-download-registration-v71 svg {display:block!important; flex-shrink:0!important; width:16px!important; height:16px!important; color:#fff!important; stroke:#fff!important;}\nbody [data-qrpass-office-report-modal=\"true\"] button.qrpass-report-download-registration-v71:hover:not(:disabled) {background:#244b91!important; border-color:#244b91!important;}\nbody [data-qrpass-office-report-modal=\"true\"] button.qrpass-report-download-registration-v71:focus-visible {outline:2px solid #80a4df!important; outline-offset:2px!important;}\nbody [data-qrpass-office-report-modal=\"true\"] button.qrpass-report-download-registration-v71:disabled {opacity:.5!important; cursor:not-allowed!important;}\n@media(max-width:480px){body [data-qrpass-office-report-modal=\"true\"] .qrpass-csu-mobile-download-pair{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;}body [data-qrpass-office-report-modal=\"true\"] button.qrpass-report-download-registration-v71{width:100%!important;font-size:12px!important;padding:0 6px!important;gap:5px!important;}}\n@media(max-width:340px){body [data-qrpass-office-report-modal=\"true\"] .qrpass-csu-mobile-download-pair{grid-template-columns:1fr!important;}}\n"}</style><div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-bold text-[#17336d]">Download Report</h2><button type="button" onClick={()=>setOpen(false)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" autoFocus>Close</button></div>{role==='pco'?<PCOReports allowed={allowed}/>:role==='security'?<SecurityReports allowed={allowed}/>:<SysAdminDownloadableReports allowed={allowed}/>}</div></div>,document.body)}</>;
 }
 
 function Dashboard({
